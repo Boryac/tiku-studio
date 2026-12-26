@@ -1,0 +1,6037 @@
+[
+  {
+    "id": "cv",
+    "name": "计算机视觉",
+    "shortName": "CV",
+    "accentColor": "#0000FF",
+    "sections": [
+      "一、选择题",
+      "二、填空题",
+      "三、判断题",
+      "四、简答题",
+      "五、综合题"
+    ],
+    "questions": [
+      {
+        "uid": "cv-h-6d7676d3",
+        "id": 1,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列不属于计算机视觉核心任务的是（  ）",
+        "answer": "B",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "图像滤波",
+          "B": "语音合成",
+          "C": "目标检测",
+          "D": "图像分割"
+        },
+        "explanation": "语音合成不属于计算机视觉核心任务，属于语音处理 / 自然语言处理领域",
+        "legacyUid": "cv-0-1"
+      },
+      {
+        "uid": "cv-h-096b74ed",
+        "id": 2,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列滤波方法中属于非线性滤波的是（  ）",
+        "answer": "C",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "均值滤波",
+          "B": "高斯滤波",
+          "C": "中值滤波",
+          "D": "方框滤波"
+        },
+        "explanation": "中值滤波为非线性滤波，均值、高斯、方框滤波均为线性滤波",
+        "legacyUid": "cv-0-2"
+      },
+      {
+        "uid": "cv-h-655e5a24",
+        "id": 3,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "对椒盐噪声抑制效果最优的滤波器是（  ）",
+        "answer": "C",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "均值滤波器",
+          "B": "高斯滤波器",
+          "C": "中值滤波器",
+          "D": "双边滤波器"
+        },
+        "explanation": "中值滤波可有效剔除椒盐噪声的极值点，抑制效果最优",
+        "legacyUid": "cv-0-3"
+      },
+      {
+        "uid": "cv-h-bb8eb2c5",
+        "id": 4,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "双边滤波相较于高斯滤波的核心优势是（  ）",
+        "answer": "B",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "计算速度更快",
+          "B": "同时考虑空间距离和像素值域差异，保边去噪",
+          "C": "对椒盐噪声抑制更好",
+          "D": "无需设置参数"
+        },
+        "explanation": "双边滤波同时考虑空间距离和像素值域差异，实现保边去噪，为其相较于高斯滤波的核心优势",
+        "legacyUid": "cv-0-4"
+      },
+      {
+        "uid": "cv-h-e8378686",
+        "id": 5,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "高斯滤波的平滑程度由哪个参数决定（  ）",
+        "answer": "A",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "标准差 σ",
+          "B": "卷积核大小",
+          "C": "步长",
+          "D": "填充方式"
+        },
+        "explanation": "高斯滤波的平滑程度由标准差 σ 决定，σ 越大平滑效果越强",
+        "legacyUid": "cv-0-5"
+      },
+      {
+        "uid": "cv-h-0426ecb0",
+        "id": 6,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Canny 边缘检测的第一步是（  ）",
+        "answer": "D",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "梯度计算",
+          "B": "滞后阈值",
+          "C": "非极大值抑制",
+          "D": "高斯滤波去噪"
+        },
+        "explanation": "Canny 边缘检测第一步为高斯滤波去噪，先消除噪声避免干扰后续边缘检测",
+        "legacyUid": "cv-0-6"
+      },
+      {
+        "uid": "cv-h-a86c18ed",
+        "id": 7,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Canny 边缘检测算法的核心步骤不包括（  ）",
+        "answer": "D",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "图像平滑",
+          "B": "梯度计算",
+          "C": "阈值二值化",
+          "D": "均值滤波"
+        },
+        "explanation": "Canny 边缘检测核心步骤含图像平滑、梯度计算、非极大值抑制、滞后阈值二值化，不含均值滤波",
+        "legacyUid": "cv-0-7"
+      },
+      {
+        "uid": "cv-h-0c5b6a08",
+        "id": 8,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Sobel 算子主要用于计算图像的（  ）",
+        "answer": "A",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "梯度幅值与方向",
+          "B": "灰度均值",
+          "C": "像素方差",
+          "D": "边缘曲率"
+        },
+        "explanation": "Sobel 算子可计算图像 x、y 方向梯度，进而得到梯度幅值与方向",
+        "legacyUid": "cv-0-8"
+      },
+      {
+        "uid": "cv-h-885db0c3",
+        "id": 9,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "用于检测图像中边缘方向的算子是（  ）",
+        "answer": "A",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "算子",
+          "B": "高斯算子",
+          "C": "拉普拉斯算子",
+          "D": "中值算子"
+        },
+        "explanation": "Sobel 算子可检测图像边缘的梯度方向，从而判断边缘方向",
+        "legacyUid": "cv-0-9"
+      },
+      {
+        "uid": "cv-h-7f748c23",
+        "id": 10,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "均值滤波的缺点是（  ）",
+        "answer": "B",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "无法去除高斯噪声",
+          "B": "易导致图像边缘模糊",
+          "C": "计算复杂度高",
+          "D": "对椒盐噪声无效"
+        },
+        "explanation": "均值滤波对邻域像素赋予均等权重，会模糊图像边缘，这是其主要缺点",
+        "legacyUid": "cv-0-10"
+      },
+      {
+        "uid": "cv-h-ba3a885d",
+        "id": 11,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "双边滤波中 “双边” 指的是同时考虑（  ）",
+        "answer": "D",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "水平和垂直方向",
+          "B": "梯度和幅值",
+          "C": "均值和方差",
+          "D": "空间距离和像素值域差异"
+        },
+        "explanation": "双边滤波的 “双边” 指同时考虑空间距离和像素值域差异",
+        "legacyUid": "cv-0-11"
+      },
+      {
+        "uid": "cv-h-8b2cc849",
+        "id": 12,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "拉普拉斯算子属于（  ）",
+        "answer": "B",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "一阶微分算子",
+          "B": "二阶微分算子",
+          "C": "非线性算子",
+          "D": "平滑算子"
+        },
+        "explanation": "拉普拉斯算子为二阶微分算子，可检测图像中灰度的快速变化",
+        "legacyUid": "cv-0-12"
+      },
+      {
+        "uid": "cv-h-0377920a",
+        "id": 13,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列边缘检测算子中抗噪声能力最强的是（  ）",
+        "answer": "C",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "Sobel 算子",
+          "B": "Prewitt 算子",
+          "C": "Canny 算子",
+          "D": "拉普拉斯算子"
+        },
+        "explanation": "Canny 边缘检测含高斯滤波去噪步骤，抗噪声能力强于 Sobel、Prewitt、拉普拉斯算子",
+        "legacyUid": "cv-0-13"
+      },
+      {
+        "uid": "cv-h-9a54d592",
+        "id": 14,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "图像滤波的核心目的是（  ）",
+        "answer": "D",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "增强图像对比度",
+          "B": "调整图像亮度",
+          "C": "放大图像尺寸",
+          "D": "去除噪声或提取特征"
+        },
+        "explanation": "图像滤波的核心目的为去除图像噪声或提取特定特征",
+        "legacyUid": "cv-0-14"
+      },
+      {
+        "uid": "cv-h-5c56f48b",
+        "id": 15,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "对图像进行直方图均衡化的主要作用是（  ）",
+        "answer": "B",
+        "module": "基础预处理模块",
+        "options": {
+          "A": "去除噪声",
+          "B": "增强对比度",
+          "C": "检测边缘",
+          "D": "提取特征"
+        },
+        "explanation": "直方图均衡化可拉伸图像灰度范围，增强整体对比度",
+        "legacyUid": "cv-0-15"
+      },
+      {
+        "uid": "cv-h-448d208a",
+        "id": 16,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Harris 角点检测中，角点响应函数 R 依赖于二阶矩矩阵 M 的（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "秩和迹",
+          "B": "行列式和迹",
+          "C": "特征向量",
+          "D": "逆矩阵"
+        },
+        "explanation": "Harris 角点响应函数公式为(R=det(M)-α(trace(M))^2)，其中(det(M))为二阶矩矩阵M的行列式，(trace(M))为矩阵M的迹，因此其依赖行列式和迹。",
+        "legacyUid": "cv-0-16"
+      },
+      {
+        "uid": "cv-h-406f52bd",
+        "id": 17,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Harris 角点检测中，二阶矩矩阵 M 的两个特征值均较小时，该点为（）",
+        "answer": "C",
+        "module": "特征提取模块",
+        "options": {
+          "A": "角点",
+          "B": "边缘",
+          "C": "平坦区域",
+          "D": "无法判定"
+        },
+        "explanation": "Harris 角点检测中，二阶矩矩阵M的两个特征值均较小时，说明像素邻域内梯度变化微弱，像素灰度分布均匀，判定为平坦区域。",
+        "legacyUid": "cv-0-17"
+      },
+      {
+        "uid": "cv-h-e578a54d",
+        "id": 18,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "高斯差分算子（DoG）在 SIFT 算法中的作用是（）",
+        "answer": "A",
+        "module": "特征提取模块",
+        "options": {
+          "A": "替代高斯拉普拉斯算子实现尺度空间检测",
+          "B": "计算图像梯度",
+          "C": "边缘检测",
+          "D": "生成特征描述子"
+        },
+        "explanation": "高斯拉普拉斯算子（LoG）计算复杂度高，SIFT 算法中采用高斯差分算子（DoG）近似 LoG，实现多尺度空间的特征点检测，大幅降低计算量。",
+        "legacyUid": "cv-0-18"
+      },
+      {
+        "uid": "cv-h-9e837a0a",
+        "id": 19,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列关于 SIFT 特征不变性的描述，错误的是（）",
+        "answer": "D",
+        "module": "特征提取模块",
+        "options": {
+          "A": "可通过多尺度空间检测实现尺度不变性",
+          "B": "可通过确定主方向实现旋转不变性",
+          "C": "对轻微光照变化具备一定鲁棒性，可视为具备光照不变性",
+          "D": "天然具备仿射不变性，无需额外处理即可适配仿射变换"
+        },
+        "explanation": "SIFT 特征具备尺度、旋转、轻微光照不变性，但不具备仿射不变性，仿射不变性需由 SURF 等其他特征算法实现。",
+        "legacyUid": "cv-0-19"
+      },
+      {
+        "uid": "cv-h-ec35a84f",
+        "id": 20,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "SIFT 特征描述符的维度是（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "64 维",
+          "B": "128 维",
+          "C": "256 维",
+          "D": "512 维"
+        },
+        "explanation": "SIFT 特征描述子通过分块统计梯度方向直方图生成，标准维度为 128 维，具备良好的区分性和不变性。",
+        "legacyUid": "cv-0-20"
+      },
+      {
+        "uid": "cv-h-a54a05dd",
+        "id": 21,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "SIFT 特征检测中，近似高斯拉普拉斯算子的是（）",
+        "answer": "A",
+        "module": "特征提取模块",
+        "options": {
+          "A": "高斯差分算子",
+          "B": "Sobel 算子",
+          "C": "Canny 算子",
+          "D": "Prewitt 算子"
+        },
+        "explanation": "为降低计算复杂度，SIFT 算法中使用高斯差分算子（DoG）近似高斯拉普拉斯算子（LoG），完成尺度空间的特征检测。",
+        "legacyUid": "cv-0-21"
+      },
+      {
+        "uid": "cv-h-83ebcf9a",
+        "id": 22,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "用于角点检测的算法是（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "Canny 算法",
+          "B": "Harris 算法",
+          "C": "K-Means 算法",
+          "D": "均值漂移算法"
+        },
+        "explanation": "Harris 算法是经典的角点检测算法；Canny 算法用于边缘检测，K-Means 用于聚类分割，均值漂移用于图像分割，均不用于角点检测。",
+        "legacyUid": "cv-0-22"
+      },
+      {
+        "uid": "cv-h-6f0ed73f",
+        "id": 23,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "尺度不变特征变换（SIFT）的核心是在（）中检测特征点",
+        "answer": "C",
+        "module": "特征提取模块",
+        "options": {
+          "A": "图像金字塔",
+          "B": "梯度空间",
+          "C": "尺度空间",
+          "D": "频率空间"
+        },
+        "explanation": "SIFT 算法的核心是构建图像的尺度空间，在尺度空间中检测极值点作为特征点，实现尺度不变性检测。",
+        "legacyUid": "cv-0-23"
+      },
+      {
+        "uid": "cv-h-7a9beedb",
+        "id": 24,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "特征点匹配中用于剔除误匹配的算法是（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "非极大值抑制",
+          "B": "RANSAC 算法",
+          "C": "K-Means 聚类",
+          "D": "均值漂移"
+        },
+        "explanation": "RANSAC 算法通过迭代筛选内点（正确匹配对）、剔除外点（误匹配对），是特征点匹配中剔除误匹配的核心算法。",
+        "legacyUid": "cv-0-24"
+      },
+      {
+        "uid": "cv-h-92eb989d",
+        "id": 25,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "图像拼接中剔除误匹配特征点的核心算法是（）",
+        "answer": "C",
+        "module": "特征提取模块",
+        "options": {
+          "A": "K-Means聚类",
+          "B": "非极大值抑制",
+          "C": "RANSAC算法",
+          "D": "均值漂移算法"
+        },
+        "explanation": "图像拼接中，RANSAC 算法可有效剔除特征点的误匹配对，提升单应性变换矩阵的求解精度，保障拼接效果。",
+        "legacyUid": "cv-0-25"
+      },
+      {
+        "uid": "cv-h-6f13a509",
+        "id": 26,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "视觉词袋模型中 “视觉单词” 由什么生成（）",
+        "answer": "A",
+        "module": "特征提取模块",
+        "options": {
+          "A": "特征聚类",
+          "B": "梯度计算",
+          "C": "边缘检测",
+          "D": "滤波操作"
+        },
+        "explanation": "视觉词袋模型中，先提取图像的局部特征（如 SIFT），再对局部特征进行聚类，聚类中心即为 “视觉单词”。",
+        "legacyUid": "cv-0-26"
+      },
+      {
+        "uid": "cv-h-6a6bde76",
+        "id": 27,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "视觉词袋模型中聚类局部特征的常用算法是（）",
+        "answer": "C",
+        "module": "特征提取模块",
+        "options": {
+          "A": "均值漂移",
+          "B": "归一化割",
+          "C": "K-Means",
+          "D": "RANSAC"
+        },
+        "explanation": "视觉词袋模型中，对提取的局部特征进行聚类的常用算法是 K-Means，通过聚类生成固定数量的 “视觉单词”，构建视觉词典。",
+        "legacyUid": "cv-0-27"
+      },
+      {
+        "uid": "cv-h-fe5fe3ee",
+        "id": 28,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "角点的核心特征是（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "单一方向梯度变化显著",
+          "B": "多方向梯度变化显著",
+          "C": "无梯度变化",
+          "D": "仅边缘处存在"
+        },
+        "explanation": "角点的核心特征是多方向梯度变化显著，是不同方向边缘的交汇点；单一方向梯度变化显著为边缘，无梯度变化为平坦区域。",
+        "legacyUid": "cv-0-28"
+      },
+      {
+        "uid": "cv-h-8e933873",
+        "id": 29,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "高斯拉普拉斯算子（LoG）的作用是（）",
+        "answer": "C",
+        "module": "特征提取模块",
+        "options": {
+          "A": "边缘检测",
+          "B": "角点检测",
+          "C": "尺度空间特征检测",
+          "D": "特征描述"
+        },
+        "explanation": "高斯拉普拉斯算子（LoG）可在尺度空间中检测特征点，其响应峰值对应特征的最优尺度，是 SIFT 算法实现尺度不变性的核心基础。",
+        "legacyUid": "cv-0-29"
+      },
+      {
+        "uid": "cv-h-906e9d44",
+        "id": 30,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "SIFT 算法中确定特征点主方向的目的是为了实现（）",
+        "answer": "B",
+        "module": "特征提取模块",
+        "options": {
+          "A": "尺度不变性",
+          "B": "旋转不变性",
+          "C": "光照不变性",
+          "D": "仿射不变性"
+        },
+        "explanation": "SIFT 算法通过统计特征点邻域内的梯度方向直方图，确定特征点的主方向，并将特征描述子旋转至主方向，从而实现旋转不变性。",
+        "legacyUid": "cv-0-30"
+      },
+      {
+        "uid": "cv-h-ede333f2",
+        "id": 31,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "卷积运算中对卷积核的操作不包含（）",
+        "answer": "D",
+        "module": "深度学习基础模块",
+        "options": {
+          "A": "翻转",
+          "B": "滑动",
+          "C": "点乘求和",
+          "D": "归一化"
+        },
+        "explanation": "卷积运算对卷积核的操作依次为翻转卷积核、滑动卷积核覆盖图像对应区域、将卷积核与图像区域点乘求和，归一化是独立的特征处理步骤，不属于对卷积核的操作。",
+        "legacyUid": "cv-0-31"
+      },
+      {
+        "uid": "cv-h-76786001",
+        "id": 32,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "卷积神经网络中卷积层的核心作用是（）",
+        "answer": "B",
+        "module": "深度学习基础模块",
+        "options": {
+          "A": "降维",
+          "B": "提取局部特征",
+          "C": "增加参数量",
+          "D": "防止过拟合"
+        },
+        "explanation": "卷积层通过共享权重的卷积核在图像上滑动，可捕捉图像的局部空间特征，其核心作用是提取局部特征。",
+        "legacyUid": "cv-0-32"
+      },
+      {
+        "uid": "cv-h-494b59fc",
+        "id": 33,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "残差网络中残差块的学习目标是（）",
+        "answer": "A",
+        "module": "深度学习基础模块",
+        "options": {
+          "A": "学习输入与输出的差值",
+          "B": "学习恒等映射",
+          "C": "增加参数量",
+          "D": "降低计算量"
+        },
+        "explanation": "残差块通过捷径连接实现恒等映射，其学习目标是输入与输出的差值（即残差），以此降低网络的学习难度。",
+        "legacyUid": "cv-0-33"
+      },
+      {
+        "uid": "cv-h-b36b61b1",
+        "id": 34,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "残差网络捷径连接的核心作用不包括（）",
+        "answer": "C",
+        "module": "深度学习基础模块",
+        "options": {
+          "A": "缓解梯度消失",
+          "B": "实现恒等映射",
+          "C": "增加参数量",
+          "D": "构建残差学习模块"
+        },
+        "explanation": "残差网络的捷径连接是特征的直接跳转，不会引入额外参数，因此不会增加网络参数量。",
+        "legacyUid": "cv-0-34"
+      },
+      {
+        "uid": "cv-h-2e17531d",
+        "id": 35,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "池化层的核心作用是（）",
+        "answer": "C",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "增加特征维度",
+          "B": "提取深层特征",
+          "C": "降维和增强平移不变性",
+          "D": "防止过拟合"
+        },
+        "explanation": "池化层通过对特征图局部区域进行采样（如最大池化、平均池化），可实现特征降维，减少参数量，同时还能增强特征的平移不变性；增加特征维度和提取深层特征不是其作用，防止过拟合由其他正则化手段实现。",
+        "legacyUid": "cv-0-35"
+      },
+      {
+        "uid": "cv-h-86ddd2ea",
+        "id": 36,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "FCN 全卷积网络中跳跃连接的目的是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "减少参数",
+          "B": "融合浅层定位与深层语义信息",
+          "C": "加快训练",
+          "D": "防止过拟合"
+        },
+        "explanation": "FCN 中的跳跃连接会将浅层卷积层的精准定位特征与深层卷积层的高级语义特征进行融合，以此解决深层特征定位精度不足的问题；该操作无法减少参数、加快训练速度，也无直接防止过拟合的效果。",
+        "legacyUid": "cv-0-36"
+      },
+      {
+        "uid": "cv-h-3f1163b9",
+        "id": 37,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "U-Net 的核心结构是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "全连接层替代卷积层",
+          "B": "编码器-解码器与跳跃连接",
+          "C": "池化层降维",
+          "D": "无归一化层"
+        },
+        "explanation": "U-Net 的核心结构为编码器 - 解码器架构，编码器负责特征降维和提取，解码器负责特征上采样和细节恢复，同时通过跳跃连接融合编码器和解码器的特征，提升分割精度；其不会用全连接层替代卷积层，也包含池化层和归一化层。",
+        "legacyUid": "cv-0-37"
+      },
+      {
+        "uid": "cv-h-7c2f5fcb",
+        "id": 38,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "属于单阶段目标检测算法的是（）",
+        "answer": "C",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "Faster R-CNN",
+          "B": "Mask R-CNN",
+          "C": "YOLOv5",
+          "D": "R-CNN"
+        },
+        "explanation": "YOLOv5 属于单阶段目标检测算法，可直接从特征图预测目标的类别和检测框；Faster R-CNN、Mask R-CNN、R-CNN 均为双阶段检测算法，需先生成候选框再进行分类和回归。",
+        "legacyUid": "cv-0-38"
+      },
+      {
+        "uid": "cv-h-fa293e75",
+        "id": 39,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "对比 YOLO 与 Faster R-CNN，YOLO 的优势是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "精度更高",
+          "B": "速度更快",
+          "C": "候选框质量更高",
+          "D": "对小目标更好"
+        },
+        "explanation": "YOLO 为单阶段检测算法，无需生成候选框的中间步骤，检测流程简洁，因此速度更快，适合实时检测场景；Faster R-CNN 作为双阶段算法，在精度、候选框质量、小目标检测效果上通常优于 YOLO。",
+        "legacyUid": "cv-0-39"
+      },
+      {
+        "uid": "cv-h-eaf65650",
+        "id": 40,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Mask R-CNN 在 Faster R-CNN 基础上新增的分支是（）",
+        "answer": "C",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "分类分支",
+          "B": "回归分支",
+          "C": "Mask 分支",
+          "D": "特征分支"
+        },
+        "explanation": "Mask R-CNN 在 Faster R-CNN 原有的分类分支和回归分支基础上，新增了 Mask 分支，该分支可对目标进行像素级分割，从而实现实例分割任务。",
+        "legacyUid": "cv-0-40"
+      },
+      {
+        "uid": "cv-h-3408d198",
+        "id": 41,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "语义分割的任务目标是（）",
+        "answer": "C",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "图像分类",
+          "B": "目标检测",
+          "C": "像素级类别划分",
+          "D": "实例区分"
+        },
+        "explanation": "语义分割的核心任务目标是对图像进行像素级的类别划分，即判断每个像素所属的类别；图像分类是判断整张图像的类别，目标检测是定位并识别图像中的目标，实例区分是实例分割的任务。",
+        "legacyUid": "cv-0-41"
+      },
+      {
+        "uid": "cv-h-cd5dda9f",
+        "id": 42,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "实例分割与语义分割的区别是（）",
+        "answer": "A",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "需区分同类别不同个体",
+          "B": "仅需类别划分",
+          "C": "无需像素级标注",
+          "D": "训练速度更快"
+        },
+        "explanation": "语义分割仅需完成像素级的类别划分，无需区分同类别内的不同个体；而实例分割的核心区别在于，不仅要划分像素类别，还需要区分同类别中的不同个体。",
+        "legacyUid": "cv-0-42"
+      },
+      {
+        "uid": "cv-h-e976a482",
+        "id": 43,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "转置卷积的作用是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "特征降维",
+          "B": "特征上采样",
+          "C": "特征提取",
+          "D": "防止过拟合"
+        },
+        "explanation": "转置卷积也叫反卷积，其核心作用是对特征图进行上采样，以此恢复特征图的尺寸，满足语义分割等像素级任务对特征图尺寸的要求；特征降维是池化层的作用，特征提取由卷积层实现，防止过拟合与转置卷积无关。",
+        "legacyUid": "cv-0-43"
+      },
+      {
+        "uid": "cv-h-8c4dada3",
+        "id": 44,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "FCN 网络实现特征图上采样的操作是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "池化",
+          "B": "转置卷积",
+          "C": "卷积",
+          "D": "归一化"
+        },
+        "explanation": "FCN 网络中，通过转置卷积操作实现特征图的上采样，逐步将深层小尺寸特征图恢复至原图大小，从而实现像素级的语义分割；池化会降低特征图尺寸，卷积用于特征提取，归一化用于特征标准化，均不具备上采样功能。",
+        "legacyUid": "cv-0-44"
+      },
+      {
+        "uid": "cv-h-1a73f0ef",
+        "id": 45,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "用于医学图像分割的经典网络是（）",
+        "answer": "B",
+        "module": "A. 缓解梯度消失 B. 实现恒等映射 C. 增加参数量 D. 构建残差学习模块",
+        "options": {
+          "A": "FCN",
+          "B": "U-Net",
+          "C": "YOLO",
+          "D": "ResNet"
+        },
+        "explanation": "U-Net 具有编码器 - 解码器加跳跃连接的结构，可精准恢复图像细节，且对小样本数据适配性强，能够有效完成医学影像的像素级分割任务，是医学图像分割的经典网络；FCN 分割精度有限，YOLO 用于目标检测，ResNet 用于图像分类。",
+        "legacyUid": "cv-0-45"
+      },
+      {
+        "uid": "cv-h-2007d884",
+        "id": 46,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "图像拼接中射影变换模型至少需要的匹配特征点数是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "3 对",
+          "B": "4 对",
+          "C": "5 对",
+          "D": "6 对"
+        },
+        "explanation": "射影变换（单应性变换）矩阵有 8 个独立参数，每对匹配特征点可提供 2 个约束方程，因此至少需要 4 对匹配特征点才能求解变换矩阵。",
+        "legacyUid": "cv-0-46"
+      },
+      {
+        "uid": "cv-h-868c628a",
+        "id": 47,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "图像拼接变换矩阵求解至少需要的匹配特征点数是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "3 对",
+          "B": "4 对",
+          "C": "5 对",
+          "D": "6 对"
+        },
+        "explanation": "图像拼接常用射影变换模型，其变换矩阵求解需 8 个独立参数，每对匹配点提供 2 个约束，因此至少需要 4 对匹配特征点，才能完成矩阵的计算。",
+        "legacyUid": "cv-0-47"
+      },
+      {
+        "uid": "cv-h-ea85cb43",
+        "id": 48,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "均值漂移聚类在图像分割中的优势是（）",
+        "answer": "A",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "无需手动指定聚类数量",
+          "B": "计算效率极高",
+          "C": "对初始值不敏感",
+          "D": "仅适用于球形簇"
+        },
+        "explanation": "均值漂移聚类通过迭代寻找特征空间的密度峰值实现聚类，无需手动指定聚类数量，可自动发现数据的簇分布；其计算效率不高，对初始值有一定敏感度，且适用于任意形状簇。",
+        "legacyUid": "cv-0-48"
+      },
+      {
+        "uid": "cv-h-bcd016b0",
+        "id": 49,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "K-Means 图像分割的主要缺点是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "计算量大",
+          "B": "需手动指定 K 值",
+          "C": "对噪声敏感",
+          "D": "仅适用于小图像"
+        },
+        "explanation": "K-Means 图像分割需预先手动指定聚类数量 K，K 值的选择直接影响分割效果，且无统一标准，需经验试错；计算量大、对噪声敏感是其次要缺点，并非主要缺点，同时该算法也不局限于小图像。",
+        "legacyUid": "cv-0-49"
+      },
+      {
+        "uid": "cv-h-09718cb7",
+        "id": 50,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "无监督图像分割中基于图切割的经典算法是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "阈值分割",
+          "B": "归一化割（Ncut）",
+          "C": "区域生长",
+          "D": "分水岭算法"
+        },
+        "explanation": "归一化割（Ncut）是基于图切割的无监督图像分割算法，通过最小化归一化割代价实现图像分区；阈值分割、区域生长、分水岭算法均不属于基于图切割的方法。",
+        "legacyUid": "cv-0-50"
+      },
+      {
+        "uid": "cv-h-26971d8c",
+        "id": 51,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "归一化割（Ncut）算法的学习类型是（）",
+        "answer": "C",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "有监督",
+          "B": "半监督",
+          "C": "无监督",
+          "D": "强化学习"
+        },
+        "explanation": "归一化割（Ncut）算法无需依赖标注数据，仅通过图像自身的像素特征构建图模型并完成分割，属于无监督学习算法，不涉及人工标注的监督信息。",
+        "legacyUid": "cv-0-51"
+      },
+      {
+        "uid": "cv-h-760ce1f1",
+        "id": 52,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "阈值分割算法的核心是基于（）的分割",
+        "answer": "A",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "像素灰度值",
+          "B": "梯度图像",
+          "C": "特征图像",
+          "D": "彩色通道"
+        },
+        "explanation": "阈值分割算法的核心是设定一个或多个灰度阈值，将图像中像素灰度值大于或小于阈值的区域划分为不同部分，以此实现图像分割，其分割依据是像素灰度值。",
+        "legacyUid": "cv-0-52"
+      },
+      {
+        "uid": "cv-h-ed7d6af2",
+        "id": 53,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "K-Means 聚类分割的核心是基于（）划分区域",
+        "answer": "A",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "像素相似度",
+          "B": "梯度变化",
+          "C": "图切割代价",
+          "D": "边缘特征"
+        },
+        "explanation": "K-Means 聚类分割会计算每个像素到簇中心的距离（即相似度），将像素分配到距离最近的簇，核心是基于像素相似度来划分区域，实现图像的聚类分割。",
+        "legacyUid": "cv-0-53"
+      },
+      {
+        "uid": "cv-h-5971cb30",
+        "id": 54,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "模板匹配中互相关算法的主要缺陷是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "计算复杂度高",
+          "B": "易受整体亮度影响",
+          "C": "无法处理旋转",
+          "D": "对噪声敏感"
+        },
+        "explanation": "互相关算法直接计算模板与子图对应像素的点乘和，若图像整体亮度发生偏移，会直接影响匹配结果，因此其主要缺陷是易受整体亮度差异的影响。",
+        "legacyUid": "cv-0-54"
+      },
+      {
+        "uid": "cv-h-b03acc10",
+        "id": 55,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "能消除子图整体亮度差异的模板匹配算法是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "平方差匹配",
+          "B": "归一化互相关",
+          "C": "互相关",
+          "D": "平均绝对差匹配"
+        },
+        "explanation": "归一化互相关会先对模板和子图的像素值进行归一化处理，消除整体亮度差异的干扰，再计算相似度，因此能有效解决互相关算法受亮度影响的问题。",
+        "legacyUid": "cv-0-55"
+      },
+      {
+        "uid": "cv-h-313f4a95",
+        "id": 56,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "全景图像拼接的最后一步是（）",
+        "answer": "D",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "特征提取",
+          "B": "特征匹配",
+          "C": "图像变换",
+          "D": "图像融合"
+        },
+        "explanation": "全景图像拼接的流程为特征提取→特征匹配→图像变换→图像融合，最后一步是图像融合，通过融合算法消除拼接痕迹，实现无缝全景图。",
+        "legacyUid": "cv-0-56"
+      },
+      {
+        "uid": "cv-h-b63f9e63",
+        "id": 57,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "图像融合的目的是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "增强对比度",
+          "B": "消除拼接缝",
+          "C": "提升分辨率",
+          "D": "去除噪声"
+        },
+        "explanation": "图像融合是全景拼接的收尾步骤，其核心目的是消除不同图像拼接处的缝隙，使拼接后的全景图过渡自然、视觉连贯，而非增强对比度或提升分辨率。",
+        "legacyUid": "cv-0-57"
+      },
+      {
+        "uid": "cv-h-49850bdc",
+        "id": 58,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "基于聚类的图像分割算法是（）",
+        "answer": "C",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "Canny 算法",
+          "B": "Harris 算法",
+          "C": "K-Means 算法",
+          "D": "FCN 算法"
+        },
+        "explanation": "K-Means 算法是典型的基于聚类的图像分割算法，通过聚类将像素划分为不同簇；Canny 算法用于边缘检测，Harris 算法用于角点检测，FCN 算法是基于深度学习的语义分割算法。",
+        "legacyUid": "cv-0-58"
+      },
+      {
+        "uid": "cv-h-08445cc8",
+        "id": 59,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "阈值分割的核心是选择合适的（）",
+        "answer": "C",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "滤波核",
+          "B": "聚类数",
+          "C": "阈值",
+          "D": "步长"
+        },
+        "explanation": "阈值分割的核心是选择合适的灰度阈值，将图像像素划分为前景和背景两类，阈值的合理性直接决定了分割效果，滤波核、聚类数、步长均与阈值分割无关。",
+        "legacyUid": "cv-0-59"
+      },
+      {
+        "uid": "cv-h-5ce7e22e",
+        "id": 60,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "属于计算机视觉典型应用的是（）",
+        "answer": "B",
+        "module": "图像拼接与分割模块",
+        "options": {
+          "A": "文本翻译",
+          "B": "自动驾驶环境感知",
+          "C": "音频降噪",
+          "D": "数值计算"
+        },
+        "explanation": "自动驾驶环境感知需要通过摄像头等设备采集图像，再利用计算机视觉技术识别车辆、行人、道路等目标，属于计算机视觉的典型应用；文本翻译、音频降噪、数值计算均与计算机视觉无关。",
+        "legacyUid": "cv-0-60"
+      },
+      {
+        "uid": "cv-h-ba1b8973",
+        "id": 1,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "根据像素值类型，图像可分为二进制图像、灰度图像和______。",
+        "answer": "彩色图像",
+        "module": "基础预处理模块",
+        "explanation": "图像按像素值类型可分为仅含黑白二值的二进制图像、0-255 灰度级的灰度图像，以及包含 RGB 等多通道色彩信息的彩色图像",
+        "legacyUid": "cv-1-1"
+      },
+      {
+        "uid": "cv-h-08354eba",
+        "id": 2,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像滤波按线性特性分为线性滤波和______滤波，中值滤波属于后者。",
+        "answer": "非线性",
+        "module": "基础预处理模块",
+        "explanation": "图像滤波按线性特性划分，线性滤波满足叠加性，非线性滤波不满足，中值滤波是通过排序取中值实现的非线性操作，因此属于非线性滤波",
+        "legacyUid": "cv-1-2"
+      },
+      {
+        "uid": "cv-h-5f804ede",
+        "id": 3,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "中值滤波属于______滤波。",
+        "answer": "非线性",
+        "module": "基础预处理模块",
+        "explanation": "中值滤波无固定线性加权关系，是通过对邻域像素排序取中值的非线性处理方式，不满足线性滤波的叠加性准则",
+        "legacyUid": "cv-1-3"
+      },
+      {
+        "uid": "cv-h-821dc5f0",
+        "id": 4,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "高斯滤波的平滑程度由参数______决定，该值越大平滑效果越强。",
+        "answer": "标准差 σ",
+        "module": "基础预处理模块",
+        "explanation": "高斯滤波的平滑程度由标准差 σ 控制，σ 值越大，高斯卷积核的权重分布越分散，对图像的加权平滑效果越强，图像模糊程度越高",
+        "legacyUid": "cv-1-4"
+      },
+      {
+        "uid": "cv-h-0d20f6ef",
+        "id": 5,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Canny 边缘检测的核心步骤包括高斯滤波、梯度计算、______和滞后阈值。",
+        "answer": "非极大值抑制",
+        "module": "基础预处理模块",
+        "explanation": "Canny 边缘检测的核心四步为高斯滤波去噪、梯度计算、非极大值抑制筛选边缘、滞后阈值二值化，非极大值抑制是衔接梯度计算和阈值筛选的关键步骤",
+        "legacyUid": "cv-1-5"
+      },
+      {
+        "uid": "cv-h-d2b173db",
+        "id": 6,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Canny 边缘检测中______步骤可将宽边缘细化为单像素宽度。",
+        "answer": "非极大值抑制",
+        "module": "基础预处理模块",
+        "explanation": "非极大值抑制会沿梯度方向对比像素幅值，仅保留局部最大值像素，可将检测出的宽边缘细化为单像素宽度的精细边缘",
+        "legacyUid": "cv-1-6"
+      },
+      {
+        "uid": "cv-h-a4fa3074",
+        "id": 7,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Sobel 算子可计算图像______和垂直方向的梯度。",
+        "answer": "水平",
+        "module": "基础预处理模块",
+        "explanation": "Sobel 算子包含 x 方向和 y 方向两个卷积核，分别用于计算图像水平方向（x 轴）和垂直方向（y 轴）的梯度，以此捕捉不同方向的边缘",
+        "legacyUid": "cv-1-7"
+      },
+      {
+        "uid": "cv-h-5d007024",
+        "id": 8,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像梯度的幅值反映边缘的______，梯度方向与边缘方向垂直。",
+        "answer": "强度",
+        "module": "基础预处理模块",
+        "explanation": "或显著性）（图像梯度幅值的大小代表像素灰度变化的剧烈程度，幅值越大说明边缘越明显，即边缘强度越高，其梯度方向与边缘延伸方向垂直",
+        "legacyUid": "cv-1-8"
+      },
+      {
+        "uid": "cv-h-f96cbf4a",
+        "id": 9,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "拉普拉斯算子是______阶微分算子，可检测图像中的零交叉点。",
+        "answer": "二",
+        "module": "基础预处理模块",
+        "explanation": "拉普拉斯算子是二阶微分算子，它对图像的二阶导数进行计算，其响应的零交叉点对应图像边缘的位置，可用于边缘检测",
+        "legacyUid": "cv-1-9"
+      },
+      {
+        "uid": "cv-h-97c7047b",
+        "id": 10,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "均值滤波对邻域像素赋予______权重，易导致边缘模糊。",
+        "answer": "相同",
+        "module": "基础预处理模块",
+        "explanation": "均值滤波对邻域内所有像素赋予均等权重，通过简单平均实现降噪，该方式会抹平边缘处的灰度差异，进而导致图像边缘模糊",
+        "legacyUid": "cv-1-10"
+      },
+      {
+        "uid": "cv-h-f84c5c02",
+        "id": 11,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "双边滤波同时考虑______和像素值域差异，实现保边去噪。",
+        "answer": "空间距离",
+        "module": "基础预处理模块",
+        "explanation": "双边滤波的 “双边” 指同时考虑空间域和值域，空间域依据像素间的空间距离分配权重，值域依据像素灰度的相似度分配权重，从而实现保边去噪",
+        "legacyUid": "cv-1-11"
+      },
+      {
+        "uid": "cv-h-9c56fa2f",
+        "id": 12,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "直方图均衡化的作用是增强图像的______。",
+        "answer": "对比度",
+        "module": "基础预处理模块",
+        "explanation": "直方图均衡化通过调整图像的灰度分布，拉伸灰度动态范围，让不同灰度级的像素分布更均匀，以此增强图像整体对比度",
+        "legacyUid": "cv-1-12"
+      },
+      {
+        "uid": "cv-h-75b1b08a",
+        "id": 13,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像预处理的常用操作包括滤波、______和归一化。",
+        "answer": "灰度调整",
+        "module": "基础预处理模块",
+        "explanation": "或图像增强）（图像预处理常用操作包含滤波去噪、灰度调整（如直方图均衡化）和像素值归一化，为后续的特征提取、目标检测等任务提供合格输入",
+        "legacyUid": "cv-1-13"
+      },
+      {
+        "uid": "cv-h-62bd4814",
+        "id": 14,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "用于去除图像中椒盐噪声的滤波方法是______。",
+        "answer": "中值滤波",
+        "module": "基础预处理模块",
+        "explanation": "椒盐噪声表现为图像中的黑白极值点，中值滤波可直接剔除邻域内的极值像素，保留正常像素的灰度分布，对椒盐噪声的抑制效果最优",
+        "legacyUid": "cv-1-14"
+      },
+      {
+        "uid": "cv-h-6a31323a",
+        "id": 15,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "高斯滤波通过______实现图像平滑。",
+        "answer": "加权平均",
+        "module": "基础预处理模块",
+        "explanation": "高斯滤波依据高斯分布为邻域像素分配不同权重，中心像素权重最高、向边缘递减，通过加权平均的方式实现图像平滑去噪，且对边缘的模糊程度相对较低",
+        "legacyUid": "cv-1-15"
+      },
+      {
+        "uid": "cv-h-e3983ca5",
+        "id": 16,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "SIFT 特征具有______不变性和旋转不变性。",
+        "answer": "尺度",
+        "module": "特征提取模块",
+        "explanation": "SIFT 通过构建多尺度空间检测特征点，可识别不同尺度下的同一特征，因此具备尺度不变性，同时通过确定主方向实现旋转不变性",
+        "legacyUid": "cv-1-16"
+      },
+      {
+        "uid": "cv-h-bbadf6c4",
+        "id": 17,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "高斯拉普拉斯算子（LoG）可通过______算子近似，降低计算复杂度。",
+        "answer": "高斯差分",
+        "module": "特征提取模块",
+        "explanation": "DoG）（高斯拉普拉斯算子（LoG）计算复杂度高，SIFT 算法中用高斯差分算子近似 LoG，在保证检测精度的同时大幅降低计算量",
+        "legacyUid": "cv-1-17"
+      },
+      {
+        "uid": "cv-h-b966717c",
+        "id": 18,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Harris 角点检测中，二阶矩矩阵 M 的两个特征值均大时判定为______。",
+        "answer": "角点",
+        "module": "特征提取模块",
+        "explanation": "Harris 角点检测中，二阶矩矩阵 M 的两个特征值均大，说明像素邻域多方向梯度变化显著，是不同方向边缘的交汇点，判定为角点",
+        "legacyUid": "cv-1-18"
+      },
+      {
+        "uid": "cv-h-42c5436e",
+        "id": 19,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "特征点匹配的常用距离度量是______距离。",
+        "answer": "欧式",
+        "module": "特征提取模块",
+        "explanation": "欧式距离可直观衡量两个特征向量间的空间距离，计算简单且能有效表征特征相似度，是特征点匹配中最常用的距离度量方式",
+        "legacyUid": "cv-1-19"
+      },
+      {
+        "uid": "cv-h-675345e2",
+        "id": 20,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像拼接中剔除误匹配的算法是______。",
+        "answer": "RANSAC",
+        "module": "特征提取模块",
+        "explanation": "RANSAC 算法通过迭代筛选内点（正确匹配对）、剔除外点（误匹配对），能显著提升图像拼接中特征匹配的准确性，保障变换矩阵求解精度",
+        "legacyUid": "cv-1-20"
+      },
+      {
+        "uid": "cv-h-bea936d7",
+        "id": 21,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "视觉词袋模型中，“视觉词典” 由对______特征聚类生成。",
+        "answer": "局部",
+        "module": "特征提取模块",
+        "explanation": "视觉词袋模型需先提取图像的局部特征（如 SIFT），再对这些局部特征进行聚类，聚类中心即为 “视觉单词”，进而构建视觉词典",
+        "legacyUid": "cv-1-21"
+      },
+      {
+        "uid": "cv-h-0a3af4cb",
+        "id": 22,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "尺度空间的构建通过______和降采样实现。",
+        "answer": "高斯滤波",
+        "module": "特征提取模块",
+        "explanation": "尺度空间的构建需先对图像进行不同标准差的高斯滤波，得到多组平滑图像，再通过降采样实现尺度层级的划分，为多尺度特征检测提供基础",
+        "legacyUid": "cv-1-22"
+      },
+      {
+        "uid": "cv-h-16e4919e",
+        "id": 23,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "SIFT 特征描述子通过统计局部______直方图生成。",
+        "answer": "梯度方向",
+        "module": "特征提取模块",
+        "explanation": "SIFT 特征描述子会将特征点邻域划分为子区域，统计每个子区域内的梯度方向直方图，再将所有子区域的直方图整合为 128 维向量",
+        "legacyUid": "cv-1-23"
+      },
+      {
+        "uid": "cv-h-5671ef1a",
+        "id": 24,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "角点响应函数 R 的计算公式为 R=det (M)-α(trace (M))²，其中 α 的取值范围是______。",
+        "answer": "0.04~0.06",
+        "module": "特征提取模块",
+        "explanation": "α 为经验常数，用于平衡二阶矩矩阵 M 的行列式和迹在响应值 R 中的权重，取值在此范围时，角点检测的准确率和鲁棒性最优",
+        "legacyUid": "cv-1-24"
+      },
+      {
+        "uid": "cv-h-e58a6ce9",
+        "id": 25,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "用于特征点检测的多尺度表示是______。",
+        "answer": "尺度空间",
+        "module": "特征提取模块",
+        "explanation": "尺度空间是特征点多尺度检测的核心表示，通过不同尺度的图像层可检测到不同大小的特征点，实现尺度不变性检测",
+        "legacyUid": "cv-1-25"
+      },
+      {
+        "uid": "cv-h-5deca52f",
+        "id": 26,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "特征匹配的评价指标是______。",
+        "answer": "匹配准确率",
+        "module": "特征提取模块",
+        "explanation": "特征匹配的评价需统计正确匹配的特征点数量占总匹配点数量的比例，即匹配准确率，该指标直接反映匹配结果的可靠性",
+        "legacyUid": "cv-1-26"
+      },
+      {
+        "uid": "cv-h-e4f47873",
+        "id": 27,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "一维离散卷积中避免特征图尺寸缩小的策略是______。",
+        "answer": "零填充",
+        "module": "深度学习基础模块",
+        "explanation": "在一维离散卷积中，对输入信号两端填充零，可使卷积后输出特征图的长度与输入保持一致，避免因卷积核滑动导致尺寸缩小",
+        "legacyUid": "cv-1-27"
+      },
+      {
+        "uid": "cv-h-56d5665c",
+        "id": 28,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "卷积神经网络的核心层包括卷积层、______和全连接层。",
+        "answer": "池化层",
+        "module": "深度学习基础模块",
+        "explanation": "卷积神经网络的核心层由卷积层、池化层和全连接层组成，卷积层提取特征，池化层降维，全连接层负责分类或回归",
+        "legacyUid": "cv-1-28"
+      },
+      {
+        "uid": "cv-h-c2751d00",
+        "id": 29,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "卷积层的核心作用是______。",
+        "answer": "提取局部特征",
+        "module": "深度学习基础模块",
+        "explanation": "卷积层通过共享权重的卷积核在输入上滑动，捕捉局部空间特征，是网络特征提取的核心模块",
+        "legacyUid": "cv-1-29"
+      },
+      {
+        "uid": "cv-h-6bfe98ea",
+        "id": 30,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "池化层的类型包括最大池化和______。",
+        "answer": "平均池化",
+        "module": "深度学习基础模块",
+        "explanation": "池化层主要分为最大池化和平均池化，最大池化保留局部最大值特征，平均池化取局部均值，均能实现降维",
+        "legacyUid": "cv-1-30"
+      },
+      {
+        "uid": "cv-h-ba0b4e2c",
+        "id": 31,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "残差网络的捷径连接可实现______映射，避免网络退化。",
+        "answer": "恒等",
+        "module": "深度学习基础模块",
+        "explanation": "残差网络的捷径连接可直接将输入传递至输出，实现恒等映射，确保深层网络性能不低于浅层，避免网络退化",
+        "legacyUid": "cv-1-31"
+      },
+      {
+        "uid": "cv-h-75f37c7b",
+        "id": 32,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "残差块的学习目标是输入与输出的______。",
+        "answer": "残差",
+        "module": "深度学习基础模块",
+        "explanation": "残差块无需学习复杂的直接映射，只需学习输入与输出的差值（残差），大幅降低学习难度",
+        "legacyUid": "cv-1-32"
+      },
+      {
+        "uid": "cv-h-a0101f1c",
+        "id": 33,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "FCN 网络通过______操作恢复特征图尺寸至原图大小。",
+        "answer": "转置卷积",
+        "module": "深度学习基础模块",
+        "explanation": "FCN 通过转置卷积（反卷积）实现特征图上采样，逐步恢复特征图尺寸至原图大小，完成像素级分割",
+        "legacyUid": "cv-1-33"
+      },
+      {
+        "uid": "cv-h-8921ce56",
+        "id": 34,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "FCN 网络的上采样操作是______。",
+        "answer": "转置卷积",
+        "module": "深度学习基础模块",
+        "explanation": "转置卷积是 FCN 实现上采样的核心操作，通过反向卷积计算扩大特征图尺寸，配合跳跃连接提升分割精度",
+        "legacyUid": "cv-1-34"
+      },
+      {
+        "uid": "cv-h-584b5381",
+        "id": 35,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "U-Net 的核心结构是______加跳跃连接。",
+        "answer": "编码器 - 解码器",
+        "module": "深度学习基础模块",
+        "explanation": "U-Net 的核心结构为编码器 - 解码器架构，编码器降维提取特征，解码器升维恢复细节，跳跃连接融合深浅层特征",
+        "legacyUid": "cv-1-35"
+      },
+      {
+        "uid": "cv-h-f16c4c68",
+        "id": 36,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Mask R-CNN 在 Faster R-CNN 基础上新增______分支。",
+        "answer": "Mask",
+        "module": "深度学习基础模块",
+        "explanation": "掩码）（Mask R-CNN 在 Faster R-CNN 的分类、回归分支基础上，新增 Mask 分支，实现目标检测与实例分割联合任务",
+        "legacyUid": "cv-1-36"
+      },
+      {
+        "uid": "cv-h-e9a1d6d8",
+        "id": 37,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "语义分割与实例分割的区别在于实例分割需区分______。",
+        "answer": "同类别不同个体",
+        "module": "深度学习基础模块",
+        "explanation": "语义分割仅完成像素级类别划分，实例分割需额外区分同类别内的不同个体，如区分多只不同的猫",
+        "legacyUid": "cv-1-37"
+      },
+      {
+        "uid": "cv-h-120ca556",
+        "id": 38,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "目标检测中的非极大值抑制（NMS）作用是______。",
+        "answer": "去除冗余检测框",
+        "module": "深度学习基础模块",
+        "explanation": "NMS 通过筛选局部响应最大值的检测框，剔除重叠度高的冗余框，提升目标检测的精准度",
+        "legacyUid": "cv-1-38"
+      },
+      {
+        "uid": "cv-h-de52ee7b",
+        "id": 39,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "单阶段目标检测算法的代表是______。",
+        "answer": "YOLO",
+        "module": "深度学习基础模块",
+        "explanation": "YOLO 是单阶段目标检测算法的代表，直接由特征图预测类别和检测框，无需候选框生成步骤，检测速度快",
+        "legacyUid": "cv-1-39"
+      },
+      {
+        "uid": "cv-h-38517e50",
+        "id": 40,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "双阶段目标检测算法的代表是______。",
+        "answer": "Faster R-CNN",
+        "module": "深度学习基础模块",
+        "explanation": "Faster R-CNN 是双阶段算法的代表，先通过 RPN 生成候选框，再进行分类与回归，检测精度高",
+        "legacyUid": "cv-1-40"
+      },
+      {
+        "uid": "cv-h-f06ee009",
+        "id": 41,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "目标检测中，衡量预测框与真实框重叠程度的指标是__________。",
+        "answer": "交并比",
+        "module": "深度学习基础模块",
+        "explanation": "IoU）（交并比是预测区域与真实区域的交集面积除以并集面积，能直观反映检测精度，是目标检测任务的核心评价指标",
+        "legacyUid": "cv-1-41"
+      },
+      {
+        "uid": "cv-h-5de243c6",
+        "id": 42,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像拼接变换矩阵求解至少需要______对匹配特征点。",
+        "answer": "4",
+        "module": "图像拼接与分割模块",
+        "explanation": "图像拼接常用射影变换模型，其变换矩阵含 8 个独立参数，每对匹配特征点提供 2 个约束方程，8 个参数需至少 4 对匹配点才能求解",
+        "legacyUid": "cv-1-42"
+      },
+      {
+        "uid": "cv-h-045c86da",
+        "id": 43,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "射影变换模型需至少______对匹配特征点。",
+        "answer": "4",
+        "module": "图像拼接与分割模块",
+        "explanation": "射影变换（单应性变换）的矩阵求解需 8 个独立约束，每对匹配点贡献 2 个约束，因此至少需要 4 对匹配特征点",
+        "legacyUid": "cv-1-43"
+      },
+      {
+        "uid": "cv-h-8cdb5458",
+        "id": 44,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "K-Means 图像分割需手动指定______的数量。",
+        "answer": "簇",
+        "module": "图像拼接与分割模块",
+        "explanation": "K-Means 算法的核心是将数据划分为 K 个簇，K 值需手动预先指定，K 的合理性直接影响分割效果",
+        "legacyUid": "cv-1-44"
+      },
+      {
+        "uid": "cv-h-fffd3e63",
+        "id": 45,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "均值漂移聚类无需手动指定______。",
+        "answer": "聚类数量",
+        "module": "图像拼接与分割模块",
+        "explanation": "均值漂移聚类通过迭代寻找特征空间的密度峰值，自动确定簇的数量和分布，无需手动设置聚类数量",
+        "legacyUid": "cv-1-45"
+      },
+      {
+        "uid": "cv-h-825766a9",
+        "id": 46,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "归一化割（Ncut）是基于______的无监督分割算法。",
+        "answer": "图切割",
+        "module": "图像拼接与分割模块",
+        "explanation": "归一化割（Ncut）将图像建模为图结构，通过最小化图的归一化割代价实现区域划分，是典型的基于图切割的无监督分割算法",
+        "legacyUid": "cv-1-46"
+      },
+      {
+        "uid": "cv-h-af0f8b0d",
+        "id": 47,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像梯度方向与边缘方向______。",
+        "answer": "垂直",
+        "module": "图像拼接与分割模块",
+        "explanation": "图像梯度方向指向像素灰度变化最快的方向，而边缘方向是灰度变化平缓的延伸方向，二者呈垂直关系",
+        "legacyUid": "cv-1-47"
+      },
+      {
+        "uid": "cv-h-7b441c07",
+        "id": 48,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像梯度幅值反映边缘的______。",
+        "answer": "强度",
+        "module": "图像拼接与分割模块",
+        "explanation": "或显著性）（梯度幅值的大小对应像素灰度变化的剧烈程度，幅值越大说明边缘越清晰、越显著，强度越高",
+        "legacyUid": "cv-1-48"
+      },
+      {
+        "uid": "cv-h-865b1366",
+        "id": 49,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "高斯卷积核满足______特性，可分解为两个一维卷积核。",
+        "answer": "可分离",
+        "module": "图像拼接与分割模块",
+        "explanation": "高斯卷积核具备可分离特性，可分解为 x 方向和 y 方向的两个一维卷积核，将二维卷积转化为两次一维卷积，大幅降低计算量",
+        "legacyUid": "cv-1-49"
+      },
+      {
+        "uid": "cv-h-c84fc6fc",
+        "id": 50,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "模板匹配中消除亮度差异的算法是______。",
+        "answer": "归一化互相关",
+        "module": "图像拼接与分割模块",
+        "explanation": "归一化互相关先对模板和子图的像素值进行归一化处理，消除整体亮度偏移的影响，再计算匹配相似度",
+        "legacyUid": "cv-1-50"
+      },
+      {
+        "uid": "cv-h-05e62cbb",
+        "id": 51,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像融合的常用方法是______。",
+        "answer": "加权融合",
+        "module": "图像拼接与分割模块",
+        "explanation": "加权融合通过对拼接处像素赋予渐变权重，使相邻图像的过渡自然，是图像融合中最常用的方法，可有效消除拼接缝",
+        "legacyUid": "cv-1-51"
+      },
+      {
+        "uid": "cv-h-31ffa117",
+        "id": 52,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "阈值分割中常用的阈值选择方法是______。",
+        "answer": "最大类间方差法",
+        "module": "图像拼接与分割模块",
+        "explanation": "OTSU 算法）（最大类间方差法能自动计算最优阈值，使前景与背景类间方差最大、类内方差最小，是阈值分割中最常用的阈值选择方法",
+        "legacyUid": "cv-1-52"
+      },
+      {
+        "uid": "cv-h-a71e08b4",
+        "id": 53,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "全景拼接的核心变换模型是______。",
+        "answer": "单应性变换",
+        "module": "图像拼接与分割模块",
+        "explanation": "全景拼接中，不同视角的图像需通过单应性变换（射影变换）实现对齐，是全景拼接的核心变换模型",
+        "legacyUid": "cv-1-53"
+      },
+      {
+        "uid": "cv-h-d6d8ec24",
+        "id": 54,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "图像分割的评价指标是______。",
+        "answer": "平均交并比",
+        "module": "图像拼接与分割模块",
+        "explanation": "mIoU",
+        "legacyUid": "cv-1-54"
+      },
+      {
+        "uid": "cv-h-a362cfb5",
+        "id": 1,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "均值滤波对所有邻域像素赋予相同权重，会导致边缘模糊。",
+        "answer": "对",
+        "legacyUid": "cv-2-1"
+      },
+      {
+        "uid": "cv-h-e6c939a9",
+        "id": 2,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "中值滤波是线性滤波器，适用于去除高斯噪声。",
+        "answer": "错",
+        "legacyUid": "cv-2-2"
+      },
+      {
+        "uid": "cv-h-6f11c04f",
+        "id": 3,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "中值滤波器是线性滤波器，适用于去除高斯噪声。",
+        "answer": "错",
+        "legacyUid": "cv-2-3"
+      },
+      {
+        "uid": "cv-h-3bb6cf85",
+        "id": 4,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "高斯滤波的标准差 σ 越大，图像平滑效果越弱。",
+        "answer": "错",
+        "legacyUid": "cv-2-4"
+      },
+      {
+        "uid": "cv-h-ca031b83",
+        "id": 5,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Canny 边缘检测的非极大值抑制可将宽边缘细化为单像素。",
+        "answer": "对",
+        "legacyUid": "cv-2-5"
+      },
+      {
+        "uid": "cv-h-8251b3dc",
+        "id": 6,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Canny 边缘检测的非极大值抑制可细化宽边缘为单像素。",
+        "answer": "对",
+        "legacyUid": "cv-2-6"
+      },
+      {
+        "uid": "cv-h-7ae82866",
+        "id": 7,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "双边滤波的计算速度比高斯滤波更快。",
+        "answer": "错",
+        "legacyUid": "cv-2-7"
+      },
+      {
+        "uid": "cv-h-3285adfe",
+        "id": 8,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "拉普拉斯算子可检测图像中的边缘和角点。",
+        "answer": "错",
+        "legacyUid": "cv-2-8"
+      },
+      {
+        "uid": "cv-h-d194627c",
+        "id": 9,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "直方图均衡化可增强图像的局部对比度。",
+        "answer": "错",
+        "legacyUid": "cv-2-9"
+      },
+      {
+        "uid": "cv-h-6d718e88",
+        "id": 10,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "椒盐噪声表现为图像中的随机灰度极值点。",
+        "answer": "对",
+        "legacyUid": "cv-2-10"
+      },
+      {
+        "uid": "cv-h-146f54b3",
+        "id": 11,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "SIFT 特征不具备光照不变性。",
+        "answer": "错",
+        "legacyUid": "cv-2-11"
+      },
+      {
+        "uid": "cv-h-fb4d09bf",
+        "id": 12,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "SIFT 特征描述符为 128 维向量，具有良好区分性。",
+        "answer": "对",
+        "legacyUid": "cv-2-12"
+      },
+      {
+        "uid": "cv-h-5eae9d06",
+        "id": 13,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Harris 角点检测的二阶矩矩阵 M 特征值均小时为边缘。",
+        "answer": "错",
+        "legacyUid": "cv-2-13"
+      },
+      {
+        "uid": "cv-h-797ba63e",
+        "id": 14,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "RANSAC 算法可用于剔除特征点误匹配。",
+        "answer": "对",
+        "legacyUid": "cv-2-14"
+      },
+      {
+        "uid": "cv-h-2f4b592b",
+        "id": 15,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "视觉词袋模型的 “视觉单词” 由边缘检测生成。",
+        "answer": "错",
+        "legacyUid": "cv-2-15"
+      },
+      {
+        "uid": "cv-h-968fdd9c",
+        "id": 16,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "高斯拉普拉斯算子（LoG）可直接用于特征点检测。",
+        "answer": "对",
+        "legacyUid": "cv-2-16"
+      },
+      {
+        "uid": "cv-h-7333c922",
+        "id": 17,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "高斯差分算子（DoG）是 LoG 的近似，可降低计算量。",
+        "answer": "对",
+        "legacyUid": "cv-2-17"
+      },
+      {
+        "uid": "cv-h-6b1bda46",
+        "id": 18,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "特征点匹配的相似度度量仅可用欧式距离。",
+        "answer": "错",
+        "legacyUid": "cv-2-18"
+      },
+      {
+        "uid": "cv-h-44bdc95a",
+        "id": 19,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "角点仅存在于图像的边缘交汇处。",
+        "answer": "对",
+        "legacyUid": "cv-2-19"
+      },
+      {
+        "uid": "cv-h-a361e106",
+        "id": 20,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "尺度空间的构建需结合高斯滤波和降采样。",
+        "answer": "对",
+        "legacyUid": "cv-2-20"
+      },
+      {
+        "uid": "cv-h-1757f78e",
+        "id": 21,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "卷积神经网络中池化层可增加特征维度，保留更多细节。",
+        "answer": "错",
+        "legacyUid": "cv-2-21"
+      },
+      {
+        "uid": "cv-h-a92bed61",
+        "id": 22,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "卷积运算中步长越大，输出特征图尺寸越大。",
+        "answer": "错",
+        "legacyUid": "cv-2-22"
+      },
+      {
+        "uid": "cv-h-266eaffa",
+        "id": 23,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "卷积运算步长越大，输出特征图尺寸越大。",
+        "answer": "错",
+        "legacyUid": "cv-2-23"
+      },
+      {
+        "uid": "cv-h-3f5a4559",
+        "id": 24,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "残差网络的捷径连接会增加网络参数量。",
+        "answer": "错",
+        "legacyUid": "cv-2-24"
+      },
+      {
+        "uid": "cv-h-5fd117ac",
+        "id": 25,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "FCN 的跳跃连接可融合浅层和深层特征。",
+        "answer": "对",
+        "legacyUid": "cv-2-25"
+      },
+      {
+        "uid": "cv-h-335080a3",
+        "id": 26,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "U-Net 的编码器模块用于特征降维和提取。",
+        "answer": "对",
+        "legacyUid": "cv-2-26"
+      },
+      {
+        "uid": "cv-h-44605215",
+        "id": 27,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "语义分割只需区分类别，无需区分同类别实例。",
+        "answer": "对",
+        "legacyUid": "cv-2-27"
+      },
+      {
+        "uid": "cv-h-4cf984b3",
+        "id": 28,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "实例分割需区分同类别不同个体。",
+        "answer": "对",
+        "legacyUid": "cv-2-28"
+      },
+      {
+        "uid": "cv-h-c9da526d",
+        "id": 29,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "转置卷积可实现特征图的下采样。",
+        "answer": "错",
+        "legacyUid": "cv-2-29"
+      },
+      {
+        "uid": "cv-h-eb27d3b9",
+        "id": 30,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "YOLO 算法的检测速度慢于 Faster R-CNN。",
+        "answer": "错",
+        "legacyUid": "cv-2-30"
+      },
+      {
+        "uid": "cv-h-7fbf1f58",
+        "id": 31,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "图像拼接中射影变换模型需至少 3 对匹配特征点。",
+        "answer": "错",
+        "legacyUid": "cv-2-31"
+      },
+      {
+        "uid": "cv-h-5fa3006d",
+        "id": 32,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "归一化割（Ncut）是有监督分割算法。",
+        "answer": "错",
+        "legacyUid": "cv-2-32"
+      },
+      {
+        "uid": "cv-h-59e620de",
+        "id": 33,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "归一化割（Ncut）是有监督学习的分割方法。",
+        "answer": "错",
+        "legacyUid": "cv-2-33"
+      },
+      {
+        "uid": "cv-h-17f0f937",
+        "id": 34,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "均值漂移聚类可自动确定聚类数量。",
+        "answer": "对",
+        "legacyUid": "cv-2-34"
+      },
+      {
+        "uid": "cv-h-8e9730ae",
+        "id": 35,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "K-Means 分割的 K 值需手动指定。",
+        "answer": "对",
+        "legacyUid": "cv-2-35"
+      },
+      {
+        "uid": "cv-h-f5957cc4",
+        "id": 36,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "模板匹配中互相关算法不受图像亮度影响。",
+        "answer": "错",
+        "legacyUid": "cv-2-36"
+      },
+      {
+        "uid": "cv-h-6e860a49",
+        "id": 37,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "互相关算法易受整体亮度差异影响。",
+        "answer": "对",
+        "legacyUid": "cv-2-37"
+      },
+      {
+        "uid": "cv-h-57355768",
+        "id": 38,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "图像融合的核心是消除拼接缝，实现无缝全景。",
+        "answer": "对",
+        "legacyUid": "cv-2-38"
+      },
+      {
+        "uid": "cv-h-33651475",
+        "id": 39,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "残差网络的捷径连接会引入额外的可训练参数，增加网络参数量。",
+        "answer": "错",
+        "legacyUid": "cv-2-39"
+      },
+      {
+        "uid": "cv-h-4c869659",
+        "id": 1,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述均值滤波器与高斯滤波器的核心区别及各自适用场景。",
+        "answer": "均值滤波对邻域所有像素赋予相同权重取平均，计算简单但易模糊边缘，适合轻度随机噪声、对边缘要求不高的场景；高斯滤波按高斯分布对邻域像素加权（中心权重最大、越远越小），在平滑去噪的同时更好保留边缘，适合去除高斯噪声。",
+        "filled": true,
+        "legacyUid": "cv-3-1",
+        "mnemonic": {
+          "rhyme": "均值等权易模糊，高斯加权保边缘",
+          "keywords": [
+            "均值等权",
+            "高斯正态加权",
+            "轻度随机噪声",
+            "高斯噪声"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-36f6fc68",
+        "id": 2,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述中值滤波与高斯滤波的原理差异，说明各自最适合的噪声类型及原因。",
+        "answer": "高斯滤波是线性加权平均，适合高斯噪声（连续正态分布噪声），但对极值噪声效果差；中值滤波是非线性滤波，对邻域像素排序取中值，能直接剔除孤立的黑白极值点，因此最适合抑制椒盐噪声且能较好保留边缘。",
+        "filled": true,
+        "legacyUid": "cv-3-2",
+        "mnemonic": {
+          "rhyme": "中值排序除椒盐，高斯线性平正态",
+          "keywords": [
+            "中值非线性排序",
+            "剔除极值椒盐噪",
+            "高斯线性加权",
+            "正态分布高斯噪"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-b0419023",
+        "id": 3,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 Canny 边缘检测的四个核心步骤及其作用。",
+        "answer": "① 高斯滤波去噪：平滑图像、减少噪声干扰；② 梯度计算（如 Sobel）：求出每个像素的梯度幅值与方向；③ 非极大值抑制：沿梯度方向只保留局部最大值，将宽边缘细化为单像素宽度；④ 滞后阈值（双阈值）：用高/低阈值区分强边缘、弱边缘并连接边缘，去除伪边缘。",
+        "filled": true,
+        "legacyUid": "cv-3-3",
+        "mnemonic": {
+          "rhyme": "高滤算梯非极抑，双阈滞后连真边",
+          "keywords": [
+            "高斯滤波去噪",
+            "Sobel算梯度",
+            "非极大值抑制",
+            "双阈值滞后连接"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-92639421",
+        "id": 4,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "对比双边滤波与高斯滤波的原理，说明双边滤波的保边去噪机制。",
+        "answer": "高斯滤波仅考虑像素间的空间距离权重，在边缘处会混合前景与背景导致模糊。双边滤波同时考虑空间距离（空间域）和像素灰度差异（值域）：只有空间上相近且灰度值相似的像素才获得较高权重，因此在平滑同质区域噪声的同时能有效保护边缘。",
+        "filled": true,
+        "legacyUid": "cv-3-4",
+        "mnemonic": {
+          "rhyme": "高斯只看空间近，双边再加像素亲",
+          "keywords": [
+            "空间域距离权重",
+            "值域灰度相似度",
+            "同质平滑",
+            "跨边降权保边"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-2edb638e",
+        "id": 5,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 SIFT 特征提取算法的完整实现步骤。",
+        "answer": "① 构建高斯尺度空间与高斯差分（DoG）金字塔；② 在尺度空间中检测局部极值点并精确定位关键点（剔除低对比度和边缘响应点）；③ 计算关键点邻域梯度方向直方图，确定主方向；④ 围绕主方向构建 4×4 子区域×8 方向的 128 维 SIFT 特征描述子。",
+        "filled": true,
+        "legacyUid": "cv-3-5",
+        "mnemonic": {
+          "rhyme": "建DoG找极值，定主向产描述",
+          "keywords": [
+            "DoG尺度空间",
+            "极值精确定位",
+            "梯度主方向",
+            "4×4×8=128维"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-fda5f24b",
+        "id": 6,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 Harris 角点检测的基本流程，说明二阶矩矩阵 M 的物理意义。",
+        "answer": "基本流程：计算图像 x、y 方向梯度 Ix、Iy；构建加权二阶矩矩阵 M = ∑w(x,y)[[Ix², IxIy],[IxIy, Iy²]]；计算角点响应函数 R = det(M) - α(trace(M))²；对 R 做阈值筛选和非极大值抑制。物理意义：M 描述了像素邻域内灰度梯度在各个方向上的变化强度与分布（其特征值反映两个正交方向上的梯度变化程度）。",
+        "filled": true,
+        "legacyUid": "cv-3-6",
+        "mnemonic": {
+          "rhyme": "求梯构矩算响应，阈值非极找角点",
+          "keywords": [
+            "Ix/Iy梯度",
+            "二阶矩矩阵M",
+            "R=det−α·trace²",
+            "邻域梯度分布"
+          ]
+        },
+        "answerText": "基本流程：\n1. 计算图像 $x$、$y$ 方向梯度 $I_x$、$I_y$。\n2. 构建加权二阶矩矩阵：\n$$M = \\sum w(x,y) \\begin{bmatrix} I_x^2 & I_x I_y \\\\ I_x I_y & I_y^2 \\end{bmatrix}$$\n3. 计算角点响应函数：\n$$R = \\det(M) - \\alpha \\left(\\operatorname{trace}(M)\\right)^2$$\n4. 对 $R$ 做阈值筛选和非极大值抑制，得到角点。\n物理意义：$M$ 描述了像素邻域内灰度梯度在各个方向上的变化强度与分布（其特征值反映两个正交方向上的梯度变化程度）。"
+      },
+      {
+        "uid": "cv-h-4a234996",
+        "id": 7,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 Harris 角点检测中如何通过二阶矩矩阵 M 判断像素点位置。",
+        "answer": "设二阶矩矩阵 M 的两个特征值为 λ1、λ2：① λ1 和 λ2 都很小时，该点位于平坦区域；② 一个大、一个小时，该点位于边缘；③ λ1 和 λ2 都很大时，说明多方向梯度变化都显著，该点为角点。实际计算中常使用 R = det(M) - α(trace(M))²（R>0 且较大为角点，R<0 为边缘，|R| 较小为平坦区域）。",
+        "filled": true,
+        "legacyUid": "cv-3-7",
+        "mnemonic": {
+          "rhyme": "双小平坦一大小边，双大即为真角点",
+          "keywords": [
+            "λ₁λ₂皆小=平坦",
+            "一大一小=边缘",
+            "λ₁λ₂皆大=角点",
+            "R>0角点/R<0边"
+          ]
+        },
+        "answerText": "设二阶矩矩阵 $M$ 的两个特征值为 $\\lambda_1$、$\\lambda_2$：\n1. $\\lambda_1$ 和 $\\lambda_2$ 都很小时，该点位于平坦区域。\n2. 一个大、一个小时，该点位于边缘。\n3. $\\lambda_1$ 和 $\\lambda_2$ 都很大时，说明多方向梯度变化都显著，该点为角点。\n实际计算中常使用响应函数 $R = \\det(M) - \\alpha(\\operatorname{trace}(M))^2$：$R > 0$ 且较大为角点，$R < 0$ 为边缘，$|R|$ 较小为平坦区域。"
+      },
+      {
+        "uid": "cv-h-c34406e7",
+        "id": 8,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "说明 SIFT 算法生成特征描述符的核心步骤及旋转不变性的实现原理。",
+        "answer": "核心步骤：将特征点邻域划分成 4×4 个子区域，统计每个子区域的 8 方向梯度直方图，拼接为 128 维向量并进行归一化（增强光照鲁棒性）。旋转不变性原理：先统计邻域梯度方向直方图确定主方向，再将坐标轴和所有采样梯度方向旋转至主方向，从而消除图像旋转带来的影响。",
+        "filled": true,
+        "legacyUid": "cv-3-8",
+        "mnemonic": {
+          "rhyme": "先定主向再旋转，四乘四格八直方",
+          "keywords": [
+            "梯度主方向",
+            "坐标轴旋转对齐",
+            "4×4子区域×8向",
+            "128维归一化"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-49f7dc0c",
+        "id": 9,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述残差网络的优点。",
+        "answer": "① 缓解深层网络的梯度消失与梯度爆炸问题；② 通过捷径连接（恒等映射）使网络更容易优化，避免网络退化（层数加深反而精度下降）；③ 捷径连接不增加额外参数和计算复杂度；④ 可训练极深的网络，显著提升特征表达能力。",
+        "filled": true,
+        "legacyUid": "cv-3-9",
+        "mnemonic": {
+          "rhyme": "捷径不断梯，零参防退化",
+          "keywords": [
+            "缓解梯度消失",
+            "恒等映射防退化",
+            "无额外参数",
+            "支持极深网络"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-8ea43243",
+        "id": 10,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "对比 YOLO 算法与 Faster R-CNN 算法的优缺点。",
+        "answer": "YOLO（单阶段）：直接在特征图上预测类别和边界框，速度快、适合实时检测，但对小目标和密集目标的定位精度通常略低于双阶段方法。Faster R-CNN（双阶段）：先由 RPN 生成高质量候选框，再进行分类与回归，精度较高、对小目标更友好，但推理速度较慢、结构较复杂。",
+        "filled": true,
+        "legacyUid": "cv-3-10",
+        "mnemonic": {
+          "rhyme": "YOLO一阶快如风，Faster双阶准小目",
+          "keywords": [
+            "单阶段实时快",
+            "小目标略弱",
+            "双阶段RPN精",
+            "速度较慢"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-b80da682",
+        "id": 11,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 Faster R-CNN 算法的双阶段检测流程，说明 RPN 的作用。",
+        "answer": "双阶段流程：① 特征提取网络（如 ResNet）提取共享特征图，由 RPN（区域建议网络）在锚框上预测前景/背景概率并回归候选框位置（Region Proposals）；② 通过 RoI Pooling/RoIAlign 将候选框映射到特征图，送入全连接层完成最终分类与边框精修回归。RPN 的作用：以端到端卷积方式高效生成高质量候选区域，替代耗时的 Selective Search。",
+        "filled": true,
+        "legacyUid": "cv-3-11",
+        "mnemonic": {
+          "rhyme": "提特征RPN荐框，RoI对齐再分修",
+          "keywords": [
+            "共享特征图",
+            "RPN生成候选框",
+            "RoI池化/对齐",
+            "分类+边框精修"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-ff9c2086",
+        "id": 12,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "对比 FCN（语义分割）与 Mask R-CNN（实例分割）的核心区别，说明 Mask R-CNN 区分同类别个体的原因。",
+        "answer": "FCN 面向语义分割，只对每个像素预测类别标签，不区分同类不同个体；Mask R-CNN 面向实例分割，在 Faster R-CNN 基础上增加了并行的 Mask 分支。Mask R-CNN 能区分同类个体是因为它先通过目标检测框架定位出每个独立实例的边界框，再在各自 RoI 内做像素级二值掩码分割。",
+        "filled": true,
+        "legacyUid": "cv-3-12",
+        "mnemonic": {
+          "rhyme": "FCN分像素不分个，Mask先框再抠图",
+          "keywords": [
+            "语义像素级分类",
+            "实例区分个体",
+            "先检测框定位",
+            "并行Mask分支"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-e255f566",
+        "id": 13,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "对比语义分割与实例分割的核心区别，各举一种代表算法，简述其核心特点。",
+        "answer": "语义分割：仅进行像素级类别划分，不区分同类个体（代表算法：FCN、U-Net，特点为全卷积/编码器-解码器结构结合跳跃连接）。实例分割：不仅划分像素类别，还需区分同类别的不同个体（代表算法：Mask R-CNN，特点是在检测框内并行预测像素级 Mask）。",
+        "filled": true,
+        "legacyUid": "cv-3-13",
+        "mnemonic": {
+          "rhyme": "语义只管是何类，实例再分第几个",
+          "keywords": [
+            "语义:FCN/U-Net",
+            "全卷积+跳跃",
+            "实例:Mask R-CNN",
+            "检测+像素Mask"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-97a2b1a2",
+        "id": 14,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 U-Net 的核心结构及在医学图像分割中的优势。",
+        "answer": "U-Net 采用对称的“编码器-解码器”U 型结构：编码器逐步下采样提取深层语义特征，解码器逐步上采样恢复空间分辨率，并通过跳跃连接将同层编码器的高分辨率浅层特征与解码器融合。在医学图像分割中的优势：对小样本数据适配性好、能精准恢复病灶细节与边缘边界。",
+        "filled": true,
+        "legacyUid": "cv-3-14",
+        "mnemonic": {
+          "rhyme": "对称U型编解码，跳连融合小样本强",
+          "keywords": [
+            "编码下采样",
+            "解码上采样",
+            "跳跃连接融细节",
+            "医学小样本精准"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-61b0c6fa",
+        "id": 15,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "说明卷积层与池化层的作用，对比二者的差异。",
+        "answer": "卷积层：通过共享权重的卷积核滑动提取图像局部空间特征，具有平移等变性和参数共享特点。池化层（最大/平均池化）：对特征图下采样降维，减少参数与计算量，增强局部平移不变性。差异：卷积层有可学习参数用于特征提取，池化层无可学习参数主要用于降维与压缩。",
+        "filled": true,
+        "legacyUid": "cv-3-15",
+        "mnemonic": {
+          "rhyme": "卷积带参提特征，池化无参降维稳",
+          "keywords": [
+            "卷积权共享可学",
+            "平移等变提局部",
+            "池化无参下采样",
+            "降维+平移不变"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-93183609",
+        "id": 16,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 K-Means 聚类在图像分割中的基本流程，指出其主要局限性。",
+        "answer": "基本流程：① 随机初始化 K 个聚类中心；② 计算每个像素（颜色/空间特征）到各中心的距离并分配到最近簇；③ 重新计算各簇均值更新中心；④ 迭代直至中心收敛。主要局限性：需预先手动指定 K 值、对初始中心敏感、对噪声和离群点敏感、主要适合球形簇分布。",
+        "filled": true,
+        "legacyUid": "cv-3-16",
+        "mnemonic": {
+          "rhyme": "初定K点算近簇，均值更新直到稳",
+          "keywords": [
+            "初始化K中心",
+            "分配最近簇",
+            "更新簇均值",
+            "缺点:定K/敏噪/球簇"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-1601f7eb",
+        "id": 17,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述均值漂移聚类的原理及在图像分割中的优势。",
+        "answer": "原理：在特征空间中，通过核密度估计不断计算点周围窗口内样本的均值漂移向量，将点沿密度梯度上升方向迭代移动直至收敛到局部密度峰值，收敛到同一峰值的点归为一类。优势：无需手动指定聚类数量 K、能发现任意形状的簇、对特征空间结构自适应性强。",
+        "filled": true,
+        "legacyUid": "cv-3-17",
+        "mnemonic": {
+          "rhyme": "密度爬山找峰值，免设K值任形状",
+          "keywords": [
+            "核密度估计",
+            "均值漂移向量",
+            "无需指定K",
+            "支持任意形状簇"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-dabb0f0a",
+        "id": 18,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "说明图像拼接的核心步骤，解释 RANSAC 算法在特征匹配中的作用。",
+        "answer": "核心步骤：① 特征提取（如 SIFT）；② 特征匹配；③ 求解单应性变换矩阵（配合 RANSAC）；④ 图像投影变换；⑤ 图像融合消除拼接缝。RANSAC 作用：迭代随机采样最小点集拟合变换模型，统计符合重投影误差阈值的内点数量，选择内点最多的模型，从而有效剔除误匹配外点。",
+        "filled": true,
+        "legacyUid": "cv-3-18",
+        "mnemonic": {
+          "rhyme": "提特匹配RANSAC筛，单应变换融无缝",
+          "keywords": [
+            "SIFT提取匹配",
+            "RANSAC去误匹",
+            "求解单应矩阵",
+            "投影与图像融合"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-276db904",
+        "id": 19,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述归一化割（Ncut）算法的原理及适用场景。",
+        "answer": "原理：将图像看作加权无向图（像素为节点、相似度为边权），通过最小化归一化割代价 Ncut(A,B) = cut(A,B)/assoc(A,V) + cut(A,B)/assoc(B,V)，在割开弱连接区域的同时避免切出孤立小区域。适用场景：无监督图像分割、前景背景分离及强调全局区域一致性的场景。",
+        "filled": true,
+        "legacyUid": "cv-3-19",
+        "mnemonic": {
+          "rhyme": "像素建图权相似，最小割价均衡分",
+          "keywords": [
+            "加权无向图",
+            "归一化割Ncut",
+            "防切孤立小点",
+            "无监督全局一致"
+          ]
+        },
+        "answerText": "原理：将图像看作加权无向图（像素为节点、相似度为边权），通过最小化归一化割代价：\n$$\\operatorname{Ncut}(A,B) = \\frac{\\operatorname{cut}(A,B)}{\\operatorname{assoc}(A,V)} + \\frac{\\operatorname{cut}(A,B)}{\\operatorname{assoc}(B,V)}$$\n在割开弱连接区域的同时避免切出孤立小区域。\n适用场景：无监督图像分割、前景背景分离及强调全局区域一致性的场景。"
+      },
+      {
+        "uid": "cv-h-e64b8b8c",
+        "id": 20,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述模板匹配中互相关与归一化互相关的差异，说明各自的适用场景。",
+        "answer": "互相关（CC）：直接计算模板与子图对应像素的点乘和，计算简单但易受图像整体亮度偏移影响；归一化互相关（NCC）：先减去均值再除以标准差进行归一化，能消除整体亮度和对比度线性变化的影响，鲁棒性更高但计算量稍大。适用场景：光照稳定时可用互相关，光照变化明显时应使用归一化互相关。",
+        "filled": true,
+        "legacyUid": "cv-3-20",
+        "mnemonic": {
+          "rhyme": "互相关快怕变亮，归一去均稳光照",
+          "keywords": [
+            "CC点乘求和",
+            "怕整体亮度偏移",
+            "NCC减均除标差",
+            "抗线性光照变化"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-6ca5de7d",
+        "id": 1,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "给定 3×3 图像块和 3×3 Sobel 算子（x 方向），（1）写出 x 方向梯度计算步骤；（2）计算中心像素梯度值。",
+        "answer": "（1）步骤：3×3 Sobel x 方向算子为 [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]。将算子中心对准图像块中心，对应位置像素值与算子权重逐元素相乘并求和，即 Gx = (I02 - I00) + 2(I12 - I10) + (I22 - I20)。（2）具体数值将题目给定 3×3 图像块代入上式即可得到中心像素 x 方向梯度值。（注：原题未附具体矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-1",
+        "mnemonic": {
+          "rhyme": "左负右正中加倍，一二一乘右减左",
+          "keywords": [
+            "核[-1,0,1;-2,0,2;-1,0,1]",
+            "中心对齐图像块",
+            "逐元素相乘求和",
+            "右列−左列"
+          ]
+        },
+        "answerText": "（1）步骤：3×3 Sobel $x$ 方向算子为：\n$$\\begin{bmatrix} -1 & 0 & 1 \\\\ -2 & 0 & 2 \\\\ -1 & 0 & 1 \\end{bmatrix}$$\n将算子中心对准图像块中心，对应位置像素值与算子权重逐元素相乘并求和，即：\n$G_x = (I_{02} - I_{00}) + 2(I_{12} - I_{10}) + (I_{22} - I_{20})$\n（2）将题目给定 3×3 图像块代入上式即可得到中心像素 $x$ 方向梯度值。\n（注：原题未附具体矩阵数值）"
+      },
+      {
+        "uid": "cv-h-edd9e84b",
+        "id": 2,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "给定 3×3 原始图像矩阵和 3×3 高斯卷积核，要求：",
+        "answer": "（1）步骤：先将 3×3 高斯卷积核旋转 180°（高斯核对称，旋转后不变），将核中心与图像块中心对齐，逐元素相乘求和，若核未归一化则除以核元素总和。（2）具体数值代入题目给定矩阵计算。（注：原题未附具体矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-2",
+        "mnemonic": {
+          "rhyme": "核转百八对称免，对齐乘加再归一",
+          "keywords": [
+            "核旋转180°",
+            "对称不变对齐",
+            "逐元素乘加",
+            "除核元素和归一"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-826be9c1",
+        "id": 3,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "（1）写出卷积运算的详细步骤；（2）计算卷积后中心像素的数值。",
+        "answer": "3×3 Sobel y 方向算子为 [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]。对应像素相乘求和得 Gy = (I20 + 2I21 + I22) - (I00 + 2I01 + I02)。代入给定 3×3 图像块即可求得结果。（注：原题未附具体矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-3",
+        "mnemonic": {
+          "rhyme": "翻核滑窗对元素，乘积求和得新值",
+          "keywords": [
+            "卷积核翻转",
+            "滑动对齐窗口",
+            "点乘求和",
+            "按需归一化"
+          ]
+        },
+        "answerText": "3×3 Sobel $y$ 方向算子为：\n$$\\begin{bmatrix} -1 & -2 & -1 \\\\ 0 & 0 & 0 \\\\ 1 & 2 & 1 \\end{bmatrix}$$\n对应像素与算子权重逐元素相乘并求和，得：\n$G_y = (I_{20} + 2I_{21} + I_{22}) - (I_{00} + 2I_{01} + I_{02})$\n代入给定 3×3 图像块即可求得结果。\n（注：原题未附具体矩阵数值）"
+      },
+      {
+        "uid": "cv-h-5baa29b1",
+        "id": 4,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "计算 3×3 图像的 y 方向 Sobel 梯度（算子），要求写出步骤和结果。",
+        "answer": "3×3 均值滤波：将 3×3 邻域内全部 9 个像素值相加后除以 9，用该均值替换中心像素值。（注：原题未附具体矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-4",
+        "mnemonic": {
+          "rhyme": "上负下正中加倍，下减上得纵梯度",
+          "keywords": [
+            "核[-1,-2,-1;0,0,0;1,2,1]",
+            "逐元素相乘求和",
+            "底行−顶行",
+            "测水平边缘"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-7195d562",
+        "id": 5,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "对图像块进行 3×3 均值滤波，计算滤波后中心像素值。",
+        "answer": "3×3 中值滤波：将 3×3 邻域内 9 个像素值提取出来按从小到大排序，取第 5 个数（中位数）作为滤波后的新值替换中心像素。（注：原题未附具体矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-5",
+        "mnemonic": {
+          "rhyme": "九格全加除以九，均值替换中心点",
+          "keywords": [
+            "3×3邻域9像素",
+            "求和÷9",
+            "替换中心像素"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-ffe2ba94",
+        "id": 6,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "计算图像块的中值滤波结果，要求写出邻域排序和像素替换过程。",
+        "answer": "RANSAC 筛选内点步骤：从 A、B、C、D 4 对点中每次随机抽取模型所需的最小点对集合（平移模型 1 对，单应性模型 4 对）计算变换参数；用该模型把所有源点变换到目标平面，计算与对应目标点的重投影误差。本例中四点均满足平移 (dx, dy) = (+2, +2)，误差为 0，若设定阈值 ε > 0，则 A、B、C、D 均为内点。",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-6",
+        "mnemonic": {
+          "rhyme": "九数排序取第五，中位替换去噪点",
+          "keywords": [
+            "提取9像素",
+            "从小到大排序",
+            "取第5个数中位数",
+            "替换中心值"
+          ]
+        },
+        "answerText": "RANSAC 筛选内点步骤：\n1. 从 A、B、C、D 4 对点中每次随机抽取模型所需的最小点对集合（平移模型 1 对，单应性模型 4 对）计算变换参数。\n2. 用该模型把所有源点变换到目标平面，计算与对应目标点的重投影误差。\n3. 本例中四点均满足平移 $(\\Delta x, \\Delta y) = (+2, +2)$，误差为 0；若设定阈值 $\\varepsilon > 0$，则 A、B、C、D 均为内点。"
+      },
+      {
+        "uid": "cv-h-5bc396f3",
+        "id": 7,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "给定特征点对（A (1,2)→A'(3,4)、B (5,6)→B'(7,8)、C (9,10)→C'(11,12)、D (13,14)→D'(15,16)），说明如何用 RANSAC 算法筛选内点。",
+        "answer": "常用 3×3 拉普拉斯模板为 [[0, 1, 0], [1, -4, 1], [0, 1, 0]] 或 [[1, 1, 1], [1, -8, 1], [1, 1, 1]]。将模板与 3×3 图像块对应元素相乘求和即得响应值。响应绝对值越大表示该中心像素处灰度变化越剧烈（可能是边缘、角点或孤立噪声点）；响应为 0 表示平坦区域或线性渐变区。（注：原题未附具体模板与矩阵数值）",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-7",
+        "mnemonic": {
+          "rhyme": "抽样拟合算误差，阈值以内皆内点",
+          "keywords": [
+            "随机抽最小点集",
+            "求平移(+2,+2)",
+            "重投影误差<ε",
+            "ABCD全为内点"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-f6034771",
+        "id": 8,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "计算 3×3 图像的拉普拉斯响应，拉普拉斯模板为，说明结果对应的图像特征。",
+        "answer": "（1）系统流程：摄像头视频采集 → 视频帧抽帧与预处理（缩放、归一化）→ YOLO 目标检测推理（输出类别、置信度、边框）→ NMS 去重与目标追踪 → 异常行为判定与告警输出。（2）优势：端到端自动提取特征、检测速度快满足实时监控需求、泛化能力与准确率远高于传统人工特征方法。",
+        "module": "计算题",
+        "filled": true,
+        "legacyUid": "cv-4-8",
+        "mnemonic": {
+          "rhyme": "四邻八邻减中心，值大边缘零平坦",
+          "keywords": [
+            "4邻-4/8邻-8核",
+            "乘加求响应",
+            "|响应|大=边/噪",
+            "响应=0平坦"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-60736f77",
+        "id": 9,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "针对校园安防场景设计基于 YOLO 的检测系统，（1）画出系统流程并标注模块功能；（2）说明相较于传统算法的优势。",
+        "answer": "① 数据预处理：医学影像归一化、去噪、裁剪/重采样及数据增强（旋转、翻转、弹性形变）；② 网络训练：使用 U-Net 编码器-解码器 + 跳跃连接架构，采用 Dice Loss/交叉熵损失函数与 Adam 优化器训练；③ 结果后处理：阈值二值化、去除小连通域噪声、形态学开闭运算平滑病灶边界。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-9",
+        "mnemonic": {
+          "rhyme": "采帧预处YOLO推，NMS追踪再告警",
+          "keywords": [
+            "视频抽帧预处理",
+            "YOLO实时推理",
+            "NMS去重追踪",
+            "异常判定告警"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-1ac2453e",
+        "id": 10,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "设计基于 U-Net 的医学影像分割系统，要求说明数据预处理、网络训练和结果后处理的核心步骤。",
+        "answer": "（1）整体架构：输入图像 → 主干网络（ResNet+FPN）→ RPN 生成候选框 → RoIAlign 提取固定尺寸特征 → 并行分支（分类/回归分支 + Mask 分支）→ 输出类别、边框与像素级掩码。（2）RoIAlign 改进：取消了 RoIPooling 的两次量化取整操作，改用双线性插值精确计算特征值，消除了空间错位，显著提升了小目标检测与像素级 Mask 分割精度。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-10",
+        "mnemonic": {
+          "rhyme": "预增归形再U网，Dice训完形态修",
+          "keywords": [
+            "归一化+数据增强",
+            "U-Net+Dice Loss",
+            "二值化阈值",
+            "去小噪+形态学"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-a56eb291",
+        "id": 11,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "设计基于 Mask R-CNN 的实例分割系统，（1）画出整体架构并标注模块作用；（2）说明 RoIAlign 相较于 RoIPooling 的改进及对精度的影响。",
+        "answer": "（1）流程：车库摄像头采集画面 → 图像预处理 → YOLOv5/v8 检测车辆与行人位置 → 规则判定（如禁停区车辆停留超阈值、行人进入危险车道）→ 触发声光/后台告警并记录截图。（2）优势：无需耗时的滑动窗口和手工特征设计（如 HOG/SIFT），单阶段实时推理延迟低，对复杂光照、遮挡适应性强。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-11",
+        "mnemonic": {
+          "rhyme": "ResFPN配RPN，对齐插值双分支",
+          "keywords": [
+            "ResNet+FPN",
+            "RoIAlign双线性插值",
+            "取消两次量化",
+            "分类回归+Mask"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-4fbee8d3",
+        "id": 12,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "针对地下停车场智能监测需求，设计基于 YOLO 算法的车辆与行人检测系统，用于识别违停车辆、闯入行人并触发告警。要求：（1）写出系统整体工作流程，并标注每个核心模块的功能； （2）说明该系统相较于传统滑动窗口 + 人工特征的目标检测算法的核心优势。",
+        "answer": "（1）流程：眼底彩照采集 → 预处理（绿色通道增强、CLAHE 对比度增强、尺寸统一）→ U-Net 编码器特征提取与解码器上采样（跳跃连接融合细节）→ 输出病灶概率图 → 阈值化与形态学后处理 → 生成病灶分割结果与辅助诊断报告。（2）优势：对小样本医学数据拟合能力强、能同时兼顾全局语义和微小病灶边缘细节，分割精度显著优于阈值分割或传统区域生长。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-12",
+        "mnemonic": {
+          "rhyme": "车库采预检人车，规则判违触发警",
+          "keywords": [
+            "视频预处理",
+            "YOLOv5/v8检测",
+            "禁停/闯入规则",
+            "免滑窗低延迟"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-3d39958f",
+        "id": 13,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "针对医疗眼底病灶分割需求，设计基于 U-Net 的医学影像分割系统，要求： （1）写出系统整体流程，标注各模块功能； （2）说明该系统相较于传统图像分割算法的核心优势。",
+        "answer": "① 特征提取：对每张图像提取局部特征（如 SIFT 描述子）；② 词典生成：汇总训练集特征并使用 K-Means 聚类，聚类中心作为“视觉单词”构成视觉词典；③ 图像编码与分类器训练：将每张图像的局部特征量化为视觉词频直方图，送入 SVM 等分类器训练并用于新图像分类。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-13",
+        "mnemonic": {
+          "rhyme": "绿道CLAHE强对比，U网分割病灶明",
+          "keywords": [
+            "绿通道+CLAHE",
+            "U-Net编解码跳连",
+            "病灶概率阈值",
+            "小样本精度高"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-9dc3194c",
+        "id": 14,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "设计基于视觉词袋模型的图像分类系统，说明特征提取、词典生成和分类器训练的步骤。",
+        "answer": "残差块作用：通过捷径连接（恒等映射）使模块只需学习残差 F(x)=H(x)-x，缓解深层网络梯度消失与退化问题。训练关键参数：学习率及衰减策略（如 Cosine Annealing）、批量大小（Batch Size）、优化器（SGD+Momentum/AdamW）、权重衰减（Weight Decay）、训练轮数（Epoch）以及数据增强与归一化（BatchNorm）。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-14",
+        "mnemonic": {
+          "rhyme": "提SIFT聚词典，编直方图训SVM",
+          "keywords": [
+            "局部SIFT特征",
+            "K-Means聚视觉词",
+            "词频直方图编码",
+            "SVM分类训练"
+          ]
+        },
+        "answerText": "残差块作用：通过捷径连接（恒等映射）使模块只需学习残差 $F(x) = H(x) - x$，缓解深层网络梯度消失与退化问题。\n训练关键参数：学习率及衰减策略（如 Cosine Annealing）、批量大小（Batch Size）、优化器（SGD+Momentum/AdamW）、权重衰减（Weight Decay）、训练轮数（Epoch）以及数据增强与归一化（BatchNorm）。"
+      },
+      {
+        "uid": "cv-h-6735422e",
+        "id": 15,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "设计基于 ResNet 的图像分类系统，说明残差块的作用及网络训练的关键参数。",
+        "answer": "FCN 核心改进：① 将传统 CNN 末尾的全连接层全部替换为卷积层，可接受任意尺寸输入；② 引入转置卷积（反卷积）进行上采样恢复到原图尺寸；③ 引入跳跃连接融合浅层定位信息与深层语义信息。优势：实现端到端的像素级语义分割，效率远高于基于滑动窗口的逐块分类。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-15",
+        "mnemonic": {
+          "rhyme": "残差学差防退化，学习批量优化器",
+          "keywords": [
+            "F(x)=H(x)−x",
+            "LR+Cosine衰减",
+            "Batch/WD/Epoch",
+            "BN与数据增强"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-59dc8e80",
+        "id": 16,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "分析 FCN 网络的核心改进，说明其相较于传统 CNN 在语义分割中的优势。",
+        "answer": "差异：K-Means 需手动指定 K 值、假设簇为球形、计算快但对噪声与初始值敏感；均值漂移无需指定 K 值、可发现任意形状的簇、抗初始值干扰更好但计算复杂度更高。选择建议：类别数已知且追求速度时选 K-Means；类别数未知、区域形状不规则且算力允许时选均值漂移。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-16",
+        "mnemonic": {
+          "rhyme": "全连接换卷积层，转置上采跳连精",
+          "keywords": [
+            "FC改全卷积",
+            "任意尺寸输入",
+            "转置卷积上采样",
+            "跳连融深浅层"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-ef729467",
+        "id": 17,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "分析 K-Means 与均值漂移聚类在图像分割中的差异，说明如何选择合适的算法。",
+        "answer": "解决机制：ResNet 的反向传播梯度 ∂L/∂x_l = ∂L/∂x_L · (1 + ∂(∑F)/∂x_l)，其中的常数项“1”为梯度提供了一条直接回传的“高速公路”，即使权重梯度很小也不会完全消失。训练差异：传统 CNN 随着深度增加易出现梯度消失和网络退化（训练误差反而上升），而 ResNet 深层模型收敛更稳定、精度随深度稳步提升。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-17",
+        "mnemonic": {
+          "rhyme": "已知K快选K-M，未知形状选漂移",
+          "keywords": [
+            "K-Means需K球簇",
+            "计算快敏初始值",
+            "漂移免K任意簇",
+            "算力够选漂移"
+          ]
+        },
+        "answerText": "解决机制：ResNet 的反向传播梯度为：\n$$\\frac{\\partial L}{\\partial x_l} = \\frac{\\partial L}{\\partial x_L} \\cdot \\left(1 + \\frac{\\partial}{\\partial x_l}\\sum F\\right)$$\n其中的常数项“1”为梯度提供了一条直接回传的“高速公路”，即使权重梯度很小也不会完全消失。\n训练差异：传统 CNN 随着深度增加易出现梯度消失和网络退化（训练误差反而上升），而 ResNet 深层模型收敛更稳定、精度随深度稳步提升。"
+      },
+      {
+        "uid": "cv-h-21ae111b",
+        "id": 18,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "说明残差网络解决梯度消失的机制，对比传统 CNN 与残差网络的训练差异。",
+        "answer": "原理差异：SIFT 使用 DoG 近似 LoG 构建尺度空间，计算 128 维梯度直方图描述子，精度高但速度较慢；SURF 使用积分图和盒式滤波器近似 Hessian 矩阵，生成 64 维 Haar 小波响应描述子，计算速度大幅提升。适用场景：追求高匹配精度且算力充足时用 SIFT；需要实时性或计算资源受限时用 SURF。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-18",
+        "mnemonic": {
+          "rhyme": "反传恒等自带一，梯度直通稳如山",
+          "keywords": [
+            "∂L/∂x含常数1",
+            "梯度高速公路",
+            "CNN深层退化",
+            "ResNet稳步提升"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-4c37a33a",
+        "id": 19,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "分析 SIFT 与 SURF 特征的原理差异，说明各自的工程适用场景。",
+        "answer": "语义分割：只区分每个像素的语义类别（如车、人、路），不区分个体（如 FCN、U-Net）。实例分割：只针对前景目标像素，既区分类别又区分不同个体（如 Mask R-CNN）。全景分割：统一语义与实例分割，对图像中所有像素（含背景 stuff 和前景 thing）都赋予类别标签，并对前景目标分配独立实例 ID。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-19",
+        "mnemonic": {
+          "rhyme": "SIFT准百二八维，SURF快六十四维",
+          "keywords": [
+            "DoG+128维梯度",
+            "高精度慢速",
+            "积分图+64维Haar",
+            "实时受限用SURF"
+          ]
+        }
+      },
+      {
+        "uid": "cv-h-260ba757",
+        "id": 20,
+        "section": "五、综合题",
+        "kind": "subjective",
+        "typeLabel": "综合题",
+        "question": "对比语义分割、实例分割和全景分割的任务目标，说明三者的技术差异。",
+        "answer": "语义分割：只区分每个像素的语义类别（如车、人、路），不区分个体（如 FCN、U-Net）。实例分割：只针对前景目标像素，既区分类别又区分不同个体（如 Mask R-CNN）。全景分割：统一语义与实例分割，对图像中所有像素（含背景 stuff 和前景 thing）都赋予类别标签，并对前景目标分配独立实例 ID。",
+        "module": "模型设计类",
+        "filled": true,
+        "legacyUid": "cv-4-20",
+        "mnemonic": {
+          "rhyme": "语义分块不分个，实例只管前景体，全景全图加ID",
+          "keywords": [
+            "语义:像素类别",
+            "实例:前景+个体",
+            "全景:stuff+thing",
+            "全图统一标ID"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "llm",
+    "name": "大语言模型与应用",
+    "shortName": "LLM",
+    "accentColor": "#7B2CFF",
+    "sections": [
+      "一、单选题",
+      "二、填空题",
+      "三、判断题",
+      "四、简答题",
+      "五、论述题"
+    ],
+    "questions": [
+      {
+        "uid": "llm-h-91ed7c33",
+        "id": 1,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "当前主流大模型（如 LLaMA、DeepSeek 系列）普遍采用的归一化方式是：",
+        "answer": "B",
+        "options": {
+          "A": "层后归一化（Post-Norm）",
+          "B": "层前归一化（Pre-Norm）",
+          "C": "夹心归一化（Sandwich-Norm）",
+          "D": "不做归一化"
+        },
+        "answerText": "层前归一化（Pre-Norm）",
+        "legacyUid": "llm-0-1"
+      },
+      {
+        "uid": "llm-h-ad66dc80",
+        "id": 2,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "n-gram 语言模型基于马尔科夫假设，其含义是：",
+        "answer": "A",
+        "options": {
+          "A": "当前词出现的概率只与前 n-1 个词有关",
+          "B": "当前词的概率与整句所有词都有关",
+          "C": "当前词的概率只与后 n-1 个词有关",
+          "D": "当前词的概率只与词表大小有关"
+        },
+        "answerText": "当前词出现的概率只与前 n-1 个词有关",
+        "legacyUid": "llm-0-2"
+      },
+      {
+        "uid": "llm-h-0a8f8ac7",
+        "id": 3,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在统计语言模型中，加一平滑（Laplace smoothing）的主要作用是：",
+        "answer": "C",
+        "options": {
+          "A": "加快模型训练速度",
+          "B": "减小词表规模",
+          "C": "解决未出现过的词对概率为 0 的问题",
+          "D": "让模型能处理更长的句子"
+        },
+        "answerText": "解决未出现过的词对概率为 0 的问题",
+        "legacyUid": "llm-0-3"
+      },
+      {
+        "uid": "llm-h-96ae02f6",
+        "id": 4,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于 GPT 与 BERT，下列说法正确的是：",
+        "answer": "D",
+        "options": {
+          "A": "两者都是自回归模型",
+          "B": "两者都是自编码（双向）模型",
+          "C": "GPT 是自编码模型，BERT 是自回归模型",
+          "D": "GPT 是自回归模型，BERT 是自编码（双向）模型"
+        },
+        "answerText": "GPT 是自回归模型，BERT 是自编码（双向）模型",
+        "legacyUid": "llm-0-4"
+      },
+      {
+        "uid": "llm-h-fb0e97b7",
+        "id": 5,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "当前主流大语言模型（GPT、LLaMA、DeepSeek 等）的骨干架构主要是：",
+        "answer": "D",
+        "options": {
+          "A": "Transformer 编码器",
+          "B": "卷积神经网络",
+          "C": "循环神经网络",
+          "D": "Transformer 解码器"
+        },
+        "answerText": "Transformer 解码器",
+        "legacyUid": "llm-0-5"
+      },
+      {
+        "uid": "llm-h-99bafa39",
+        "id": 6,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于预训练与后训练，下列说法正确的是：",
+        "answer": "B",
+        "options": {
+          "A": "预训练主要使用人工标注的指令数据",
+          "B": "预训练的目标通常是预测下一个词，用于建立模型的基础能力",
+          "C": "后训练阶段完全不需要数据",
+          "D": "后训练的目的是从零建立语言能力"
+        },
+        "answerText": "预训练的目标通常是预测下一个词，用于建立模型的基础能力",
+        "legacyUid": "llm-0-6"
+      },
+      {
+        "uid": "llm-h-ab26f07e",
+        "id": 7,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Transformer 使用多头注意力（Multi-Head Attention）的主要目的是：",
+        "answer": "C",
+        "options": {
+          "A": "减少模型参数量",
+          "B": "替代位置编码",
+          "C": "把表示拆分到多个子空间关注不同方面的信息，再综合起来",
+          "D": "加快分词速度"
+        },
+        "answerText": "把表示拆分到多个子空间关注不同方面的信息，再综合起来",
+        "legacyUid": "llm-0-7"
+      },
+      {
+        "uid": "llm-h-fba01faa",
+        "id": 8,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Transformer 需要引入位置编码，主要原因是：",
+        "answer": "A",
+        "options": {
+          "A": "注意力机制本身不包含词序信息，无法建模序列顺序",
+          "B": "词嵌入的维度太小",
+          "C": "为了减少模型参数量",
+          "D": "为了压缩词表大小"
+        },
+        "answerText": "注意力机制本身不包含词序信息，无法建模序列顺序",
+        "legacyUid": "llm-0-8"
+      },
+      {
+        "uid": "llm-h-624949c3",
+        "id": 9,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "多查询注意力（MQA）与分组查询注意力（GQA）的共同作用是：",
+        "answer": "A",
+        "options": {
+          "A": "让多个注意力头共享键值（K、V）变换，减少 KV Cache 访存、提升推理速度",
+          "B": "增加注意力头数量以提升精度",
+          "C": "取消注意力机制",
+          "D": "替代前馈网络层"
+        },
+        "answerText": "让多个注意力头共享键值（K、V）变换，减少 KV Cache 访存、提升推理速度",
+        "legacyUid": "llm-0-9"
+      },
+      {
+        "uid": "llm-h-e4987009",
+        "id": 10,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "混合专家架构（MoE）的工作方式是：",
+        "answer": "C",
+        "options": {
+          "A": "每个词元都让所有专家参与计算",
+          "B": "把参数平均分给各专家但不做选择",
+          "C": "由路由网络选出得分最高的 k 个专家，加权求和作为输出",
+          "D": "只在推理阶段启用专家"
+        },
+        "answerText": "由路由网络选出得分最高的 k 个专家，加权求和作为输出",
+        "legacyUid": "llm-0-10"
+      },
+      {
+        "uid": "llm-h-60ffe6c2",
+        "id": 11,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列不属于预训练数据工程主要环节的是：",
+        "answer": "D",
+        "options": {
+          "A": "数据采集",
+          "B": "数据预处理",
+          "C": "数据配比与数据课程",
+          "D": "人工编写测试集标准答案"
+        },
+        "answerText": "人工编写测试集标准答案",
+        "legacyUid": "llm-0-11"
+      },
+      {
+        "uid": "llm-h-4dc6b563",
+        "id": 12,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "对预训练语料进行去重，主要原因是：",
+        "answer": "A",
+        "options": {
+          "A": "重复数据会让模型过度学习重复模式，导致训练不稳定、生成内容重复",
+          "B": "重复数据只是多占存储空间，对训练没有影响",
+          "C": "去重可以扩大词表",
+          "D": "去重可以替代质量过滤"
+        },
+        "answerText": "重复数据会让模型过度学习重复模式，导致训练不稳定、生成内容重复",
+        "legacyUid": "llm-0-12"
+      },
+      {
+        "uid": "llm-h-fe6a944a",
+        "id": 13,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "BPE（字节对编码）分词在每一轮合并时，选择合并的对象是：",
+        "answer": "C",
+        "options": {
+          "A": "随机选择的一对相邻词元",
+          "B": "长度最长的一对相邻词元",
+          "C": "语料中共现频率最高的一对相邻词元",
+          "D": "出现次数最少的一对相邻词元"
+        },
+        "answerText": "语料中共现频率最高的一对相邻词元",
+        "legacyUid": "llm-0-13"
+      },
+      {
+        "uid": "llm-h-c35a4385",
+        "id": 14,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "混合精度训练指的是：",
+        "answer": "A",
+        "options": {
+          "A": "同时使用 32 位和 16 位浮点数训练，降低显存占用、提升效率",
+          "B": "同时训练两个模型",
+          "C": "把模型参数压缩成整数",
+          "D": "只在推理阶段使用低精度"
+        },
+        "answerText": "同时使用 32 位和 16 位浮点数训练，降低显存占用、提升效率",
+        "legacyUid": "llm-0-14"
+      },
+      {
+        "uid": "llm-h-eed14b7b",
+        "id": 15,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "指令微调（Instruction Tuning）指的是：",
+        "answer": "A",
+        "options": {
+          "A": "用“输入—输出”配对的指令数据对模型做有监督微调，提升其按指令完成任务的能力",
+          "B": "用无标注文本继续做下一个词预测",
+          "C": "只用强化学习训练模型",
+          "D": "压缩模型参数"
+        },
+        "answerText": "用“输入—输出”配对的指令数据对模型做有监督微调，提升其按指令完成任务的能力",
+        "legacyUid": "llm-0-15"
+      },
+      {
+        "uid": "llm-h-38a79ead",
+        "id": 16,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Self-Instruct 方法的主要作用是：",
+        "answer": "C",
+        "options": {
+          "A": "自动压缩模型规模",
+          "B": "自动构建分词词表",
+          "C": "利用大模型自动生成指令数据，降低人工标注成本",
+          "D": "自动评估模型安全性"
+        },
+        "answerText": "利用大模型自动生成指令数据，降低人工标注成本",
+        "legacyUid": "llm-0-16"
+      },
+      {
+        "uid": "llm-h-af11272c",
+        "id": 17,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "LoRA 的核心思想是：",
+        "answer": "B",
+        "options": {
+          "A": "删除模型中的部分层",
+          "B": "冻结原模型参数，只训练低秩分解矩阵来近似权重更新",
+          "C": "把全部参数重新训练一遍",
+          "D": "用强化学习代替微调"
+        },
+        "answerText": "冻结原模型参数，只训练低秩分解矩阵来近似权重更新",
+        "legacyUid": "llm-0-17"
+      },
+      {
+        "uid": "llm-h-84d3caf3",
+        "id": 18,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "QLoRA 相对于 LoRA 的主要改进是：",
+        "answer": "D",
+        "options": {
+          "A": "增加了奖励模型",
+          "B": "使用更大的学习率",
+          "C": "取消了低秩矩阵",
+          "D": "把基座模型参数量化为 4 比特存储"
+        },
+        "answerText": "把基座模型参数量化为 4 比特存储",
+        "legacyUid": "llm-0-18"
+      },
+      {
+        "uid": "llm-h-c9f1f053",
+        "id": 19,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "人类对齐中常用的“HHH”标准是指：",
+        "answer": "B",
+        "options": {
+          "A": "高效性、高速性、高精度",
+          "B": "有用性、诚实性、无害性",
+          "C": "帮助、幽默、健康",
+          "D": "准确、简洁、流畅"
+        },
+        "answerText": "有用性、诚实性、无害性",
+        "legacyUid": "llm-0-19"
+      },
+      {
+        "uid": "llm-h-315e9b5a",
+        "id": 20,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "RLHF（基于人类反馈的强化学习）的典型流程是：",
+        "answer": "C",
+        "options": {
+          "A": "奖励模型训练 → 监督微调 → 强化学习",
+          "B": "强化学习 → 监督微调 → 奖励模型训练",
+          "C": "监督微调（SFT）→ 奖励模型训练 → 强化学习（如 PPO）",
+          "D": "预训练 → 量化 → 蒸馏"
+        },
+        "answerText": "监督微调（SFT）→ 奖励模型训练 → 强化学习（如 PPO）",
+        "legacyUid": "llm-0-20"
+      },
+      {
+        "uid": "llm-h-964cc9fb",
+        "id": 21,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "GRPO 相对于 PPO 的主要改进是：",
+        "answer": "D",
+        "options": {
+          "A": "去掉了奖励模型",
+          "B": "去掉了策略模型",
+          "C": "用监督学习替代强化学习",
+          "D": "去掉价值模型，用同一问题多个输出奖励的组内相对值来估计优势"
+        },
+        "answerText": "去掉价值模型，用同一问题多个输出奖励的组内相对值来估计优势",
+        "legacyUid": "llm-0-21"
+      },
+      {
+        "uid": "llm-h-d9a95107",
+        "id": 22,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "束搜索（Beam Search）相对于贪心搜索的改进是：",
+        "answer": "B",
+        "options": {
+          "A": "每一步随机采样",
+          "B": "每一步保留概率最高的 n 个候选，缓解陷入局部最优",
+          "C": "每一步只保留一个候选",
+          "D": "完全不使用概率信息"
+        },
+        "answerText": "每一步保留概率最高的 n 个候选，缓解陷入局部最优",
+        "legacyUid": "llm-0-22"
+      },
+      {
+        "uid": "llm-h-8531dedf",
+        "id": 23,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "温度采样中，降低温度系数 t 的效果是：",
+        "answer": "C",
+        "options": {
+          "A": "输出更随机、更多样",
+          "B": "概率分布变成均匀分布",
+          "C": "高概率词元更容易被选中，输出更确定、更保守",
+          "D": "对输出结果没有影响"
+        },
+        "answerText": "高概率词元更容易被选中，输出更确定、更保守",
+        "legacyUid": "llm-0-23"
+      },
+      {
+        "uid": "llm-h-347845a5",
+        "id": 24,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在大模型增量解码（逐词生成）阶段，影响速度的主要因素是：",
+        "answer": "D",
+        "options": {
+          "A": "计算能力（FLOP/s）",
+          "B": "磁盘容量",
+          "C": "词表大小",
+          "D": "显存带宽（访存速度），即“内存墙”"
+        },
+        "answerText": "显存带宽（访存速度），即“内存墙”",
+        "legacyUid": "llm-0-24"
+      },
+      {
+        "uid": "llm-h-6979290d",
+        "id": 25,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "一个完整的提示（Prompt）通常包含的关键要素不包括：",
+        "answer": "A",
+        "options": {
+          "A": "模型的梯度信息",
+          "B": "任务描述",
+          "C": "上下文信息",
+          "D": "输入数据与提示策略"
+        },
+        "answerText": "模型的梯度信息",
+        "legacyUid": "llm-0-25"
+      },
+      {
+        "uid": "llm-h-fe5c830c",
+        "id": 26,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于上下文学习（In-Context Learning）中的示例顺序，研究发现：",
+        "answer": "B",
+        "options": {
+          "A": "示例顺序对结果完全没有影响",
+          "B": "模型更倾向于提示末端（更靠近测试输入）的示例，顺序会带来明显性能波动",
+          "C": "示例必须按字母顺序排列",
+          "D": "示例数量越少越好"
+        },
+        "answerText": "模型更倾向于提示末端（更靠近测试输入）的示例，顺序会带来明显性能波动",
+        "legacyUid": "llm-0-26"
+      },
+      {
+        "uid": "llm-h-78ea4f9d",
+        "id": 27,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "零样本思维链（Zero-shot CoT）常用的触发提示语是：",
+        "answer": "D",
+        "options": {
+          "A": "“请直接给出答案”",
+          "B": "“请重复我的问题”",
+          "C": "“请翻译成英文”",
+          "D": "“Let's think step by step”（让我们一步一步思考）"
+        },
+        "answerText": "“Let's think step by step”（让我们一步一步思考）",
+        "legacyUid": "llm-0-27"
+      },
+      {
+        "uid": "llm-h-dcc2cadb",
+        "id": 28,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "检索增强生成（RAG）的基本流程是：",
+        "answer": "B",
+        "options": {
+          "A": "微调 → 蒸馏 → 量化",
+          "B": "检索文档 → 构造提示 → 大模型生成",
+          "C": "采样 → 投票 → 输出",
+          "D": "训练奖励模型 → PPO → 输出"
+        },
+        "answerText": "检索文档 → 构造提示 → 大模型生成",
+        "legacyUid": "llm-0-28"
+      },
+      {
+        "uid": "llm-h-34f94298",
+        "id": 29,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "ReAct 方法的特点是：",
+        "answer": "C",
+        "options": {
+          "A": "只做一次规划，不根据反馈调整",
+          "B": "只适用于数学计算题",
+          "C": "让模型交替进行“思考”和“动作”，并根据环境反馈迭代规划",
+          "D": "只使用强化学习，不使用语言模型"
+        },
+        "answerText": "让模型交替进行“思考”和“动作”，并根据环境反馈迭代规划",
+        "legacyUid": "llm-0-29"
+      },
+      {
+        "uid": "llm-h-62e8d39f",
+        "id": 30,
+        "section": "一、单选题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于“慢思考/推理模型”，下列说法正确的是：",
+        "answer": "A",
+        "options": {
+          "A": "通过生成长思维链（更多中间推理步骤）提升复杂任务表现，代表模型有 OpenAI o1、DeepSeek-R1 等",
+          "B": "慢思考模型不需要任何训练",
+          "C": "慢思考就是尽量缩短输出长度",
+          "D": "慢思考只能用于日常闲聊"
+        },
+        "answerText": "通过生成长思维链（更多中间推理步骤）提升复杂任务表现，代表模型有 OpenAI o1、DeepSeek-R1 等",
+        "legacyUid": "llm-0-30"
+      },
+      {
+        "uid": "llm-h-36ef2e36",
+        "id": 31,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Transformer 的注意力计算中，输入 X 会分别映射为查询矩阵 Q、键矩阵 K 和___矩阵 V，再用 Q 与 K 的相似度对 V 加权求和。",
+        "answer": "值",
+        "legacyUid": "llm-1-31"
+      },
+      {
+        "uid": "llm-h-b43e6fb8",
+        "id": 32,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "大模型的 3D 并行包括数据并行、流水线并行和___并行。",
+        "answer": "张量",
+        "legacyUid": "llm-1-32"
+      },
+      {
+        "uid": "llm-h-6dd49cbf",
+        "id": 33,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "采用混合精度训练时，参数量为 P 的模型，其参数、梯度和优化器状态合计约需___字节显存（例如 7B 模型约需 112GB）。",
+        "answer": "16P",
+        "legacyUid": "llm-1-33"
+      },
+      {
+        "uid": "llm-h-1cc32ac0",
+        "id": 34,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "大模型训练中，将参数、梯度、优化器状态都切分到多张 GPU 上的零冗余优化技术，英文缩写是___。",
+        "answer": "ZeRO",
+        "legacyUid": "llm-1-34"
+      },
+      {
+        "uid": "llm-h-ce23f6a0",
+        "id": 35,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Transformer 解码器包含两种注意力：掩码多头注意力和___注意力。",
+        "answer": "编码器-解码器",
+        "legacyUid": "llm-1-35"
+      },
+      {
+        "uid": "llm-h-bf109b32",
+        "id": 36,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "PPO 框架中需要同时维护策略模型、奖励模型、价值模型和___模型，其中该模型用于约束模型、防止其被过度更新。",
+        "answer": "参考",
+        "legacyUid": "llm-1-36"
+      },
+      {
+        "uid": "llm-h-0a3d509a",
+        "id": 37,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "大模型编造事实，或生成无法由世界知识验证的文本，这一现象称为___。",
+        "answer": "幻觉",
+        "legacyUid": "llm-1-37"
+      },
+      {
+        "uid": "llm-h-cacdca76",
+        "id": 38,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "只从累积概率达到 p 的高概率词元中采样，这种解码方法称为___采样。",
+        "answer": "核",
+        "legacyUid": "llm-1-38"
+      },
+      {
+        "uid": "llm-h-785c937f",
+        "id": 39,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "推理时不必经过全部层，如果某一层输出概率分布的熵值较低就提前结束计算，这种加速方法称为___机制。",
+        "answer": "早退",
+        "legacyUid": "llm-1-39"
+      },
+      {
+        "uid": "llm-h-6dd73e6a",
+        "id": 40,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "LLaMA、Qwen 等模型用旋转矩阵把相对位置信息融入注意力分数，这种位置编码称为___（写出中文名称或英文缩写）。",
+        "answer": "旋转位置编码",
+        "legacyUid": "llm-1-40"
+      },
+      {
+        "uid": "llm-h-d5885fe2",
+        "id": 41,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "把每个思考步骤作为一个节点、允许从错误子节点回溯到父节点继续探索的思维链改进结构称为___。",
+        "answer": "思维树",
+        "legacyUid": "llm-1-41"
+      },
+      {
+        "uid": "llm-h-5724c0fd",
+        "id": 42,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在每层中插入小型神经网络模块（先降维再升维）、只训练这些新增参数的轻量化微调方法称为___。",
+        "answer": "Adapter（适配器）微调",
+        "legacyUid": "llm-1-42"
+      },
+      {
+        "uid": "llm-h-b3d85557",
+        "id": 43,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "RAG 中把用户问题改写得更明确、消除歧义的处理称为___。",
+        "answer": "查询改写",
+        "legacyUid": "llm-1-43"
+      },
+      {
+        "uid": "llm-h-16e04e88",
+        "id": 44,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "任务规划器根据上一轮的反馈复盘方案、修正错误步骤的方法称为___（Reflexion）。",
+        "answer": "自我反思",
+        "legacyUid": "llm-1-44"
+      },
+      {
+        "uid": "llm-h-895548aa",
+        "id": 45,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "智能体的记忆模块中，通常指大模型输入窗口、容量有限的是___记忆。",
+        "answer": "短期",
+        "legacyUid": "llm-1-45"
+      },
+      {
+        "uid": "llm-h-4a828eb4",
+        "id": 46,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "长上下文模型中的“长度外推”是指：模型在超出原始上下文窗口的文本上仍能保持与窗口内相近的性能。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-46"
+      },
+      {
+        "uid": "llm-h-4c986b95",
+        "id": 47,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "回退（back-off）是指当高阶 n 元语言模型的计数为 0 时，退化为更低阶的模型来估计概率。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-47"
+      },
+      {
+        "uid": "llm-h-7e54e6d5",
+        "id": 48,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "大语言模型的预训练阶段主要使用人工标注的“问题—答案”指令数据。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-48"
+      },
+      {
+        "uid": "llm-h-c0ca957a",
+        "id": 49,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "涌现能力是指模型规模扩大到一定程度后，某些任务上的性能突然出现显著跃升、远超随机水平。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-49"
+      },
+      {
+        "uid": "llm-h-0abc7fbf",
+        "id": 50,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "根据扩展定律，只要不断增大模型参数规模，模型性能就会无限提升。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-50"
+      },
+      {
+        "uid": "llm-h-a36e0b74",
+        "id": 51,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Transformer 完全抛弃了 CNN 和 RNN，整个网络结构主要由注意力机制组成。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-51"
+      },
+      {
+        "uid": "llm-h-2743a395",
+        "id": 52,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Transformer 的位置编码只能通过训练学习得到，不能人工设定。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-52"
+      },
+      {
+        "uid": "llm-h-99176dac",
+        "id": 53,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Transformer 中的残差连接把子层的输入与输出相加，可以缓解梯度消失和梯度爆炸。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-53"
+      },
+      {
+        "uid": "llm-h-6f18a6f8",
+        "id": 54,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "混合专家（MoE）通过路由网络只激活部分专家，可以在不显著增加计算量的前提下扩大模型参数规模。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-54"
+      },
+      {
+        "uid": "llm-h-f81094fb",
+        "id": 55,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "预训练数据预处理一般包括质量过滤、去重、隐私信息处理和词元化等步骤。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-55"
+      },
+      {
+        "uid": "llm-h-3afaaa51",
+        "id": 56,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "训练语料中的重复数据对模型没有影响，可以保留。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-56"
+      },
+      {
+        "uid": "llm-h-bd249a6e",
+        "id": 57,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "BPE、WordPiece、Unigram 都属于子词（subword）分词方法。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-57"
+      },
+      {
+        "uid": "llm-h-dbbec068",
+        "id": 58,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "激活重计算（梯度检查点）在反向传播时重新计算前向激活，用额外的计算量换取更少的显存占用。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-58"
+      },
+      {
+        "uid": "llm-h-8a0fd5f7",
+        "id": 59,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "指令微调可以提升模型在训练中未见过的任务上的泛化能力。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-59"
+      },
+      {
+        "uid": "llm-h-a3f7c7a6",
+        "id": 60,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LoRA 微调需要更新模型的全部参数。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-60"
+      },
+      {
+        "uid": "llm-h-df3228d7",
+        "id": 61,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "指令微调中的 packing 策略是把多条短样本拼接成一条长序列，减少填充带来的计算浪费。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-61"
+      },
+      {
+        "uid": "llm-h-e66b3758",
+        "id": 62,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "对指令数据来说，质量和多样性通常比单纯的数量更重要。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-62"
+      },
+      {
+        "uid": "llm-h-bf57a8be",
+        "id": 63,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "RLHF 中的奖励模型通常使用人类偏好（打分、成对比较或排序）数据训练。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-63"
+      },
+      {
+        "uid": "llm-h-5e16a9b4",
+        "id": 64,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "DPO 不需要单独训练奖励模型，可以直接用偏好数据优化策略模型。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-64"
+      },
+      {
+        "uid": "llm-h-ac1eec3c",
+        "id": 65,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "与 SFT 相比，RLHF 的训练过程更稳定、样本利用效率更高。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-65"
+      },
+      {
+        "uid": "llm-h-b99d1509",
+        "id": 66,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "束搜索在每个解码步骤保留概率最高的 n 个候选序列，可以缓解贪心搜索的局部最优问题。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-66"
+      },
+      {
+        "uid": "llm-h-a4ab1a8c",
+        "id": 67,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "温度系数 t 越大，输出分布越尖锐，生成结果越确定。",
+        "answer": "错",
+        "answerText": "错",
+        "correctionNote": "原截图误选为 A（对），已校对修正为 B（错）。温度系数 t 越大，分布越平坦、输出越随机；t 越小，分布越尖锐、输出越确定。",
+        "legacyUid": "llm-2-67"
+      },
+      {
+        "uid": "llm-h-c0b13fcc",
+        "id": 68,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "增量解码阶段每生成一个词元都要读取全部模型权重，因此主要受显存带宽限制。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-68"
+      },
+      {
+        "uid": "llm-h-d76b6ae1",
+        "id": 69,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "量化和知识蒸馏都是常用的模型压缩方法，其中蒸馏是用教师模型的输出分布或中间特征指导学生模型训练。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-69"
+      },
+      {
+        "uid": "llm-h-5bacca2d",
+        "id": 70,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "上下文学习通过在提示中给出任务描述和示例来完成任务，不需要更新模型参数。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-70"
+      },
+      {
+        "uid": "llm-h-866d1836",
+        "id": 71,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "思维链提示只能用于数字计算题，对其他推理任务无效。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-71"
+      },
+      {
+        "uid": "llm-h-fe84a605",
+        "id": 72,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "RAG 通过引入外部知识，可以缓解大模型的幻觉和知识时效性问题。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-72"
+      },
+      {
+        "uid": "llm-h-c12943c0",
+        "id": 73,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于大语言模型的智能体通常包含规划、记忆、执行和工具等核心模块。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-73"
+      },
+      {
+        "uid": "llm-h-aa287b9a",
+        "id": 74,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "推理模型的输出（思考）长度通常与其推理能力呈正相关，但过长也会带来 overthinking 问题。",
+        "answer": "对",
+        "answerText": "对",
+        "legacyUid": "llm-2-74"
+      },
+      {
+        "uid": "llm-h-948d15f5",
+        "id": 75,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "DeepSeek-R1-Zero 是先进行大规模监督微调（SFT），再进行强化学习训练得到的。",
+        "answer": "错",
+        "answerText": "错",
+        "legacyUid": "llm-2-75"
+      },
+      {
+        "uid": "llm-h-f03b21ce",
+        "id": 76,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "请简述语言模型发展历程中经历的主要阶段，并说明每个阶段的核心特点。",
+        "answer": "语言模型发展大致经历四个主要阶段：统计语言模型阶段，核心是用n-gram频率估计序列概率；神经网络语言模型阶段，核心是用前馈网络或循环网络学习词的分布式表示并预测下一个词；预训练语言模型阶段，核心是在大规模语料上自监督预训练后微调，代表有Word2Vec、ELMo、BERT、GPT；大语言模型阶段，核心是更大参数规模、更强上下文理解与生成能力，并结合指令微调与对齐技术。",
+        "legacyUid": "llm-3-76",
+        "mnemonic": {
+          "rhyme": "统神预大四步走，频率分布自监督",
+          "keywords": [
+            "统计 n-gram",
+            "神经分布式表示",
+            "预训练+微调",
+            "大模型对齐涌现"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-354ba00d",
+        "id": 77,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "请简述大语言模型的构建过程，并说明每个阶段各自的作用。",
+        "answer": "大语言模型的构建一般包括四个阶段：预训练、监督微调、奖励建模、强化学习（如RLHF，或用DPO等替代方案）。预训练：在大规模无标注语料上做自监督的下一个词预测训练，让模型获得语言知识、世界知识和基础生成能力；监督微调：用人工编写的指令-回答数据训练，使模型学会遵循指令、按要求完成任务；奖励建模：用人工偏好比较数据训练奖励模型，使其能对模型输出的好坏打分；强化学习：以奖励模型为反馈用RLHF等方法优化策略模型，使输出更符合人类偏好与安全对齐要求。",
+        "legacyUid": "llm-3-77",
+        "mnemonic": {
+          "rhyme": "预训SFT再奖模，强化对齐四步成",
+          "keywords": [
+            "预训练打基础",
+            "SFT遵指令",
+            "RM学偏好",
+            "RLHF/DPO对齐"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-c7d85268",
+        "id": 78,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 3D 并行的三种并行策略及 ZeRO 的原理。",
+        "answer": "三种并行策略：数据并行（DP），将样本切分到各设备，各自复制完整模型、梯度同步；张量并行（TP），按层内切分权重矩阵，同一层计算需设备间通信；流水线并行（PP），按层切分模型到各设备，以微批次流水执行减小空闲。ZeRO 的原理：在数据并行基础上把优化器状态、梯度、参数分片存放到各数据并行进程，计算时通过 all-gather 按需取回、用完即弃，以额外通信换取显存占用大幅降低，从而支持更大模型和更大批次。",
+        "legacyUid": "llm-3-78",
+        "mnemonic": {
+          "rhyme": "数切样本张切矩，流切层级零分片",
+          "keywords": [
+            "DP切样本同步梯",
+            "TP层内切矩阵",
+            "PP按层微批次",
+            "ZeRO分片按需取"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-0c0cf5ca",
+        "id": 79,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "请简述大语言模型相比传统语言模型的主要能力特点。",
+        "answer": "参数量与训练数据规模更大，具备更强的上下文理解与长文本处理能力；能够通过提示或少量示例完成多种任务（零样本/少样本学习），泛化能力强；经指令微调与对齐训练后能更好遵循人类意图，支持多轮对话与推理；并展现出复杂推理、代码生成、多语言处理等涌现能力。",
+        "legacyUid": "llm-3-79",
+        "mnemonic": {
+          "rhyme": "大参长文零少学，对话对齐涌现强",
+          "keywords": [
+            "超大规模长上下文",
+            "零/少样本泛化",
+            "多轮对话对齐",
+            "推理代码涌现"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-8a26fa01",
+        "id": 80,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述 RLHF 算法的三个训练阶段和系统组成，以及人类对齐的 3H 标准。",
+        "answer": "RLHF的三个训练阶段：1）监督微调（SFT），用人工示范数据微调预训练模型；2）训练奖励模型（RM），由人类对多个模型输出排序，训练奖励模型学习人类偏好；3）用强化学习（如PPO）优化策略模型，以奖励模型打分为奖励，并用KL散度约束防止偏离SFT模型。系统组成：预训练模型/策略模型、监督微调数据与奖励模型、强化学习优化模块（PPO等）以及人类标注与评估环节。人类对齐的3H标准：Helpful（有用）、Honest（诚实）、Harmless（无害）。",
+        "legacyUid": "llm-3-80",
+        "mnemonic": {
+          "rhyme": "监微奖模PPO，有用诚实又无害",
+          "keywords": [
+            "SFT→RM→PPO",
+            "KL散度约束",
+            "标注与评估闭环",
+            "HHH:有用诚实无害"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-8dbbaabc",
+        "id": 81,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "简述典型的预训练数据预处理流程，以及各环节的主要方法。",
+        "answer": "原始数据采集与汇聚；数据清洗与过滤；去重（精确去重与近似去重）；质量评估与过滤；隐私与安全去除；格式标准化与规范化；分词与编码；序列切分与打包；采样与混合配比；数据标注与结构化。",
+        "legacyUid": "llm-3-81",
+        "mnemonic": {
+          "rhyme": "采洗去重过质量，隐安标分切采标",
+          "keywords": [
+            "采集清洗",
+            "精确/近似去重",
+            "质量隐私安全过滤",
+            "标准化分词打包配比"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-20e90426",
+        "id": 82,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "比较 BPE、WordPiece 与 Unigram 三种子词分词方法，并说明字节级 BPE 的特点及分词器选用的两个基本要求。",
+        "answer": "BPE 从字符出发，反复合并最高频相邻符号对，得到子词表，分词时按合并顺序切分；WordPiece 同样基于合并，但以似然增益（语言模型概率）选择合并，采用最长匹配优先的子词切分，常见于 BERT；Unigram 自底向上从大词表开始，基于单语言模型概率删除对语料似然影响最小的子词，分词时取概率最大的子词组合（可配合 Viterbi），并可用 -dev 概率调整。字节级 BPE 将文本先转为 UTF-8 字节序列再合并，词表覆盖任意字节，不产生未登录词（OOV），可无损表示任意字符。特点：词表较小、多语言鲁棒、可处理罕见字符；缺点：分词粒度可能过细、序列偏长。分词器选用的两个基本要求：一是词表与语言/任务规模匹配（能有效压缩序列、减少子词数，同时避免词表过大）；二是能覆盖所有字符、不产生未登录词，并与模型架构和下游任务需求适配。",
+        "legacyUid": "llm-3-82",
+        "mnemonic": {
+          "rhyme": "BPE高频WordPiece似，Unigram删减字节无OOV",
+          "keywords": [
+            "BPE合并最高频",
+            "WordPiece似然增益",
+            "Unigram自底删除",
+            "字节级BPE无OOV"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-b85e16b9",
+        "id": 83,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "请简述大语言模型涉及的关键技术，并说明这些技术之间的整体关系。",
+        "answer": "大语言模型的关键技术主要包括：Transformer 架构（自注意力、多头注意力、位置编码）、大规模预训练（下一个词预测等自监督目标）、缩放规律与大规模并行训练（Megatron 式张量/流水线/数据并行、混合精度、ZeRO 等显存优化）、指令微调与对齐技术（SFT、RLHF、DPO 等基于人类反馈的对齐）、参数高效微调（LoRA 等）、上下文学习与提示工程、思维链与推理增强、检索增强生成（RAG）、模型压缩与推理加速（量化、蒸馏、KV 缓存、投机采样）、以及安全与评估体系。整体关系为：Transformer 是基础架构，预训练是能力来源的底座，缩放规律指导规模扩张与训练策略；指令微调与对齐在预训练底座上把能力转化为可用、可控的助手行为；提示工程、上下文学习、思维链和 RAG 是在推理阶段激发和扩展已有能力的应用层手段；微调与压缩加速技术则是把模型适配到具体场景与部署约束的工程层；安全评估贯穿全流程，对各层形成反馈闭环。各技术层层递进、相互支撑，共同构成从架构、预训练、对齐、应用、部署到评估的完整技术体系。",
+        "legacyUid": "llm-3-83",
+        "mnemonic": {
+          "rhyme": "构训缩对推压安，底座应用闭环连",
+          "keywords": [
+            "Transformer底座",
+            "预训+缩放规律",
+            "SFT/RLHF对齐",
+            "RAG/LoRA/量化评估"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-493abbd8",
+        "id": 84,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "某同学发现，一个只经过预训练的大语言模型虽然能续写句子和文章，却不一定能按照“请用三点说明……”的要求作答。请说明预训练和指令微调分别做什么、使用的数据有何不同、二者是什么关系，并解释为什么预训练后通常还需要指令微调。",
+        "answer": "预训练是在大规模无标注文本上做下一个词预测（自回归语言建模），学习语言统计规律和世界知识，目标是续写；数据为互联网、书籍、代码等海量通用文本，采用自监督学习，不需要人工标注的指令和回答。指令微调是在预训练模型基础上，用“指令—回答”配对数据（人工编写或清洗的高质量示例，也可能含人类偏好数据）继续训练，使模型学会遵循指令、按格式作答、理解任务意图；数据规模小得多但质量高，带任务标注或人类示范，属于监督微调。二者是继承关系：预训练打下能力基础，指令微调是在此基础上的第二阶段训练，不取代预训练。预训练后的模型只会续写，不一定能按“请用三点说明”这类指令作答，因为训练目标中没有教它识别和服从指令；指令微调正是让模型把已有能力对齐到用户意图，学会按指令格式输出，因此通常还需要这一步。",
+        "legacyUid": "llm-4-84",
+        "mnemonic": {
+          "rhyme": "预训无标学续写，微调配对懂指令",
+          "keywords": [
+            "预训:海量无标续写",
+            "SFT:指令-回答配对",
+            "继承而非替代",
+            "对齐用户意图格式"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-3f053281",
+        "id": 85,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "学校希望利用校内规章制度、办事流程等资料建设问答系统，要求学生提问时，回答尽量以学校最新文件为依据。请说明为什么可采用检索增强生成（RAG），并按照“资料准备—检索—生成—质量控制”的顺序说明基本实现过程。",
+        "answer": "可采用RAG的原因是：校内规章制度、办事流程等资料数量有限、格式规范，适合建成可检索的知识库；生成时先检索到相关的最新文件片段再据此作答，可使回答有据可依、减少模型编造，且无需重新训练模型，文件更新后只需重建或更新知识库。基本实现过程：①资料准备：收集校内规章制度、办事流程等文件，统一整理格式，按版本确定并标记最新文件，进行文本清洗和分段切块，建立向量索引（可保留标题、文号、生效日期等元数据）。②检索：将学生问题转化为检索查询，生成向量后在知识库中相似度检索（可结合关键词与元数据筛选，只取最新生效文件），选出最相关的片段并排序。③生成：把检索到的文件片段作为上下文与大模型提示词一起输入，要求模型仅依据所给资料作答并标注出处，无依据时说明无法回答。④质量控制：对回答进行来源与日期校验、答案与原文一致性核对，过滤引用过期文件；保留检索日志，定期更新知识库，对高频问题做抽检与反馈修正。",
+        "legacyUid": "llm-4-85",
+        "mnemonic": {
+          "rhyme": "准检生控四步走，最新文档防编造",
+          "keywords": [
+            "资料准备切块向量",
+            "检索最新元数据",
+            "生成标注出处",
+            "质量控制过滤过期"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-150b0612",
+        "id": 86,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "请以回答“今天为什么下雨？”为例，说明大语言模型从接收问题到生成回答的基本过程，答案应包括分词、利用上下文、预测下一个词、反复生成和结束输出，不要求写数学公式。",
+        "answer": "首先将“今天为什么下雨？”切分为词元（token）；然后结合上下文编码为向量表示；接着基于这些表示预测下一个最可能的词；之后把新生成的词加入上下文，反复进行“预测下一个词—追加到输出”的循环；直到生成结束标志符或达到长度限制时停止输出。",
+        "legacyUid": "llm-4-86",
+        "mnemonic": {
+          "rhyme": "分编预测再追加，循环直到遇结束",
+          "keywords": [
+            "切分词元token",
+            "上下文向量编码",
+            "预测下一词",
+            "自回归循环/EOS"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-69cc74b5",
+        "id": 87,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "某学生想让大语言模型担任《大语言模型原理与应用》课程的学习助手，但只输入“帮我学习”，得到的回答比较空泛。请说明如何改进提示词，使模型更准确地完成“讲解 Transformer 自注意力”的任务，并给出提示词中应包含的主要内容。",
+        "answer": "明确具体任务为讲解 Transformer 自注意力；设定角色与受众层次；说明所需内容范围与重点（如 Q、K、V 与注意力权重计算）；要求输出形式（分点、举例、步骤）；限定长度与难度并追加示例或参考资料要求。",
+        "legacyUid": "llm-4-87",
+        "mnemonic": {
+          "rhyme": "明任定角划重点，限形限长给示例",
+          "keywords": [
+            "明确具体任务",
+            "角色与受众层次",
+            "重点范围(QKV)",
+            "格式长度+示例"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-1c109ef0",
+        "id": 88,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "有人认为：“训练大模型时，网上的文字越多越好，不需要处理。”请指出这一观点的问题，并从数据来源、数据清洗、去重、隐私与安全、数据搭配五个方面说明应如何做好数据准备。",
+        "answer": "该观点的问题在于忽视数据质量、可用性与合规性，单纯追求数量会引入噪声、重复、版权与隐私风险，导致模型效果和安全性下降。应做好五方面数据准备：数据来源上，选择合法合规、来源可靠、覆盖广泛且与目标任务相关的语料；数据清洗上，过滤乱码、广告、低质内容和有害信息，纠正文法与格式错误；去重上，进行文档级与段落级去重，避免重复数据放大偏差和浪费算力；隐私与安全上，去除个人身份信息与敏感信息，遵循版权与许可要求，过滤违法违规内容；数据搭配上，合理配比不同领域、语种、长度和质量的数据，平衡通用与专业数据，并保留一定高质量数据。",
+        "legacyUid": "llm-4-88",
+        "mnemonic": {
+          "rhyme": "源洗重安搭五维，宁缺毋滥保安全",
+          "keywords": [
+            "来源合法合规",
+            "清洗去噪纠错",
+            "文档段落去重",
+            "隐私版权+领域配比"
+          ]
+        }
+      },
+      {
+        "uid": "llm-h-86846698",
+        "id": 89,
+        "section": "五、论述题",
+        "kind": "subjective",
+        "typeLabel": "论述题",
+        "question": "同一个模型面对同一个问题，有时会给出不同回答；在制度问答中还可能编造细节。请说明产生随机性的原因，并解释温度、Top-k、Top-p 的作用，进一步说明在制度问答和创意写作中应如何选择解码策略，以及为什么不能只靠调整参数保证答案正确。",
+        "answer": "产生随机性的原因是模型在每一步只输出下一个词的概率分布，解码时按该分布采样而非确定性选择，同一输入可能走出不同路径；采样过程引入随机数，叠加不同参数设置和上下文累积，回答便会不同。温度用于缩放 logits 以调整概率分布的平坦或尖锐程度：温度低使高概率词更突出、输出更确定，温度高使分布更平、多样性增加。Top-k 在每一步只保留概率最高的 k 个候选词再从中采样，k 小更保守，k 大更自由。Top-p（核采样）保留累积概率达到 p 的最小候选集合再采样，动态控制候选规模，兼顾质量与多样性。在制度问答中应采用低温度（趋近 0）、较小的 Top-k 和 Top-p，或直接使用贪心/束搜索等确定性解码，优先保证稳定性与一致性；在创意写作中可适当提高温度、Top-k 和 Top-p 以增加表达的多样性和文采。但参数只能调节输出风格和保守程度，不能改变模型的知识边界、推理能力和训练数据缺陷，也无法纠正模型缺乏依据的幻觉；制度问答的正确性需要依靠检索增强、权威知识库约束、事实校验、人工审核及规则化流程来保证，因此不能只靠调整参数。",
+        "legacyUid": "llm-4-89",
+        "mnemonic": {
+          "rhyme": "采样随机温KP调，制度求稳创求活",
+          "keywords": [
+            "概率分布采样随机",
+            "温度缩logits",
+            "Top-k/Top-p动态",
+            "参数不改知识边界"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "nlp",
+    "name": "自然语言处理",
+    "shortName": "NLP",
+    "accentColor": "#00B8FF",
+    "sections": [
+      "一、选择题",
+      "二、填空题",
+      "三、判断题",
+      "四、简答题",
+      "五、计算题"
+    ],
+    "questions": [
+      {
+        "uid": "nlp-h-8dae6f77",
+        "id": 1,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项不是机器学习的主要任务？",
+        "answer": "D",
+        "options": {
+          "A": "分类",
+          "B": "回归",
+          "C": "聚类",
+          "D": "编译"
+        },
+        "legacyUid": "nlp-0-1"
+      },
+      {
+        "uid": "nlp-h-35929b91",
+        "id": 2,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在机器学习中，监督学习与非监督学习的区别在于：",
+        "answer": "A",
+        "options": {
+          "A": "监督学习需要标签数据，非监督学习不需要",
+          "B": "非监督学习需要标签数据，监督学习不需要",
+          "C": "监督学习速度更快",
+          "D": "非监督学习只能用于分类问题"
+        },
+        "legacyUid": "nlp-0-2"
+      },
+      {
+        "uid": "nlp-h-4ec7292a",
+        "id": 3,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种方法不属于常见的模型评估方法？",
+        "answer": "D",
+        "options": {
+          "A": "留出法",
+          "B": "交叉验证法",
+          "C": "留一法",
+          "D": "随机划分法"
+        },
+        "legacyUid": "nlp-0-3"
+      },
+      {
+        "uid": "nlp-h-830d7aa2",
+        "id": 4,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于过拟合和欠拟合，以下说法正确的是：",
+        "answer": "A",
+        "options": {
+          "A": "过拟合是指模型在训练集上表现好，但在测试集上表现差",
+          "B": "欠拟合是指模型在训练集和测试集上都表现好",
+          "C": "过拟合可以通过增加模型复杂度来解决",
+          "D": "欠拟合可以通过减少数据量来解决"
+        },
+        "legacyUid": "nlp-0-4"
+      },
+      {
+        "uid": "nlp-h-6b488ea2",
+        "id": 5,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪个术语描述了模型对新数据的泛化能力？",
+        "answer": "D",
+        "options": {
+          "A": "训练误差",
+          "B": "测试误差",
+          "C": "过拟合",
+          "D": "泛化误差"
+        },
+        "legacyUid": "nlp-0-5"
+      },
+      {
+        "uid": "nlp-h-28b578b2",
+        "id": 6,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种算法属于无监督学习算法？",
+        "answer": "C",
+        "options": {
+          "A": "决策树",
+          "B": "支持向量机",
+          "C": "K-均值聚类",
+          "D": "逻辑回归"
+        },
+        "legacyUid": "nlp-0-6"
+      },
+      {
+        "uid": "nlp-h-46fdda08",
+        "id": 7,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种机器学习范式主要用于自然语言处理中的文本分类任务？",
+        "answer": "A",
+        "options": {
+          "A": "监督学习",
+          "B": "无监督学习",
+          "C": "半监督学习",
+          "D": "强化学习"
+        },
+        "legacyUid": "nlp-0-7"
+      },
+      {
+        "uid": "nlp-h-e86276b8",
+        "id": 8,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在自然语言处理中，哪种方法常用于处理文本数据的稀疏性？",
+        "answer": "A",
+        "options": {
+          "A": "特征降维",
+          "B": "数据增强",
+          "C": "模型融合",
+          "D": "超参数调优"
+        },
+        "legacyUid": "nlp-0-8"
+      },
+      {
+        "uid": "nlp-h-be725742",
+        "id": 9,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种方法常用于评估分类模型的性能？",
+        "answer": "D",
+        "options": {
+          "A": "准确率",
+          "B": "召回率",
+          "C": "F1 分数",
+          "D": "以上都是"
+        },
+        "legacyUid": "nlp-0-9"
+      },
+      {
+        "uid": "nlp-h-bdf5e2d9",
+        "id": 10,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在自然语言处理中，哪种方法常用于处理不平衡数据集？",
+        "answer": "D",
+        "options": {
+          "A": "过采样",
+          "B": "欠采样",
+          "C": "SMOTE",
+          "D": "以上都是"
+        },
+        "legacyUid": "nlp-0-10"
+      },
+      {
+        "uid": "nlp-h-d21fd24e",
+        "id": 11,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项不是语言模型的主要应用场景？",
+        "answer": "C",
+        "options": {
+          "A": "机器翻译",
+          "B": "语音识别",
+          "C": "图像识别",
+          "D": "文本生成"
+        },
+        "legacyUid": "nlp-0-11"
+      },
+      {
+        "uid": "nlp-h-f18b5114",
+        "id": 12,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "n-gram 模型中，n 的值越大，以下哪种情况越可能发生？",
+        "answer": "D",
+        "options": {
+          "A": "模型的复杂度降低",
+          "B": "模型的训练时间减少",
+          "C": "模型的泛化能力增强",
+          "D": "模型的过拟合风险增加"
+        },
+        "legacyUid": "nlp-0-12"
+      },
+      {
+        "uid": "nlp-h-3a500539",
+        "id": 13,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种语言模型基于神经网络？",
+        "answer": "C",
+        "options": {
+          "A": "n-gram 模型",
+          "B": "隐马尔可夫模型（HMM）",
+          "C": "递归神经网络（RNN）",
+          "D": "决策树模型"
+        },
+        "legacyUid": "nlp-0-13"
+      },
+      {
+        "uid": "nlp-h-ada67ab8",
+        "id": 14,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在语言模型中，平滑技术的目的是什么？",
+        "answer": "B",
+        "options": {
+          "A": "提高模型的训练速度",
+          "B": "解决数据稀疏问题",
+          "C": "增加模型的复杂度",
+          "D": "减少模型的参数数量"
+        },
+        "legacyUid": "nlp-0-14"
+      },
+      {
+        "uid": "nlp-h-bca9d83f",
+        "id": 15,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种平滑方法在处理未见过的事件时，会将一部分概率分配给未见过的事件？",
+        "answer": "A",
+        "options": {
+          "A": "加法平滑（Add-one smoothing）",
+          "B": "古德-图灵平滑（Good-Turing smoothing）",
+          "C": "Kneser-Ney 平滑",
+          "D": "最大似然估计（MLE）"
+        },
+        "legacyUid": "nlp-0-15"
+      },
+      {
+        "uid": "nlp-h-e648b778",
+        "id": 16,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种模型最适合处理长距离依赖问题？",
+        "answer": "B",
+        "options": {
+          "A": "n-gram 模型",
+          "B": "长短时记忆网络（LSTM）",
+          "C": "支持向量机（SVM）",
+          "D": "朴素贝叶斯模型"
+        },
+        "legacyUid": "nlp-0-16"
+      },
+      {
+        "uid": "nlp-h-b79b5780",
+        "id": 17,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在语言模型评估中，常用的指标是？",
+        "answer": "C",
+        "options": {
+          "A": "准确率（Accuracy）",
+          "B": "召回率（Recall）",
+          "C": "交叉熵（Cross-Entropy）",
+          "D": "F1 分数（F1 Score）"
+        },
+        "legacyUid": "nlp-0-17"
+      },
+      {
+        "uid": "nlp-h-11c4d108",
+        "id": 18,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种技术可以用来处理语言模型中的词汇表爆炸问题？",
+        "answer": "A",
+        "options": {
+          "A": "词嵌入（Word Embedding）",
+          "B": "词袋模型（Bag of Words）",
+          "C": "TF-IDF",
+          "D": "n-gram 模型"
+        },
+        "legacyUid": "nlp-0-18"
+      },
+      {
+        "uid": "nlp-h-c2547630",
+        "id": 19,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在语言模型中，以下哪种方法可以用来处理未登录词（OOV）问题？",
+        "answer": "B",
+        "options": {
+          "A": "增加训练数据",
+          "B": "使用子词模型（Subword Model）",
+          "C": "提高模型复杂度",
+          "D": "降低模型维度"
+        },
+        "legacyUid": "nlp-0-19"
+      },
+      {
+        "uid": "nlp-h-387e53ea",
+        "id": 20,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种模型在处理文本生成任务时，能够生成更加多样化和连贯的文本？",
+        "answer": "D",
+        "options": {
+          "A": "n-gram 模型",
+          "B": "生成对抗网络（GAN）",
+          "C": "变分自编码器（VAE）",
+          "D": "Transformer 模型"
+        },
+        "legacyUid": "nlp-0-20"
+      },
+      {
+        "uid": "nlp-h-a823c866",
+        "id": 21,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关于经典文本表示方法，以下哪项描述是正确的？",
+        "answer": "D",
+        "options": {
+          "A": "词袋模型（Bag of Words）考虑了词序信息",
+          "B": "TF-IDF 方法可以完全消除停用词的影响",
+          "C": "词袋模型适用于所有类型的文本分析",
+          "D": "N-gram 模型考虑了词的上下文信息"
+        },
+        "legacyUid": "nlp-0-21"
+      },
+      {
+        "uid": "nlp-h-ca12eecc",
+        "id": 22,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "分布式文本表示方法中，以下哪项是 Word2Vec 模型的核心思想？",
+        "answer": "B",
+        "options": {
+          "A": "利用词频统计",
+          "B": "通过上下文预测中心词",
+          "C": "使用独热编码",
+          "D": "基于规则的方法"
+        },
+        "legacyUid": "nlp-0-22"
+      },
+      {
+        "uid": "nlp-h-db27ec69",
+        "id": 23,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "任务驱动的文本表示方法通常用于以下哪种场景？",
+        "answer": "B",
+        "options": {
+          "A": "通用文本分类",
+          "B": "特定任务的文本处理",
+          "C": "文本摘要",
+          "D": "主题建模"
+        },
+        "legacyUid": "nlp-0-23"
+      },
+      {
+        "uid": "nlp-h-553c302b",
+        "id": 24,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项是基于预训练模型的文本表示方法？",
+        "answer": "C",
+        "options": {
+          "A": "TF-IDF",
+          "B": "Word2Vec",
+          "C": "BERT",
+          "D": "N-gram"
+        },
+        "legacyUid": "nlp-0-24"
+      },
+      {
+        "uid": "nlp-h-8eaf6f2a",
+        "id": 25,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "TF-IDF 的主要作用是什么？",
+        "answer": "B",
+        "options": {
+          "A": "提高常见词的权重",
+          "B": "降低常见词的权重",
+          "C": "提高稀有词的权重",
+          "D": "以上都是"
+        },
+        "legacyUid": "nlp-0-25"
+      },
+      {
+        "uid": "nlp-h-f6ead0c1",
+        "id": 26,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "Word2Vec 中的 CBOW 模型和 Skip-Gram 模型的主要区别是什么？ (D) CBOW 适用于大语料库，Skip-Gram 适用于小语料库",
+        "answer": "A",
+        "options": {
+          "A": "CBOW 基于上下文预测中心词，Skip-Gram 基于中心词预测上下文",
+          "B": "CBOW 基于中心词预测上下文，Skip-Gram 基于上下文预测中心词",
+          "C": "CBOW 适用于小语料库，Skip-Gram 适用于大语料库"
+        },
+        "legacyUid": "nlp-0-26"
+      },
+      {
+        "uid": "nlp-h-52ef0e79",
+        "id": 27,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "BERT 模型的主要创新点是什么？",
+        "answer": "B",
+        "options": {
+          "A": "使用了词袋模型",
+          "B": "引入了预训练和微调的双阶段训练策略",
+          "C": "基于 N-gram 模型",
+          "D": "采用了 TF-IDF 权重计算"
+        },
+        "legacyUid": "nlp-0-27"
+      },
+      {
+        "uid": "nlp-h-8db9d877",
+        "id": 28,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种方法不属于分布式文本表示方法？",
+        "answer": "B",
+        "options": {
+          "A": "Word2Vec",
+          "B": "TF-IDF",
+          "C": "GloVe",
+          "D": "BERT"
+        },
+        "legacyUid": "nlp-0-28"
+      },
+      {
+        "uid": "nlp-h-bfa7c044",
+        "id": 29,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "任务驱动的文本表示方法通常需要哪些信息？",
+        "answer": "B",
+        "options": {
+          "A": "通用文本特征",
+          "B": "特定任务的需求",
+          "C": "文本的情感分析",
+          "D": "文本的语法结构"
+        },
+        "legacyUid": "nlp-0-29"
+      },
+      {
+        "uid": "nlp-h-c5dba6fa",
+        "id": 30,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项是基于预训练模型的文本表示方法的优点？",
+        "answer": "C",
+        "options": {
+          "A": "训练速度快",
+          "B": "适用于特定任务",
+          "C": "可迁移性强",
+          "D": "数据需求少"
+        },
+        "legacyUid": "nlp-0-30"
+      },
+      {
+        "uid": "nlp-h-fe25f106",
+        "id": 31,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "TF-IDF 的主要应用场景是什么？",
+        "answer": "A",
+        "options": {
+          "A": "文本分类",
+          "B": "机器翻译",
+          "C": "语音识别",
+          "D": "图像处理"
+        },
+        "legacyUid": "nlp-0-31"
+      },
+      {
+        "uid": "nlp-h-667a2f42",
+        "id": 32,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "BERT 模型的主要应用领域是什么？",
+        "answer": "A",
+        "options": {
+          "A": "自然语言处理",
+          "B": "计算机视觉",
+          "C": "语音识别",
+          "D": "数据挖掘"
+        },
+        "legacyUid": "nlp-0-32"
+      },
+      {
+        "uid": "nlp-h-0893ab8a",
+        "id": 33,
+        "section": "一、选择题",
+        "kind": "multiple",
+        "typeLabel": "多选题",
+        "question": "实现统计语言模型，要考虑以下哪些问题（ ）",
+        "answer": "ABCD",
+        "options": {
+          "A": "高质量语料库的构建与获取",
+          "B": "如何计算统计语言模型的参数",
+          "C": "如何高效地得到最大概率词串",
+          "D": "解决零概率问题"
+        },
+        "legacyUid": "nlp-0-33"
+      },
+      {
+        "uid": "nlp-h-11488eca",
+        "id": 34,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在中文分词中，处理歧义时通常需要考虑：（ ）",
+        "answer": "B",
+        "options": {
+          "A": "单字",
+          "B": "上下文",
+          "C": "标点符号",
+          "D": "字形"
+        },
+        "legacyUid": "nlp-0-34"
+      },
+      {
+        "uid": "nlp-h-d9f61d0e",
+        "id": 35,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列哪个模型一般不用于词性标注？（ ）",
+        "answer": "D",
+        "options": {
+          "A": "隐马尔科夫模型（HMM）",
+          "B": "基于条件随机场（CRF）",
+          "C": "支持向量机（SVM）",
+          "D": "K 均值聚类（K-Means）"
+        },
+        "legacyUid": "nlp-0-35"
+      },
+      {
+        "uid": "nlp-h-b48ad3d3",
+        "id": 36,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下关于 HMM 的说法中，不正确的是（ ）",
+        "answer": "A",
+        "options": {
+          "A": "HMM 模型是数学家 Markov 提出的。",
+          "B": "HMM 涉及到两个序列，一个可观测，一个不可观测。",
+          "C": "HMM 模型涉及三个概率，分别为：发射概率、条件概率、初始概率。",
+          "D": "HMM 中的隐含序列满足马尔科夫性，是马尔科夫链"
+        },
+        "legacyUid": "nlp-0-36"
+      },
+      {
+        "uid": "nlp-h-c00212ee",
+        "id": 37,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "依存句法分析中的依存句法树用于（ ），是一种（ ）的树。",
+        "answer": "B",
+        "options": {
+          "A": "描述词语之间的依存关系、对称有向树",
+          "B": "描述词语之间的依存关系、非对称有向树",
+          "C": "描述句子层次结构、对称无向树",
+          "D": "描述句子层次结构、非对称无向树"
+        },
+        "legacyUid": "nlp-0-37"
+      },
+      {
+        "uid": "nlp-h-1090b17b",
+        "id": 38,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在命名实体识别中，下列哪项不属于常见的实体类型？",
+        "answer": "D",
+        "options": {
+          "A": "人名",
+          "B": "地名",
+          "C": "日期",
+          "D": "句子结构"
+        },
+        "legacyUid": "nlp-0-38"
+      },
+      {
+        "uid": "nlp-h-3413b648",
+        "id": 39,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "关系抽取的主要目的是什么？",
+        "answer": "B",
+        "options": {
+          "A": "识别文本中的实体",
+          "B": "抽取实体之间的语义关系",
+          "C": "抽取文本中的事件",
+          "D": "对文本进行情感分析"
+        },
+        "legacyUid": "nlp-0-39"
+      },
+      {
+        "uid": "nlp-h-5b46e3f7",
+        "id": 40,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "事件抽取技术可以应用于哪些领域？",
+        "answer": "C",
+        "options": {
+          "A": "文本分类",
+          "B": "语音识别",
+          "C": "网络舆情监控",
+          "D": "机器翻译"
+        },
+        "legacyUid": "nlp-0-40"
+      },
+      {
+        "uid": "nlp-h-77271061",
+        "id": 41,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在信息抽取过程中，以下哪个步骤通常位于关系抽取之前？",
+        "answer": "C",
+        "options": {
+          "A": "实体消歧",
+          "B": "事件抽取",
+          "C": "命名实体识别",
+          "D": "文本向量化"
+        },
+        "legacyUid": "nlp-0-41"
+      },
+      {
+        "uid": "nlp-h-c16e6a47",
+        "id": 42,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "事件抽取中，以下哪项不属于事件的基本构成要素？",
+        "answer": "C",
+        "options": {
+          "A": "事件触发词",
+          "B": "事件论元",
+          "C": "文本摘要",
+          "D": "事件类型"
+        },
+        "legacyUid": "nlp-0-42"
+      },
+      {
+        "uid": "nlp-h-b88e009b",
+        "id": 43,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在事件抽取任务中，以下哪项描述准确地概括了事件论元的角色？",
+        "answer": "C",
+        "options": {
+          "A": "事件论元是识别事件是否发生的唯一标准",
+          "B": "事件论元是描述事件结构的非必要元素",
+          "C": "事件论元在事件中充当参与者或属性的角色",
+          "D": "事件论元是确定事件时态的唯一依据"
+        },
+        "legacyUid": "nlp-0-43"
+      },
+      {
+        "uid": "nlp-h-2cbf496d",
+        "id": 44,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下列哪一项不属于基于固定文档的自动问答任务形式？（      ）",
+        "answer": "B",
+        "options": {
+          "A": "完形填空",
+          "B": "关系查询",
+          "C": "片段抽取",
+          "D": "自由回答"
+        },
+        "answerText": "关系查询",
+        "filled": true,
+        "correctionNote": "原题无答案，已补全。关系查询属于基于知识库的问答（KBQA），而非基于固定文档的阅读理解问答。",
+        "legacyUid": "nlp-0-44"
+      },
+      {
+        "uid": "nlp-h-54723e41",
+        "id": 45,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "下面哪一项不是文本情感分析的主要任务？",
+        "answer": "C",
+        "options": {
+          "A": "情感极性分类",
+          "B": "情感强度预测",
+          "C": "主题识别",
+          "D": "情感目标抽取"
+        },
+        "legacyUid": "nlp-0-45"
+      },
+      {
+        "uid": "nlp-h-e8d55f01",
+        "id": 46,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "方面级情感分析主要关注的是什么？",
+        "answer": "B",
+        "options": {
+          "A": "文本的整体情感倾向",
+          "B": "文本中特定方面的情感倾向",
+          "C": "文本的情感表达方式",
+          "D": "文本的情感强度"
+        },
+        "legacyUid": "nlp-0-46"
+      },
+      {
+        "uid": "nlp-h-131eac01",
+        "id": 47,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "隐式情感分析相对于显式情感分析，其特点是什么？",
+        "answer": "B",
+        "options": {
+          "A": "情感表达更直接",
+          "B": "情感表达更隐晦",
+          "C": "情感极性更易判断",
+          "D": "情感目标更明确"
+        },
+        "legacyUid": "nlp-0-47"
+      },
+      {
+        "uid": "nlp-h-858d267e",
+        "id": 48,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种模型不常用于情感分析任务？",
+        "answer": "C",
+        "options": {
+          "A": "朴素贝叶斯",
+          "B": "支持向量机",
+          "C": "隐马尔可夫模型",
+          "D": "卷积神经网络"
+        },
+        "legacyUid": "nlp-0-48"
+      },
+      {
+        "uid": "nlp-h-776ea0dd",
+        "id": 49,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在情感分析中，常用的情感词典方法属于哪种类型？",
+        "answer": "D",
+        "options": {
+          "A": "监督学习方法",
+          "B": "无监督学习方法",
+          "C": "半监督学习方法",
+          "D": "基于规则的方法"
+        },
+        "legacyUid": "nlp-0-49"
+      },
+      {
+        "uid": "nlp-h-f7c3583e",
+        "id": 50,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项不是方面级情感分析的关键步骤？",
+        "answer": "D",
+        "options": {
+          "A": "方面词提取",
+          "B": "情感词识别",
+          "C": "依存关系分析",
+          "D": "主题模型构建"
+        },
+        "legacyUid": "nlp-0-50"
+      },
+      {
+        "uid": "nlp-h-49e05a1a",
+        "id": 51,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在处理隐式情感时，以下哪种技术最为关键？",
+        "answer": "B",
+        "options": {
+          "A": "情感词典构建",
+          "B": "上下文语义分析",
+          "C": "极性转换识别",
+          "D": "情感强度计算"
+        },
+        "legacyUid": "nlp-0-51"
+      },
+      {
+        "uid": "nlp-h-e0a6bcf8",
+        "id": 52,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "基于深度学习的情感分析模型中，以下哪种网络结构不常用于提取文本特征？",
+        "answer": "D",
+        "options": {
+          "A": "卷积神经网络（CNN）",
+          "B": "循环神经网络（RNN）",
+          "C": "长短时记忆网络（LSTM）",
+          "D": "哈希网络（HashNet）"
+        },
+        "legacyUid": "nlp-0-52"
+      },
+      {
+        "uid": "nlp-h-5a7ff13c",
+        "id": 53,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项不是情感分析在实际应用中的挑战？",
+        "answer": "D",
+        "options": {
+          "A": "数据标注成本高",
+          "B": "语言表达的多样性",
+          "C": "情感歧义问题",
+          "D": "计算资源消耗低"
+        },
+        "legacyUid": "nlp-0-53"
+      },
+      {
+        "uid": "nlp-h-c0ae2e18",
+        "id": 54,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在方面级情感分析中，以下哪项技术可以帮助识别情感目标？",
+        "answer": "D",
+        "options": {
+          "A": "命名实体识别",
+          "B": "依存句法分析",
+          "C": "词性标注",
+          "D": "以上都是"
+        },
+        "legacyUid": "nlp-0-54"
+      },
+      {
+        "uid": "nlp-h-e87ff3c2",
+        "id": 55,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "文本生成的主要任务是什么？",
+        "answer": "C",
+        "options": {
+          "A": "自动分析文本结构",
+          "B": "提取文本中的关键信息",
+          "C": "根据输入生成自然流畅的文本",
+          "D": "评估文本的情感倾向"
+        },
+        "legacyUid": "nlp-0-55"
+      },
+      {
+        "uid": "nlp-h-be46b7ae",
+        "id": 56,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "在文本生成中，哪种模型能够捕捉文本中的长期依赖关系？",
+        "answer": "B",
+        "options": {
+          "A": "N-gram 模型",
+          "B": "RNN（循环神经网络）",
+          "C": "HMM（隐马尔可夫模型）",
+          "D": "K-means 聚类"
+        },
+        "legacyUid": "nlp-0-56"
+      },
+      {
+        "uid": "nlp-h-51967516",
+        "id": 57,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪种技术不能直接用于文本生成？",
+        "answer": "D",
+        "options": {
+          "A": "GAN（生成对抗网络）",
+          "B": "VAE（变分自编码器）",
+          "C": "LSTM（长短期记忆网络）",
+          "D": "SVM（支持向量机）"
+        },
+        "legacyUid": "nlp-0-57"
+      },
+      {
+        "uid": "nlp-h-88ccf326",
+        "id": 58,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "transformer 模型在文本生成中的优势是什么？",
+        "answer": "C",
+        "options": {
+          "A": "依赖于传统的统计方法",
+          "B": "只能处理短文本",
+          "C": "能够捕捉长距离依赖关系并实现并行计算",
+          "D": "需要大量的手工规则"
+        },
+        "legacyUid": "nlp-0-58"
+      },
+      {
+        "uid": "nlp-h-146f1339",
+        "id": 59,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "以下哪项不是文本生成面临的挑战？",
+        "answer": "D",
+        "options": {
+          "A": "生成文本的多样性和创新性",
+          "B": "准确理解输入上下文的含义",
+          "C": "确保生成文本的语法正确性",
+          "D": "实时处理大规模数据集的能力"
+        },
+        "legacyUid": "nlp-0-59"
+      },
+      {
+        "uid": "nlp-h-32dd4a0f",
+        "id": 60,
+        "section": "一、选择题",
+        "kind": "single",
+        "typeLabel": "单选题",
+        "question": "语言模型在文本生成中的作用是什么？",
+        "answer": "D",
+        "options": {
+          "A": "评估文本的情感倾向",
+          "B": "预测给定上下文后续词语的概率分布",
+          "C": "提取文本中的命名实体",
+          "D": "对文本进行自动摘要"
+        },
+        "legacyUid": "nlp-0-60"
+      },
+      {
+        "uid": "nlp-h-ef903d59",
+        "id": 1,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "句法分析是自然语言处理中非常关键的一步，根据给定的语法体系推导句子的语法结构，最后将句子转化为 ( )。",
+        "answer": "语法树",
+        "legacyUid": "nlp-1-1"
+      },
+      {
+        "uid": "nlp-h-a0cf6fb5",
+        "id": 2,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在乔姆斯基文法中，根据规则形式的不同可以将文法 G 分为（ ）、（ ）、（ ）、（ ）四种类型，其中，在自然语言处理领域，广泛应用的是（ ）。",
+        "answer": "0型文法、1型文法、2型文法、3型文法；2型文法（上下文无关文法，CFG）",
+        "legacyUid": "nlp-1-2"
+      },
+      {
+        "uid": "nlp-h-df03e575",
+        "id": 3,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在成分句法分析中，概率上下文无关文法的目标是（ ），一个有效的计算最佳句法树概率的方法是（ ）。",
+        "answer": "为给定句子寻找概率最大的句法树、PCFG Viterbi算法",
+        "legacyUid": "nlp-1-3"
+      },
+      {
+        "uid": "nlp-h-3ae30ebf",
+        "id": 4,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "TF-IDF的中文名称是___。",
+        "answer": "词频-逆文档频率",
+        "legacyUid": "nlp-1-4"
+      },
+      {
+        "uid": "nlp-h-cddc324c",
+        "id": 5,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在基于统计语言模型的分词方法中，分词过程就是寻找一种词的划分方式，使得整个词串的（ ）最大。",
+        "answer": "概率",
+        "legacyUid": "nlp-1-5"
+      },
+      {
+        "uid": "nlp-h-bac043d2",
+        "id": 6,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "（ ）是自然语言的基本语义单元，自然语言处理中得到其语言学信息的是（ ）技术。",
+        "answer": "词、分词",
+        "legacyUid": "nlp-1-6"
+      },
+      {
+        "uid": "nlp-h-7e8fe423",
+        "id": 7,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "词性标注的难点主要是未登录词和（ ）的处理问题。",
+        "answer": "歧义词（兼类词）",
+        "legacyUid": "nlp-1-7"
+      },
+      {
+        "uid": "nlp-h-b4788bb7",
+        "id": 8,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在基于统计语言模型的分词方法中，无法避免出现（ ）问题。",
+        "answer": "未登录词",
+        "legacyUid": "nlp-1-8"
+      },
+      {
+        "uid": "nlp-h-bac043d2-2",
+        "id": 9,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "___是自然语言的基本语义单元，自然语言处理中得到其语言学信息的是___技术。",
+        "answer": "词；分词",
+        "legacyUid": "nlp-1-9"
+      },
+      {
+        "uid": "nlp-h-8b6eef8c",
+        "id": 10,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "在自注意力机制中，Q、K、V 分别代表___、___和___。",
+        "answer": "查询；键；值",
+        "legacyUid": "nlp-1-10"
+      },
+      {
+        "uid": "nlp-h-b15986fc",
+        "id": 11,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "词法分析主要包括___和___两部分。",
+        "answer": "中文分词；词性标注",
+        "legacyUid": "nlp-1-11"
+      },
+      {
+        "uid": "nlp-h-dbc7ce39",
+        "id": 12,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "根据粒度层次的不同，___的不同，情感分析方法可分为三大类。",
+        "answer": "数据选取范围",
+        "legacyUid": "nlp-1-12"
+      },
+      {
+        "uid": "nlp-h-447585ee",
+        "id": 13,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "GRU主要包括___门和___门。",
+        "answer": "更新；重置",
+        "legacyUid": "nlp-1-13"
+      },
+      {
+        "uid": "nlp-h-9dd75dfb",
+        "id": 14,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Transformer 模型在文本生成中的优势是___。",
+        "answer": "能够捕捉长距离依赖关系",
+        "legacyUid": "nlp-1-14"
+      },
+      {
+        "uid": "nlp-h-65b0ce2f",
+        "id": 15,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "文本预处理一般包含以下步骤：分词、___、___。",
+        "answer": "去除停用词；词性标注",
+        "legacyUid": "nlp-1-15"
+      },
+      {
+        "uid": "nlp-h-13b3e5bb",
+        "id": 16,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "word2vec的核心任务是：根据上下文预测目标词。",
+        "answer": "根据上下文预测中心词（CBOW）或根据中心词预测上下文（Skip-Gram）",
+        "filled": true,
+        "legacyUid": "nlp-1-16"
+      },
+      {
+        "uid": "nlp-h-0e6c69d8",
+        "id": 17,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "门控机制的目的是缓解RNN___以及___的问题。",
+        "answer": "梯度爆炸；记忆饱和",
+        "legacyUid": "nlp-1-17"
+      },
+      {
+        "uid": "nlp-h-43bca96d",
+        "id": 18,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "Viterbi算法将分词问题转化为寻找___问题。",
+        "answer": "最短路径",
+        "legacyUid": "nlp-1-18"
+      },
+      {
+        "uid": "nlp-h-dba1fc26",
+        "id": 19,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "给定语料库S=[苹果，香蕉，西瓜]，香蕉的one-hot表示是：___",
+        "answer": "[0,1,0]",
+        "legacyUid": "nlp-1-19"
+      },
+      {
+        "uid": "nlp-h-2ba1695a",
+        "id": 20,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "命名实体识别中，基于___的方法主要依赖人工构建的词典。",
+        "answer": "规则",
+        "legacyUid": "nlp-1-20"
+      },
+      {
+        "uid": "nlp-h-896ca92b",
+        "id": 21,
+        "section": "二、填空题",
+        "kind": "fill",
+        "typeLabel": "填空题",
+        "question": "word2vec的核心任务是：",
+        "answer": "根据上下文预测中心词（CBOW）或根据中心词预测上下文（Skip-Gram）",
+        "filled": true,
+        "legacyUid": "nlp-1-21"
+      },
+      {
+        "uid": "nlp-h-3bff1f3e",
+        "id": 1,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LSTM长短期记忆网络的基本框架包含三个控制门和一个候选状态。",
+        "answer": "对",
+        "legacyUid": "nlp-2-1"
+      },
+      {
+        "uid": "nlp-h-990901e5",
+        "id": 2,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "GRU门控单元的基本框架包含更新门和重置门。",
+        "answer": "对",
+        "legacyUid": "nlp-2-2"
+      },
+      {
+        "uid": "nlp-h-1f29e51a",
+        "id": 3,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LSTM长短期记忆网络缓解了RNN存在的梯度消失以及记忆饱和的问题。",
+        "answer": "对",
+        "legacyUid": "nlp-2-3"
+      },
+      {
+        "uid": "nlp-h-73e2bdf9",
+        "id": 4,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "词袋模型考虑了词序。",
+        "answer": "错",
+        "legacyUid": "nlp-2-4"
+      },
+      {
+        "uid": "nlp-h-acfa3919",
+        "id": 5,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "TF-IDF方法可以完全消除停用词的影响。",
+        "answer": "错",
+        "legacyUid": "nlp-2-5"
+      },
+      {
+        "uid": "nlp-h-a299e5f7",
+        "id": 6,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "词根是一个词的核心，通常是构成词的最主要语素。词缀是一种附着在词根的语素，可以在词根的基础上生成新词。",
+        "answer": "对",
+        "legacyUid": "nlp-2-6"
+      },
+      {
+        "uid": "nlp-h-a9126d30",
+        "id": 7,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于统计语言模型的分词方法可以解决未登录词问题。",
+        "answer": "错",
+        "legacyUid": "nlp-2-7"
+      },
+      {
+        "uid": "nlp-h-57e5a6e8",
+        "id": 8,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "隐马尔可夫模型HMM包含初始概率，转移概率以及发射概率。",
+        "answer": "对",
+        "legacyUid": "nlp-2-8"
+      },
+      {
+        "uid": "nlp-h-85555da0",
+        "id": 9,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "给定语料库S=[苹果，香蕉，西瓜]，香蕉的one-hot表示是：[1，0，0]",
+        "answer": "错",
+        "legacyUid": "nlp-2-9"
+      },
+      {
+        "uid": "nlp-h-c88e5cc8",
+        "id": 10,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "平滑的基本思想是调整最大似然估计的概率值，将高频词的部分概率“转移”给低频词和未登录词，从而消除零概率。",
+        "answer": "对",
+        "legacyUid": "nlp-2-10"
+      },
+      {
+        "uid": "nlp-h-19a37248",
+        "id": 11,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "古德-图灵平滑在处理未见过的事件时，会将一部分概率分配给未见过的事件。",
+        "answer": "错",
+        "legacyUid": "nlp-2-11"
+      },
+      {
+        "uid": "nlp-h-afbc8943",
+        "id": 12,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "Transformer 模型在处理文本生成任务时，能够生成更加多样化和连贯的文本.",
+        "answer": "对",
+        "legacyUid": "nlp-2-12"
+      },
+      {
+        "uid": "nlp-h-2a1d088c",
+        "id": 13,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "在基于深度学习的自动问答方法中，具有代表性的模型是双向注意力流BiDAF。",
+        "answer": "对",
+        "legacyUid": "nlp-2-13"
+      },
+      {
+        "uid": "nlp-h-9df4e8d6",
+        "id": 14,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "命名实体识别的主要任务是识别文本中的人名、地名和机构名等具有特定意义的实体。",
+        "answer": "对",
+        "legacyUid": "nlp-2-14"
+      },
+      {
+        "uid": "nlp-h-9f34c6e1",
+        "id": 15,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LSTM长短期记忆网络的基本框架包含更新门和重置门。",
+        "answer": "错",
+        "legacyUid": "nlp-2-15"
+      },
+      {
+        "uid": "nlp-h-2cd52bae",
+        "id": 16,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于字标注的分词方法可以解决未登录词问题。",
+        "answer": "对",
+        "legacyUid": "nlp-2-16"
+      },
+      {
+        "uid": "nlp-h-76f4b6d8",
+        "id": 17,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "文本生成的主要任务是提取文本中的关键信息。",
+        "answer": "错",
+        "legacyUid": "nlp-2-17"
+      },
+      {
+        "uid": "nlp-h-2a1d088c-2",
+        "id": 18,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "在基于深度学习的自动问答方法中，具有代表性的模型是双向注意力流BiDAF。",
+        "answer": "对",
+        "legacyUid": "nlp-2-18"
+      },
+      {
+        "uid": "nlp-h-0d5262e2",
+        "id": 19,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "事件抽取只需要识别事件触发词，不需要识别事件论元及其角色。",
+        "answer": "错",
+        "legacyUid": "nlp-2-19"
+      },
+      {
+        "uid": "nlp-h-d6df70c0",
+        "id": 20,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "篇章级情感分类被认为是最简单的情感分析任务。",
+        "answer": "对",
+        "legacyUid": "nlp-2-20"
+      },
+      {
+        "uid": "nlp-h-18354ba2",
+        "id": 21,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "依存句法分析中，通常是由从属词指向支配词。",
+        "answer": "错",
+        "legacyUid": "nlp-2-21"
+      },
+      {
+        "uid": "nlp-h-ec9c269d",
+        "id": 22,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "GRU门控单元主要通过更新门和重置门控制信息的传递。",
+        "answer": "对",
+        "legacyUid": "nlp-2-22"
+      },
+      {
+        "uid": "nlp-h-33e89664",
+        "id": 23,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于词表的分词方法可以解决未登录词问题。",
+        "answer": "错",
+        "legacyUid": "nlp-2-23"
+      },
+      {
+        "uid": "nlp-h-88629be7",
+        "id": 24,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "开放域自动问答系统DrQA模型框架主要由文档检索器和文档阅读器组成。",
+        "answer": "对",
+        "legacyUid": "nlp-2-24"
+      },
+      {
+        "uid": "nlp-h-a18173aa",
+        "id": 25,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "隐式情感分析相对于显式情感分析，其特点是情感表达更直接。",
+        "answer": "错",
+        "legacyUid": "nlp-2-25"
+      },
+      {
+        "uid": "nlp-h-a6ac0aad",
+        "id": 26,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "关系抽取的主要任务是识别文本中实体之间的语义关系。",
+        "answer": "对",
+        "legacyUid": "nlp-2-26"
+      },
+      {
+        "uid": "nlp-h-04303a52",
+        "id": 27,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于规则的句法分析方法只包括自底向上和自顶向下两种方法。",
+        "answer": "错",
+        "legacyUid": "nlp-2-27"
+      },
+      {
+        "uid": "nlp-h-1f29e51a-2",
+        "id": 28,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LSTM长短期记忆网络缓解了RNN存在的梯度消失以及记忆饱和的问题。",
+        "answer": "对",
+        "legacyUid": "nlp-2-28"
+      },
+      {
+        "uid": "nlp-h-287107a9",
+        "id": 29,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "在命名实体识别中，具体的人名属于名词性指称。",
+        "answer": "错",
+        "legacyUid": "nlp-2-29"
+      },
+      {
+        "uid": "nlp-h-322d72fd",
+        "id": 30,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "事件抽取通常位于关系抽取后。",
+        "answer": "对",
+        "legacyUid": "nlp-2-30"
+      },
+      {
+        "uid": "nlp-h-fc42f06d",
+        "id": 31,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于字标注的分词方法中，词位标签可以是B（词首）、M（词尾）、E（词中）、S（单独成词）。",
+        "answer": "错",
+        "legacyUid": "nlp-2-31"
+      },
+      {
+        "uid": "nlp-h-9655c6a1",
+        "id": 32,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "显式情感分析中，文本通常包含能够直接表达情感倾向的情感词。",
+        "answer": "对",
+        "legacyUid": "nlp-2-32"
+      },
+      {
+        "uid": "nlp-h-31fced14",
+        "id": 33,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "在自动问答系统中，文档检索器的主要作用是直接生成问题的最终答案。",
+        "answer": "错",
+        "legacyUid": "nlp-2-33"
+      },
+      {
+        "uid": "nlp-h-ff63837b",
+        "id": 34,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "在依存弧向左指操作中，是由队列头指向栈顶词。",
+        "answer": "对",
+        "legacyUid": "nlp-2-34"
+      },
+      {
+        "uid": "nlp-h-6bb3030e",
+        "id": 35,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "GRU门控单元的基本框架包含三个控制门和一个候选状态。",
+        "answer": "错",
+        "legacyUid": "nlp-2-35"
+      },
+      {
+        "uid": "nlp-h-9e146143",
+        "id": 36,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于深度学习的知识库问答方法，其核心思路是子图嵌入。",
+        "answer": "对",
+        "legacyUid": "nlp-2-36"
+      },
+      {
+        "uid": "nlp-h-57bf1ea7",
+        "id": 37,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "文本生成的主要任务是评估文本的情感倾向。",
+        "answer": "错",
+        "legacyUid": "nlp-2-37"
+      },
+      {
+        "uid": "nlp-h-07be2512",
+        "id": 38,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "LSTM长短期记忆网络包含输入门、遗忘门和输出门三个控制门。",
+        "answer": "对",
+        "legacyUid": "nlp-2-38"
+      },
+      {
+        "uid": "nlp-h-aedf8580",
+        "id": 39,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "事件抽取通常位于关系抽取之前。",
+        "answer": "错",
+        "legacyUid": "nlp-2-39"
+      },
+      {
+        "uid": "nlp-h-c5c204d2",
+        "id": 40,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于字标注的分词方法中，词位标签B、M、E、S分别表示词首、词中、词尾和单独成词。",
+        "answer": "对",
+        "legacyUid": "nlp-2-40"
+      },
+      {
+        "uid": "nlp-h-18354ba2-2",
+        "id": 41,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "依存句法分析中，通常是由从属词指向支配词。",
+        "answer": "错",
+        "legacyUid": "nlp-2-41"
+      },
+      {
+        "uid": "nlp-h-5fde21ae",
+        "id": 42,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "文本生成的主要目标是根据给定的信息或条件，自动生成连贯、通顺且具有一定语义的自然语言文本。",
+        "answer": "对",
+        "legacyUid": "nlp-2-42"
+      },
+      {
+        "uid": "nlp-h-8b5e5bb2",
+        "id": 43,
+        "section": "三、判断题",
+        "kind": "judge",
+        "typeLabel": "判断题",
+        "question": "基于词表的最大匹配分词方法完全不依赖预先构建的词典。",
+        "answer": "错",
+        "legacyUid": "nlp-2-43"
+      },
+      {
+        "uid": "nlp-h-629dd08d",
+        "id": 1,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "词法分析、句法分析",
+        "answer": "词法分析：将连续文本切分为词语并标注词性等基本语言学信息，主要包括中文分词（基于词典、统计语言模型、字标注等）、词性标注（HMM、CRF等）和命名实体识别。句法分析：根据给定的语法体系推导句子的句法结构，主要包括成分句法分析（将句子分析为短语结构树，如CFG、PCFG）和依存句法分析（揭示词语之间的支配与从属关系，形成依存句法树）。",
+        "filled": true,
+        "legacyUid": "nlp-3-1",
+        "mnemonic": {
+          "rhyme": "词法切词标词性，句法成分与依存",
+          "keywords": [
+            "中文分词",
+            "词性标注/NER",
+            "成分短语树CFG",
+            "依存关系树"
+          ]
+        }
+      },
+      {
+        "uid": "nlp-h-aa464f90",
+        "id": 2,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "信息抽取三大环节及对应方法",
+        "answer": "① 命名实体识别（NER）：识别文本中的人名、地名、机构名、时间等实体，方法有基于规则/词典、统计机器学习（HMM、CRF）和深度学习（BiLSTM-CRF、BERT）。② 关系抽取（RE）：抽取实体之间的语义关系，方法有基于模板/规则、监督学习（特征工程、CNN/RNN/BERT）和远程监督。③ 事件抽取（EE）：识别事件触发词及事件论元与角色，方法有流水线式（先触发词后论元）和联合抽取式。",
+        "filled": true,
+        "legacyUid": "nlp-3-2",
+        "mnemonic": {
+          "rhyme": "实体关系加事件，规则统计深度连",
+          "keywords": [
+            "NER实体识别",
+            "RE关系抽取",
+            "EE触发词+论元",
+            "规则/CRF/BERT"
+          ]
+        }
+      },
+      {
+        "uid": "nlp-h-ac22f739",
+        "id": 3,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "自动问答三大类型及对应方法",
+        "answer": "① 基于检索/固定文档的问答（阅读理解式）：包括完形填空、片段抽取（如 BiDAF、BERT）、自由回答等。② 基于知识库的问答（KBQA）：将自然语言问题转化为结构化查询（如 SPARQL）或利用子图嵌入在知识图谱上检索答案。③ 开放域问答（ODQA）：典型框架为 DrQA（文档检索器 + 文档阅读器），以及结合大模型的检索增强生成（RAG）。",
+        "filled": true,
+        "legacyUid": "nlp-3-3",
+        "mnemonic": {
+          "rhyme": "文档知识开放域，抽取查询DrQA",
+          "keywords": [
+            "固定文档阅读理解",
+            "知识库KBQA",
+            "开放域DrQA",
+            "检索器+阅读器"
+          ]
+        }
+      },
+      {
+        "uid": "nlp-h-03d55d40",
+        "id": 4,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "情感分析三大类别及对应概念",
+        "answer": "按粒度划分：① 篇章级情感分析：判断整篇文档的整体情感倾向（正面/负面/中性），是最基础的任务。② 句子级情感分析：判断单个句子的情感极性。③ 方面级（属性级）情感分析：识别文本中针对特定方面/实体的情感倾向。按表达方式还可分为显式情感分析（含直接情感词）和隐式情感分析（需结合上下文语义推理）。",
+        "filled": true,
+        "legacyUid": "nlp-3-4",
+        "mnemonic": {
+          "rhyme": "篇句方面三粒度，显式直白隐式推",
+          "keywords": [
+            "篇章级整体极性",
+            "句子级极性",
+            "方面级特定属性",
+            "显式/隐式情感"
+          ]
+        }
+      },
+      {
+        "uid": "nlp-h-c08f6075",
+        "id": 5,
+        "section": "四、简答题",
+        "kind": "subjective",
+        "typeLabel": "简答题",
+        "question": "文本生成的几种模型",
+        "answer": "① n-gram 统计语言模型：基于马尔可夫假设用频率估计下一个词概率，难以捕捉长距离依赖。② RNN / LSTM / GRU：循环神经网络通过隐藏状态和门控机制建模序列，缓解梯度消失。③ VAE（变分自编码器）与 GAN（生成对抗网络）：通过隐变量或对抗训练生成多样化文本。④ Transformer / 自回归预训练模型（如 GPT 系列）：基于自注意力机制捕捉长距离依赖并支持并行训练，是当前主流文本生成模型。",
+        "filled": true,
+        "legacyUid": "nlp-3-5",
+        "mnemonic": {
+          "rhyme": "统计循环到自注，V/G对抗再GPT",
+          "keywords": [
+            "n-gram统计",
+            "RNN/LSTM/GRU",
+            "VAE与GAN",
+            "Transformer/GPT"
+          ]
+        }
+      },
+      {
+        "uid": "nlp-h-9c1d0c6c",
+        "id": 1,
+        "section": "五、计算题",
+        "kind": "subjective",
+        "typeLabel": "计算题",
+        "question": "LSTM 计算（对应课本61页内容）",
+        "answer": "LSTM 前向计算公式：遗忘门 f_t = σ(W_f·[h_{t-1}, x_t] + b_f)；输入门 i_t = σ(W_i·[h_{t-1}, x_t] + b_i)；候选记忆 c̃_t = tanh(W_c·[h_{t-1}, x_t] + b_c)；细胞状态更新 c_t = f_t ⊙ c_{t-1} + i_t ⊙ c̃_t；输出门 o_t = σ(W_o·[h_{t-1}, x_t] + b_o)；隐藏状态 h_t = o_t ⊙ tanh(c_t)。考试时将题目给出的权重、偏置和输入向量代入逐步计算即可。",
+        "filled": true,
+        "legacyUid": "nlp-4-1",
+        "mnemonic": {
+          "rhyme": "遗输候更出隐态，σ控门tanh算值",
+          "keywords": [
+            "遗忘门f_t=σ",
+            "输入门i_t+候选c̃_t",
+            "c_t=f⊙c+i⊙c̃",
+            "输出门o_t与h_t"
+          ]
+        },
+        "answerText": "LSTM 前向计算公式：\n1. 遗忘门：\n$$f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f)$$\n2. 输入门：\n$$i_t = \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i)$$\n3. 候选记忆：\n$$\\tilde{c}_t = \\tanh(W_c \\cdot [h_{t-1}, x_t] + b_c)$$\n4. 细胞状态更新：\n$$c_t = f_t \\odot c_{t-1} + i_t \\odot \\tilde{c}_t$$\n5. 输出门：\n$$o_t = \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o)$$\n6. 隐藏状态：\n$$h_t = o_t \\odot \\tanh(c_t)$$\n考试时将题目给出的权重、偏置和输入向量代入逐步计算即可。"
+      },
+      {
+        "uid": "nlp-h-9528db75",
+        "id": 2,
+        "section": "五、计算题",
+        "kind": "subjective",
+        "typeLabel": "计算题",
+        "question": "卷积计算、ReLU 函数、池化",
+        "answer": "① 卷积计算：卷积核在输入矩阵上按步长 s 滑动，对应元素相乘后求和并加偏置，输出尺寸 O = ⌊(N - K + 2P)/s⌋ + 1。② ReLU 激活函数：ReLU(x) = max(0, x)，负数置 0，正数保持不变。③ 池化：最大池化取窗口内最大值，平均池化取窗口内均值。",
+        "filled": true,
+        "legacyUid": "nlp-4-2",
+        "mnemonic": {
+          "rhyme": "滑窗乘加ReLU清负，池化取大或均值",
+          "keywords": [
+            "O=⌊(N−K+2P)/s⌋+1",
+            "ReLU=max(0,x)",
+            "最大池化",
+            "平均池化"
+          ]
+        },
+        "answerText": "1. 卷积计算：卷积核在输入矩阵上按步长 $s$ 滑动，对应元素相乘后求和并加偏置，输出尺寸为：\n$$O = \\left\\lfloor \\frac{N - K + 2P}{s} \\right\\rfloor + 1$$\n2. ReLU 激活函数（负数置 0，正数保持不变）：\n$$\\operatorname{ReLU}(x) = \\max(0, x)$$\n3. 池化：最大池化取窗口内最大值，平均池化取窗口内均值。"
+      },
+      {
+        "uid": "nlp-h-658bc8e2",
+        "id": 3,
+        "section": "五、计算题",
+        "kind": "subjective",
+        "typeLabel": "计算题",
+        "question": "GRU 计算",
+        "answer": "GRU 前向计算公式：更新门 z_t = σ(W_z·[h_{t-1}, x_t] + b_z)；重置门 r_t = σ(W_r·[h_{t-1}, x_t] + b_r)；候选隐藏状态 h̃_t = tanh(W·[r_t ⊙ h_{t-1}, x_t] + b)；隐藏状态更新 h_t = (1 - z_t) ⊙ h_{t-1} + z_t ⊙ h̃_t。考试时按矩阵/标量代入逐步计算即可。",
+        "filled": true,
+        "legacyUid": "nlp-4-3",
+        "mnemonic": {
+          "rhyme": "更重两门控候选，插值旧态与新态",
+          "keywords": [
+            "更新门z_t=σ",
+            "重置门r_t=σ",
+            "候选h̃_t=tanh",
+            "(1−z)⊙h+z⊙h̃"
+          ]
+        },
+        "answerText": "GRU 前向计算公式：\n1. 更新门：\n$$z_t = \\sigma(W_z \\cdot [h_{t-1}, x_t] + b_z)$$\n2. 重置门：\n$$r_t = \\sigma(W_r \\cdot [h_{t-1}, x_t] + b_r)$$\n3. 候选隐藏状态：\n$$\\tilde{h}_t = \\tanh(W \\cdot [r_t \\odot h_{t-1}, x_t] + b)$$\n4. 隐藏状态更新：\n$$h_t = (1 - z_t) \\odot h_{t-1} + z_t \\odot \\tilde{h}_t$$\n考试时按矩阵或标量代入逐步计算即可。"
+      },
+      {
+        "uid": "nlp-h-e45452d6",
+        "id": 4,
+        "section": "五、计算题",
+        "kind": "subjective",
+        "typeLabel": "计算题",
+        "question": "Viterbi 算法",
+        "answer": "Viterbi 动态规划步骤：① 初始化：对 t=1 的每个状态 s，δ_1(s) = π_s · b_s(o_1)，路径指针 ψ_1(s) = 0。② 递推：对 t=2..T 和每个状态 s，δ_t(s) = max_{s'} [δ_{t-1}(s') · a_{s',s}] · b_s(o_t)，并记录 ψ_t(s) = argmax_{s'} [δ_{t-1}(s') · a_{s',s}]。③ 终止：选择最优终点状态 s_T* = argmax_s δ_T(s)。④ 回溯：按 ψ 指针从 T 反向回溯到 1，得到最可能的状态序列。",
+        "filled": true,
+        "legacyUid": "nlp-4-4",
+        "mnemonic": {
+          "rhyme": "初递终回四步走，动态规划找最优",
+          "keywords": [
+            "初始化δ₁=π·b",
+            "递推max·a·b",
+            "记录指针ψ",
+            "终止argmax回溯"
+          ]
+        },
+        "answerText": "Viterbi 动态规划步骤：\n1. 初始化（对 $t=1$ 的每个状态 $s$）：\n$$\\delta_1(s) = \\pi_s \\cdot b_s(o_1),\\quad \\psi_1(s) = 0$$\n2. 递推（对 $t=2\\ldots T$ 的每个状态 $s$）：\n$$\\delta_t(s) = \\max_{s'}\\left[\\delta_{t-1}(s') \\cdot a_{s',s}\\right] \\cdot b_s(o_t)$$\n$$\\psi_t(s) = \\arg\\max_{s'}\\left[\\delta_{t-1}(s') \\cdot a_{s',s}\\right]$$\n3. 终止（选择最优终点状态）：\n$$s_T^* = \\arg\\max_s \\delta_T(s)$$\n4. 回溯：按 $\\psi$ 指针从 $T$ 反向回溯到 $1$，得到最可能的状态序列。"
+      }
+    ]
+  }
+]
