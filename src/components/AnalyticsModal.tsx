@@ -3,6 +3,7 @@ import * as echarts from 'echarts';
 import { X, Flame, Target, CheckCircle2, Clock, Download, AlertTriangle, ArrowRight } from 'lucide-react';
 import type { SubjectBank, SubjectProgress } from '../types/quiz';
 import { getCriticalQuestions, getDueCount, getRetrievability } from '../utils/fsrsScheduler';
+import { exportDailyReportPng } from '../utils/dailyReportPng';
 
 const BORV_THEME = {
   color: ['#0000FF', '#00B8FF', '#D8FF2B', '#FF5233', '#7B2CFF', '#5D7428', '#8EC8FF'],
@@ -399,89 +400,16 @@ export function AnalyticsModal({
   }, [open, stats, isDark]);
 
   const handleExportReport = () => {
-    const w = 1080;
-    const h = 1350;
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Borv-stl dark-blue-black canvas
-    ctx.fillStyle = '#0B0D14';
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle electric blue aura
-    const grad = ctx.createRadialGradient(900, 220, 40, 900, 220, 560);
-    grad.addColorStop(0, 'rgba(0, 0, 255, 0.35)');
-    grad.addColorStop(1, 'rgba(0, 0, 255, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Lime accent bar
-    ctx.fillStyle = '#D8FF2B';
-    ctx.fillRect(80, 96, 120, 10);
-
-    ctx.fillStyle = '#F4F6FB';
-    ctx.font = 'bold 54px sans-serif';
-    ctx.fillText('Tiku Studio 今日战报', 80, 185);
-
-    ctx.fillStyle = 'rgba(244,246,251,0.58)';
-    ctx.font = '26px monospace';
-    ctx.fillText(new Date().toLocaleDateString('zh-CN'), 80, 232);
-
-    const kpis = [
-      { label: '累计作答', val: `${stats.totalAnswered}/${stats.totalQ}`, color: '#00B8FF' },
-      { label: '综合正确率', val: `${stats.accuracy}%`, color: '#D8FF2B' },
-      { label: '连续打卡', val: `${stats.streak} 天`, color: '#F4F6FB' },
-      { label: '今日刷题', val: `${stats.todayCount} 题`, color: '#7B2CFF' },
-    ];
-    kpis.forEach((k, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 80 + col * 475;
-      const y = 310 + row * 210;
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.beginPath();
-      ctx.roundRect(x, y, 445, 180, 28);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(244,246,251,0.6)';
-      ctx.font = '24px sans-serif';
-      ctx.fillText(k.label, x + 36, y + 60);
-      ctx.fillStyle = k.color;
-      ctx.font = 'bold 62px monospace';
-      ctx.fillText(k.val, x + 36, y + 136);
+    exportDailyReportPng({
+      totalQ: stats.totalQ,
+      totalAnswered: stats.totalAnswered,
+      accuracy: stats.accuracy,
+      streak: stats.streak,
+      totalDue: stats.totalDue,
+      todayCount: stats.todayCount,
+      subjectBars: stats.subjectBars,
+      days14: stats.days14,
     });
-
-    ctx.fillStyle = '#F4F6FB';
-    ctx.font = 'bold 32px sans-serif';
-    ctx.fillText('各科完成率', 80, 790);
-    stats.subjectBars.forEach((b, i) => {
-      const y = 840 + i * 96;
-      ctx.fillStyle = '#F4F6FB';
-      ctx.font = 'bold 26px monospace';
-      ctx.fillText(b.name, 80, y + 28);
-      ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      ctx.beginPath();
-      ctx.roundRect(220, y + 4, 620, 32, 16);
-      ctx.fill();
-      ctx.fillStyle = i % 2 === 0 ? '#0000FF' : '#D8FF2B';
-      ctx.beginPath();
-      ctx.roundRect(220, y + 4, Math.max(24, (620 * b.pct) / 100), 32, 16);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(244,246,251,0.8)';
-      ctx.font = 'bold 26px monospace';
-      ctx.fillText(`${b.pct}%`, 870, y + 28);
-    });
-
-    ctx.fillStyle = 'rgba(244,246,251,0.42)';
-    ctx.font = '22px monospace';
-    ctx.fillText('BORV-STL · FSRS 记忆调度引擎', 80, 1275);
-
-    const link = document.createElement('a');
-    link.download = `tiku-report-${new Date().toISOString().slice(0, 10)}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
   };
 
   if (!open) return null;
