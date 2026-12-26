@@ -6,14 +6,13 @@
 
 **面向期末冲刺的多科目刷题、FSRS 间隔重复记忆调度与云同步工作台**
 
-[![Version](https://img.shields.io/badge/version-v2.3.0-D8FF2B?style=flat-square&labelColor=0B0D14)](https://github.com/Boryac/tiku-studio)
+[![Version](https://img.shields.io/badge/version-v2.3.0-D8FF2B?style=flat-square&labelColor=0B0D14)](#版本演进)
 [![React](https://img.shields.io/badge/React-19.1-00B8FF?style=flat-square&labelColor=0B0D14)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&labelColor=0B0D14)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.3-646CFF?style=flat-square&labelColor=0B0D14)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&labelColor=0B0D14)](https://tailwindcss.com/)
 [![Backend](https://img.shields.io/badge/Backend-Python_3_Stdlib-10B981?style=flat-square&labelColor=0B0D14)](server/tiku_sync_server.py)
 [![Database](https://img.shields.io/badge/Database-SQLite_WAL-0000FF?style=flat-square&labelColor=0B0D14)](server/tiku_sync_server.py)
-[![Visibility](https://img.shields.io/badge/repo-private-EF4444?style=flat-square&labelColor=0B0D14)](https://github.com/Boryac/tiku-studio)
 
 [视觉预览](#视觉预览) · [核心特性](#核心特性) · [题库规模](#题库规模) · [系统架构](#系统架构与同步协议) · [目录结构](#目录结构) · [快速开始](#快速开始) · [API 契约](#rest-api-契约) · [部署与运维](#部署与运维) · [版本演进](#版本演进)
 
@@ -23,11 +22,11 @@
 
 ## 视觉预览
 
-| 线上登录入口（Borv-stl 日间光感玻璃） | 今日战报导出（信号橙工业仪表盘 · 1080×2160） |
+| 界面预览（Borv-stl 日间光感玻璃） | 今日战报导出（信号橙工业仪表盘 · 1080×2160） |
 | :---: | :---: |
 | <img src="docs/images/ui-preview.png" alt="Tiku Studio 登录与视觉预览" width="580" /> | <img src="docs/images/daily-report-sample.png" alt="今日战报 PNG 导出样例" width="215" /> |
 
-> 说明：左侧为线上站点实拍画面，右侧为 `src/utils/dailyReportPng.ts` 基于真实数据结构渲染的导出生效示例（数据为演示样例）。
+> 说明：左侧为登录界面预览，右侧为 `src/utils/dailyReportPng.ts` 基于真实数据结构渲染的导出生效示例（数据为演示样例）。
 
 ---
 
@@ -58,12 +57,12 @@
 
 ## 题库规模
 
-| 科目 | 代码 | 单选 | 多选 | 判断 | 填空 | 主观/计算 | 合计 | 考试时间 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 计算机视觉 | `cv` | 60 | 0 | 39 | 54 | 40 | **193** | 2027-01-09 09:00 |
-| 大语言模型原理与应用 | `llm` | 30 | 0 | 30 | 15 | 14 | **89** | 2027-01-04 09:00 |
-| 自然语言处理 | `nlp` | 59 | 1 | 43 | 21 | 9 | **133** | 2027-01-06 14:00 |
-| **总计** | — | **149** | **1** | **112** | **90** | **63** | **415** | — |
+| 科目 | 代码 | 单选 | 多选 | 判断 | 填空 | 主观/计算 | 合计 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 计算机视觉 | `cv` | 60 | 0 | 39 | 54 | 40 | **193** |
+| 大语言模型原理与应用 | `llm` | 30 | 0 | 30 | 15 | 14 | **89** |
+| 自然语言处理 | `nlp` | 59 | 1 | 43 | 21 | 9 | **133** |
+| **总计** | — | **149** | **1** | **112** | **90** | **63** | **415** |
 
 - 63 道主观题已精编速记口诀与核心采分点关键词（`mnemonic: { rhyme, keywords }`）。
 - 12 道计算/公式题（共 **55 处**公式）已通过 KaTeX 严格模式校验（`throwOnError: true`）。
@@ -229,11 +228,10 @@ Nginx 将 `/bi/api/*` 反向代理至 `http://127.0.0.1:4310/api/*`。所有 `PO
 
 ## 部署与运维
 
-- **线上入口**：`https://fzpkt.boryac.me/bi/`
-- **静态资源**：`/var/www/tiku-bi/`（由 `nginx` 通过 `alias` 托管，`try_files $uri $uri/ /bi/index.html`）
-- **后台服务**：`tiku-sync.service`（`/opt/tiku-sync/server.py`）
+- **反向代理**：Nginx 托管 `/bi/` 静态构建产物（`alias` + `try_files $uri $uri/ /bi/index.html`），并将 `/bi/api/*` 代理至本地同步服务
+- **静态资源**：`/var/www/tiku-bi/`
+- **后台服务**：`tiku-sync.service`（`/opt/tiku-sync/server.py`，由 `systemd` 守护）
 - **数据库备份**：`/etc/cron.d/tiku-sync-backup` 每日 `03:30` 执行 SQLite online `.backup` 并 gzip 轮转保留 7 天（`/var/backups/tiku-sync/`）
-- **定期清理计划**：已配置 `tiku-cleanup.timer` 于 `2027-01-10 22:00:00 CST` 自动卸载本站相关云端内容与服务（不影响同机其他站点）；如需取消执行 `systemctl disable --now tiku-cleanup.timer`
 
 ---
 
@@ -251,6 +249,6 @@ Nginx 将 `/bi/api/*` 反向代理至 `http://127.0.0.1:4310/api/*`。所有 `PO
 
 <div align="center">
 
-<sub>私有仓库 · 仅限个人学习与期末复习使用 · Built with Borv-stl Aesthetics</sub>
+<sub>Tiku Studio · React 19 · ts-fsrs · KaTeX · SQLite WAL</sub>
 
 </div>
