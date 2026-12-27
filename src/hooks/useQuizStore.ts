@@ -5,16 +5,26 @@ import type {
   AnswerStatus,
   ExamRecord,
   Question,
+  RevlogEntry,
   RoundArchive,
+  SmartDeckFilter,
   SubjectBank,
   SubjectProgress,
   UserPrefs,
 } from '../types/quiz';
 import { pullCloudState, pushCloudState, type AuthUser } from '../utils/api';
-import { getDueCount, Rating, scheduleFsrs, statusToDefaultRating, type Grade } from '../utils/fsrsScheduler';
+import {
+  getDueCount,
+  isLeechTriggered,
+  Rating,
+  scheduleFsrs,
+  statusToDefaultRating,
+  type Grade,
+} from '../utils/fsrsScheduler';
 import { migrateProgressMap, normalizeStem } from '../utils/migrateProgress';
 import { clearDirty, getRetryDelayMs, isDirty, markDirty } from '../utils/offlineQueue';
 import { soundSynth } from '../utils/soundSynth';
+import { capDurationMs, getLogicalDayNumber } from '../utils/studyClock';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
@@ -26,10 +36,51 @@ export interface AnswerMeta {
   durationMs?: number;
 }
 
+export interface ExamDraft {
+  subjectId: string;
+  questionUids: string[];
+  answers: Record<string, string>;
+  subjectiveScores?: Record<string, number>;
+  weighted?: boolean;
+  currentIndex: number;
+  remainingSec: number;
+  startedAt: number;
+  updatedAt: number;
+}
+
 const STORAGE_PROGRESS_KEY = 'tiku_studio_progress_v1';
 const STORAGE_CUSTOM_KEY = 'tiku_studio_custom_subjects_v1';
 const STORAGE_PREFS_KEY = 'tiku_studio_prefs_v2';
 const STORAGE_PREFS_LEGACY_KEY = 'tiku_studio_prefs_v1';
+const STORAGE_EXAM_DRAFT_PREFIX = 'tiku_studio_exam_draft_';
+const MAX_REVLOG_PER_SUBJECT = 5000;
+const MAX_UNDO_STACK = 30;
+
+export function saveExamDraft(subjectId: string, draft: ExamDraft): void {
+  try {
+    localStorage.setItem(`${STORAGE_EXAM_DRAFT_PREFIX}${subjectId}`, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadExamDraft(subjectId: string): ExamDraft | null {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_EXAM_DRAFT_PREFIX}${subjectId}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as ExamDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function clearExamDraft(subjectId: string): void {
+  try {
+    localStorage.removeItem(`${STORAGE_EXAM_DRAFT_PREFIX}${subjectId}`);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const DEFAULT_PREFS: UserPrefs = {
   theme: 'iridescent',
@@ -40,7 +91,54 @@ const DEFAULT_PREFS: UserPrefs = {
   shuffleOptions: false,
   highlightTraps: true,
   askConfidence: true,
+  rolloverHour: 4,
+  leechThreshold: 4,
+  enableLoadBalance: true,
 };
+
+function computeDueCountsByDay(progress: SubjectProgress, nowMs: number): Record<number, number> {
+  const counts: Record<number, number> = {};
+  for (const rec of Object.values(progress.answers)) {
+    if (!rec?.fsrs?.due || rec.suspended) continue;
+    const diffDays = Math.ceil((new Date(rec.fsrs.due).getTime() - nowMs) / 86_400_000);
+    if (diffDays >= 1 && diffDays <= 90) {
+      counts[diffDays] = (counts[diffDays] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+function makeRevlogEntry(
+  subjectId: string,
+  uid: string,
+  rating: number,
+  status: AnswerStatus,
+  durationMs: number,
+  reviewedAt: number,
+  opts?: { isCram?: boolean; prevIntervalDays?: number; nextIntervalDays?: number }
+): RevlogEntry {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return {
+    id: `${reviewedAt}-${uid}-${rand}`,
+    uid,
+    subjectId,
+    rating,
+    status,
+    durationMs: capDurationMs(durationMs),
+    isCram: opts?.isCram,
+    prevIntervalDays: opts?.prevIntervalDays,
+    nextIntervalDays: opts?.nextIntervalDays,
+    reviewedAt,
+  };
+}
+
+function appendRevlog(existing: RevlogEntry[] | undefined, entry: RevlogEntry): RevlogEntry[] {
+  const next = existing ? [...existing, entry] : [entry];
+  if (next.length > MAX_REVLOG_PER_SUBJECT) {
+    return next.slice(next.length - MAX_REVLOG_PER_SUBJECT);
+  }
+  return next;
+}
 
 function emptyProgress(): SubjectProgress {
   return {
@@ -105,8 +203,17 @@ export function useQuizStore(user: AuthUser | null) {
   const pushTimerRef = useRef<number | null>(null);
   const retryTimerRef = useRef<number | null>(null);
   const retryAttemptRef = useRef(0);
+  const undoStackRef = useRef<Array<{ subjectId: string; uid: string; prevRecord?: AnswerRecord; label: string }>>([]);
+  const [canUndo, setCanUndo] = useState(false);
   const stateRef = useRef({ progressMap, prefs, customSubjects, subjects });
   stateRef.current = { progressMap, prefs, customSubjects, subjects };
+
+  const pushUndo = useCallback((subjectId: string, uid: string, prevRecord: AnswerRecord | undefined, label: string) => {
+    const stack = undoStackRef.current;
+    stack.push({ subjectId, uid, prevRecord: prevRecord ? { ...prevRecord } : undefined, label });
+    if (stack.length > MAX_UNDO_STACK) stack.shift();
+    setCanUndo(stack.length > 0);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(progressMap));
@@ -322,19 +429,39 @@ export function useQuizStore(user: AuthUser | null) {
       status: AnswerStatus,
       userAnswer: string,
       explicitRating?: Grade,
-      options?: { updateSequenceCursor?: boolean; fromWrongBook?: boolean },
+      options?: { updateSequenceCursor?: boolean; fromWrongBook?: boolean; isCram?: boolean },
       meta?: AnswerMeta
     ) => {
       setProgressMap((prev) => {
         const cur = prev[subjectId] ?? emptyProgress();
         const oldRec: AnswerRecord | undefined = cur.answers[uid];
+        pushUndo(subjectId, uid, oldRec, '作答记录');
+
         const sub = stateRef.current.subjects.find((s) => s.id === subjectId);
         const q = sub?.questions.find((item) => item.uid === uid);
         const rating = explicitRating ?? statusToDefaultRating(status);
-        const nextFsrs = scheduleFsrs(oldRec?.fsrs, rating, new Date(), subjectId);
+        const now = Date.now();
+        const isCram = Boolean(options?.isCram);
+        const prevIntervalDays = oldRec?.fsrs?.scheduled_days;
+
+        const nextFsrs = isCram
+          ? oldRec?.fsrs
+          : scheduleFsrs(oldRec?.fsrs, rating, new Date(now), subjectId, {
+              uid,
+              enableLoadBalance: Boolean(stateRef.current.prefs.enableLoadBalance),
+              dueCountsByDay: stateRef.current.prefs.enableLoadBalance
+                ? computeDueCountsByDay(cur, now)
+                : undefined,
+            });
+
+        const leechThreshold = stateRef.current.prefs.leechThreshold ?? 4;
+        const nextLapses = nextFsrs?.lapses ?? 0;
+        const triggeredLeech =
+          !isCram && (status === 'wrong' || rating === Rating.Again) && isLeechTriggered(nextLapses, leechThreshold);
+        const isLeech = triggeredLeech ? true : oldRec?.isLeech;
+
         const threshold = stateRef.current.prefs.wrongRemoveThreshold ?? 1;
         const wasInWrong = isQuestionInWrongBook(oldRec);
-        const now = Date.now();
 
         let inWrongBook = false;
         let wrongCorrectStreak = 0;
@@ -371,9 +498,19 @@ export function useQuizStore(user: AuthUser | null) {
             wrongCorrectStreak,
             confidence: meta?.confidence ?? oldRec?.confidence,
             errorTag: meta?.errorTag ?? oldRec?.errorTag,
-            durationMs: meta?.durationMs ?? oldRec?.durationMs,
+            durationMs: meta?.durationMs !== undefined ? capDurationMs(meta.durationMs) : oldRec?.durationMs,
+            suspended: oldRec?.suspended,
+            buriedDay: oldRec?.buriedDay,
+            isLeech,
+            cramCount: isCram ? (oldRec?.cramCount ?? 0) + 1 : oldRec?.cramCount,
           },
         };
+
+        const revEntry = makeRevlogEntry(subjectId, uid, rating, status, meta?.durationMs ?? 0, now, {
+          isCram,
+          prevIntervalDays,
+          nextIntervalDays: isCram ? prevIntervalDays : nextFsrs?.scheduled_days,
+        });
 
         return {
           ...prev,
@@ -381,6 +518,7 @@ export function useQuizStore(user: AuthUser | null) {
             ...cur,
             answers: nextAnswers,
             tombstones: nextTombstones,
+            revlog: appendRevlog(cur.revlog, revEntry),
             lastUid: uid,
             lastUidUpdatedAt: now,
             sequenceUid: options?.updateSequenceCursor ? uid : cur.sequenceUid,
@@ -389,7 +527,7 @@ export function useQuizStore(user: AuthUser | null) {
         };
       });
     },
-    []
+    [pushUndo]
   );
 
   const patchAnswerMeta = useCallback((subjectId: string, uid: string, patch: AnswerMeta) => {
@@ -400,7 +538,13 @@ export function useQuizStore(user: AuthUser | null) {
       const now = Date.now();
       const isGuessOnCorrect = patch.confidence === 'guess' && oldRec.status === 'correct';
       const nextFsrs = isGuessOnCorrect
-        ? scheduleFsrs(oldRec.fsrs, Rating.Hard, new Date(now), subjectId)
+        ? scheduleFsrs(oldRec.fsrs, Rating.Hard, new Date(now), subjectId, {
+            uid,
+            enableLoadBalance: Boolean(stateRef.current.prefs.enableLoadBalance),
+            dueCountsByDay: stateRef.current.prefs.enableLoadBalance
+              ? computeDueCountsByDay(cur, now)
+              : undefined,
+          })
         : oldRec.fsrs;
 
       return {
@@ -413,7 +557,7 @@ export function useQuizStore(user: AuthUser | null) {
               ...oldRec,
               confidence: patch.confidence !== undefined ? patch.confidence : oldRec.confidence,
               errorTag: patch.errorTag !== undefined ? patch.errorTag : oldRec.errorTag,
-              durationMs: patch.durationMs !== undefined ? patch.durationMs : oldRec.durationMs,
+              durationMs: patch.durationMs !== undefined ? capDurationMs(patch.durationMs) : oldRec.durationMs,
               fsrs: nextFsrs,
               inWrongBook: isGuessOnCorrect ? true : oldRec.inWrongBook,
               wrongCorrectStreak: isGuessOnCorrect ? 0 : oldRec.wrongCorrectStreak,
@@ -430,9 +574,23 @@ export function useQuizStore(user: AuthUser | null) {
       const cur = prev[subjectId] ?? emptyProgress();
       const oldRec = cur.answers[uid];
       if (!oldRec) return prev;
-      const nextFsrs = scheduleFsrs(oldRec.fsrs, rating, new Date(), subjectId);
+      const now = Date.now();
+      const prevIntervalDays = oldRec.fsrs?.scheduled_days;
+      const nextFsrs = scheduleFsrs(oldRec.fsrs, rating, new Date(now), subjectId, {
+        uid,
+        enableLoadBalance: Boolean(stateRef.current.prefs.enableLoadBalance),
+        dueCountsByDay: stateRef.current.prefs.enableLoadBalance
+          ? computeDueCountsByDay(cur, now)
+          : undefined,
+      });
       const nextStatus: AnswerStatus = rating === 1 ? 'wrong' : rating === 2 ? 'fuzzy' : 'correct';
       const inWrongBook = rating === 1 || rating === 2 ? true : false;
+      const leechThreshold = stateRef.current.prefs.leechThreshold ?? 4;
+      const triggeredLeech = rating === Rating.Again && isLeechTriggered(nextFsrs.lapses, leechThreshold);
+      const revEntry = makeRevlogEntry(subjectId, uid, rating, nextStatus, 0, now, {
+        prevIntervalDays,
+        nextIntervalDays: nextFsrs.scheduled_days,
+      });
       return {
         ...prev,
         [subjectId]: {
@@ -444,10 +602,12 @@ export function useQuizStore(user: AuthUser | null) {
               status: nextStatus,
               inWrongBook,
               wrongCorrectStreak: 0,
-              updatedAt: Date.now(),
+              isLeech: triggeredLeech ? true : oldRec.isLeech,
+              updatedAt: now,
               fsrs: nextFsrs,
             },
           },
+          revlog: appendRevlog(cur.revlog, revEntry),
         },
       };
     });
@@ -470,28 +630,119 @@ export function useQuizStore(user: AuthUser | null) {
     });
   }, []);
 
-  const removeFromWrongBook = useCallback((subjectId: string, uid: string) => {
-    setProgressMap((prev) => {
-      const cur = prev[subjectId] ?? emptyProgress();
-      const oldRec = cur.answers[uid];
-      if (!oldRec) return prev;
-      return {
-        ...prev,
-        [subjectId]: {
-          ...cur,
-          answers: {
-            ...cur.answers,
-            [uid]: {
-              ...oldRec,
-              status: 'correct',
-              inWrongBook: false,
-              wrongCorrectStreak: 0,
-              updatedAt: Date.now(),
+  const removeFromWrongBook = useCallback(
+    (subjectId: string, uid: string) => {
+      setProgressMap((prev) => {
+        const cur = prev[subjectId] ?? emptyProgress();
+        const oldRec = cur.answers[uid];
+        if (!oldRec) return prev;
+        pushUndo(subjectId, uid, oldRec, '移出错题本');
+        return {
+          ...prev,
+          [subjectId]: {
+            ...cur,
+            answers: {
+              ...cur.answers,
+              [uid]: {
+                ...oldRec,
+                status: 'correct',
+                inWrongBook: false,
+                wrongCorrectStreak: 0,
+                updatedAt: Date.now(),
+              },
             },
           },
+        };
+      });
+    },
+    [pushUndo]
+  );
+
+  const suspendQuestion = useCallback(
+    (subjectId: string, uid: string, suspended: boolean) => {
+      setProgressMap((prev) => {
+        const cur = prev[subjectId] ?? emptyProgress();
+        const oldRec = cur.answers[uid];
+        pushUndo(subjectId, uid, oldRec, suspended ? '挂起题目' : '取消挂起');
+        const base: AnswerRecord = oldRec ?? {
+          status: 'fuzzy',
+          userAnswer: '',
+          attempts: 0,
+          updatedAt: Date.now(),
+        };
+        return {
+          ...prev,
+          [subjectId]: {
+            ...cur,
+            answers: {
+              ...cur.answers,
+              [uid]: {
+                ...base,
+                suspended,
+                updatedAt: Date.now(),
+              },
+            },
+          },
+        };
+      });
+    },
+    [pushUndo]
+  );
+
+  const buryQuestion = useCallback(
+    (subjectId: string, uid: string) => {
+      setProgressMap((prev) => {
+        const cur = prev[subjectId] ?? emptyProgress();
+        const oldRec = cur.answers[uid];
+        pushUndo(subjectId, uid, oldRec, '今日搁置');
+        const logicalDay = getLogicalDayNumber(new Date(), stateRef.current.prefs.rolloverHour ?? 4);
+        const base: AnswerRecord = oldRec ?? {
+          status: 'fuzzy',
+          userAnswer: '',
+          attempts: 0,
+          updatedAt: Date.now(),
+        };
+        return {
+          ...prev,
+          [subjectId]: {
+            ...cur,
+            answers: {
+              ...cur.answers,
+              [uid]: {
+                ...base,
+                buriedDay: logicalDay,
+                updatedAt: Date.now(),
+              },
+            },
+          },
+        };
+      });
+    },
+    [pushUndo]
+  );
+
+  const undoLastAction = useCallback((): string | null => {
+    const stack = undoStackRef.current;
+    const item = stack.pop();
+    setCanUndo(stack.length > 0);
+    if (!item) return null;
+    setProgressMap((prev) => {
+      const cur = prev[item.subjectId] ?? emptyProgress();
+      const nextAnswers = { ...cur.answers };
+      if (item.prevRecord) {
+        nextAnswers[item.uid] = item.prevRecord;
+      } else {
+        delete nextAnswers[item.uid];
+      }
+      return {
+        ...prev,
+        [item.subjectId]: {
+          ...cur,
+          answers: nextAnswers,
         },
       };
     });
+    return item.label;
   }, []);
 
   const toggleBookmark = useCallback((subjectId: string, uid: string) => {
@@ -514,6 +765,54 @@ export function useQuizStore(user: AuthUser | null) {
         [record.subjectId]: {
           ...cur,
           examHistory: [record, ...cur.examHistory].slice(0, 30),
+        },
+      };
+    });
+  }, []);
+
+  const updateExamRecord = useCallback((record: ExamRecord) => {
+    setProgressMap((prev) => {
+      const cur = prev[record.subjectId] ?? emptyProgress();
+      const exists = cur.examHistory.some((r) => r.id === record.id);
+      const nextHistory = exists
+        ? cur.examHistory.map((r) => (r.id === record.id ? record : r))
+        : [record, ...cur.examHistory].slice(0, 30);
+      return {
+        ...prev,
+        [record.subjectId]: {
+          ...cur,
+          examHistory: nextHistory,
+        },
+      };
+    });
+  }, []);
+
+  const saveSmartDeck = useCallback((subjectId: string, deck: SmartDeckFilter) => {
+    setProgressMap((prev) => {
+      const cur = prev[subjectId] ?? emptyProgress();
+      const existing = cur.smartDecks ?? [];
+      const nextDecks = existing.some((d) => d.id === deck.id)
+        ? existing.map((d) => (d.id === deck.id ? deck : d))
+        : [...existing, deck];
+      return {
+        ...prev,
+        [subjectId]: {
+          ...cur,
+          smartDecks: nextDecks,
+        },
+      };
+    });
+  }, []);
+
+  const deleteSmartDeck = useCallback((subjectId: string, deckId: string) => {
+    setProgressMap((prev) => {
+      const cur = prev[subjectId] ?? emptyProgress();
+      const nextDecks = (cur.smartDecks ?? []).filter((d) => d.id !== deckId);
+      return {
+        ...prev,
+        [subjectId]: {
+          ...cur,
+          smartDecks: nextDecks,
         },
       };
     });
@@ -754,8 +1053,15 @@ export function useQuizStore(user: AuthUser | null) {
     rateFsrs,
     setSequenceCursor,
     removeFromWrongBook,
+    suspendQuestion,
+    buryQuestion,
+    undoLastAction,
+    canUndo,
     toggleBookmark,
     saveExamRecord,
+    updateExamRecord,
+    saveSmartDeck,
+    deleteSmartDeck,
     startNewRound,
     clearSectionAnswers,
     clearWrongBook,

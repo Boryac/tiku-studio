@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as echarts from 'echarts';
 import { X, Flame, Target, CheckCircle2, Clock, Download, AlertTriangle, ArrowRight } from 'lucide-react';
-import type { SubjectBank, SubjectProgress } from '../types/quiz';
-import { getCriticalQuestions, getDueCount, getRetrievability } from '../utils/fsrsScheduler';
+import type { RevlogEntry, SubjectBank, SubjectProgress } from '../types/quiz';
+import {
+  computeDailyLoad,
+  computeTrueRetention,
+  getCriticalQuestions,
+  getDueCount,
+  getRetrievability,
+} from '../utils/fsrsScheduler';
 import { exportDailyReportPng } from '../utils/dailyReportPng';
 
 const BORV_THEME = {
@@ -17,6 +23,7 @@ interface AnalyticsModalProps {
   onClose: () => void;
   subjects: SubjectBank[];
   getProgress: (id: string) => SubjectProgress;
+  progressMap?: Record<string, SubjectProgress>;
   isDark: boolean;
   onJumpQuestion?: (subjectId: string, uid: string) => void;
   onStartWrongReview?: (subjectId: string) => void;
@@ -34,6 +41,7 @@ export function AnalyticsModal({
   onClose,
   subjects,
   getProgress,
+  progressMap,
   isDark,
   onJumpQuestion,
   onStartWrongReview,
@@ -43,6 +51,7 @@ export function AnalyticsModal({
   const examRef = useRef<HTMLDivElement | null>(null);
   const errorTagRef = useRef<HTMLDivElement | null>(null);
   const radarLineRef = useRef<HTMLDivElement | null>(null);
+  const heatmapScrollRef = useRef<HTMLDivElement | null>(null);
 
   const stats = useMemo(() => {
     let totalQ = 0;
@@ -51,6 +60,9 @@ export function AnalyticsModal({
     let totalDue = 0;
     const activeDays = new Set<string>();
     const dayCounts = new Map<string, number>();
+    const heatmapCounts = new Map<string, number>();
+    const allRevlogs: RevlogEntry[] = [];
+    const derivedMap: Record<string, SubjectProgress> = {};
     const examPoints: Array<{ label: string; score: number; subject: string }> = [];
     const cal = { sureCorrect: 0, sureWrong: 0, lowCorrect: 0, lowWrong: 0, firstWrongSub: '' };
     const errorCounts: Record<'concept' | 'formula' | 'misread' | 'careless', number> = {
@@ -73,7 +85,15 @@ export function AnalyticsModal({
     }> = [];
 
     const subjectBars = subjects.map((sub) => {
-      const prog = getProgress(sub.id);
+      const prog = progressMap?.[sub.id] ?? getProgress(sub.id);
+      derivedMap[sub.id] = prog;
+      if (prog.revlog?.length) {
+        for (const rl of prog.revlog) {
+          allRevlogs.push(rl);
+          const dk = new Date(rl.reviewedAt).toISOString().slice(0, 10);
+          heatmapCounts.set(dk, (heatmapCounts.get(dk) ?? 0) + 1);
+        }
+      }
       let ans = 0;
       let cor = 0;
       for (const q of sub.questions) {
@@ -84,6 +104,9 @@ export function AnalyticsModal({
         const dKey = new Date(rec.updatedAt).toISOString().slice(0, 10);
         activeDays.add(dKey);
         dayCounts.set(dKey, (dayCounts.get(dKey) ?? 0) + 1);
+        if (!prog.revlog?.length) {
+          heatmapCounts.set(dKey, (heatmapCounts.get(dKey) ?? 0) + 1);
+        }
 
         if (rec.confidence === 'sure') {
           if (rec.status === 'correct') cal.sureCorrect++;
@@ -169,6 +192,28 @@ export function AnalyticsModal({
 
     criticalList.sort((a, b) => a.r72 - b.r72);
     const todayCount = dayCounts.get(today.toISOString().slice(0, 10)) ?? 0;
+    const trueRetention = computeTrueRetention(allRevlogs);
+    const dailyLoad = Math.round(computeDailyLoad(derivedMap));
+
+    // 52-week heatmap grid (52 columns x 7 rows ending on today's week)
+    const endDay = new Date(today);
+    endDay.setHours(0, 0, 0, 0);
+    const startDay = new Date(endDay);
+    startDay.setDate(endDay.getDate() - (52 * 7 - 1));
+    const heatmapWeeks: Array<Array<{ date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }>> = [];
+    for (let w = 0; w < 52; w++) {
+      const week: Array<{ date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }> = [];
+      for (let d = 0; d < 7; d++) {
+        const cur = new Date(startDay);
+        cur.setDate(startDay.getDate() + w * 7 + d);
+        const key = cur.toISOString().slice(0, 10);
+        const count = heatmapCounts.get(key) ?? 0;
+        const level: 0 | 1 | 2 | 3 | 4 =
+          count === 0 ? 0 : count <= 3 ? 1 : count <= 8 ? 2 : count <= 18 ? 3 : 4;
+        week.push({ date: key, count, level });
+      }
+      heatmapWeeks.push(week);
+    }
 
     return {
       totalQ,
@@ -177,6 +222,9 @@ export function AnalyticsModal({
       streak,
       totalDue,
       todayCount,
+      trueRetention,
+      dailyLoad,
+      heatmapWeeks,
       subjectBars,
       days14,
       examPoints: examPoints.slice(0, 12).reverse(),
@@ -190,7 +238,12 @@ export function AnalyticsModal({
       hasCurve: retCount > 0,
       criticalList: criticalList.slice(0, 8),
     };
-  }, [subjects, getProgress]);
+  }, [subjects, getProgress, progressMap]);
+
+  useEffect(() => {
+    if (!open || !heatmapScrollRef.current) return;
+    heatmapScrollRef.current.scrollLeft = heatmapScrollRef.current.scrollWidth;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -479,6 +532,94 @@ export function AnalyticsModal({
             </div>
             <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-coral)' }}>
               {stats.totalDue} <span className="text-[12px]">题</span>
+            </div>
+          </div>
+        </div>
+
+        {/* True Retention & Daily Load */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>Young &lt;21d</span>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-klein)' }}>
+              {stats.trueRetention.young.total > 0 ? `${Math.round(stats.trueRetention.young.rate * 100)}%` : '—'}
+            </span>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>Mature ≥21d</span>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-emerald)' }}>
+              {stats.trueRetention.mature.total > 0 ? `${Math.round(stats.trueRetention.mature.rate * 100)}%` : '—'}
+            </span>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>综合真留存</span>
+            <span className="font-mono-tab text-[14px] font-bold">
+              {stats.trueRetention.overall.total > 0 ? `${Math.round(stats.trueRetention.overall.rate * 100)}%` : '—'}
+            </span>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>日均负荷</span>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-amber)' }}>
+              {stats.dailyLoad} 题/天
+            </span>
+          </div>
+        </div>
+
+        {/* 52-week GitHub-style Study Heatmap */}
+        <div className="p-4 rounded-[22px] flex flex-col gap-2.5" style={{ background: 'var(--borv-surface-subtle)' }}>
+          <div className="flex items-center justify-between">
+            <div className="text-[13px] font-bold">近 52 周刷题热力图</div>
+            <div className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--borv-ink-muted)' }}>
+              <span>少</span>
+              {[0, 1, 2, 3, 4].map((lv) => (
+                <span
+                  key={lv}
+                  className="w-2.5 h-2.5 rounded-[3px]"
+                  style={{
+                    background:
+                      lv === 0
+                        ? isDark
+                          ? 'rgba(255,255,255,0.06)'
+                          : 'rgba(11,13,20,0.06)'
+                        : lv === 1
+                        ? 'rgba(0,0,255,0.22)'
+                        : lv === 2
+                        ? 'rgba(0,0,255,0.48)'
+                        : lv === 3
+                        ? '#0000FF'
+                        : '#D8FF2B',
+                  }}
+                />
+              ))}
+              <span>多</span>
+            </div>
+          </div>
+          <div ref={heatmapScrollRef} className="overflow-x-auto borv-scroll pb-1">
+            <div className="inline-flex gap-[3px]">
+              {stats.heatmapWeeks.map((week, wi) => (
+                <div key={wi} className="flex flex-col gap-[3px]">
+                  {week.map((cell) => (
+                    <span
+                      key={cell.date}
+                      title={`${cell.date}: ${cell.count} 次`}
+                      className="w-[11px] h-[11px] rounded-[3px] block"
+                      style={{
+                        background:
+                          cell.level === 0
+                            ? isDark
+                              ? 'rgba(255,255,255,0.06)'
+                              : 'rgba(11,13,20,0.06)'
+                            : cell.level === 1
+                            ? 'rgba(0,0,255,0.22)'
+                            : cell.level === 2
+                            ? 'rgba(0,0,255,0.48)'
+                            : cell.level === 3
+                            ? '#0000FF'
+                            : '#D8FF2B',
+                      }}
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
         </div>

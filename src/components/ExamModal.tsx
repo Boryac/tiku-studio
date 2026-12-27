@@ -19,6 +19,10 @@ interface ExamConfigProps {
   count: number;
   minutes: number;
   weighted?: boolean;
+  hasDraft?: boolean;
+  onResumeDraft?: () => void;
+  onDiscardDraft?: () => void;
+  onOpenReview?: (record: ExamRecord) => void;
   onChangeWeighted?: (w: boolean) => void;
   onChangeCount: (n: number) => void;
   onChangeMinutes: (m: number) => void;
@@ -33,6 +37,10 @@ export function ExamConfigModal({
   count,
   minutes,
   weighted = false,
+  hasDraft = false,
+  onResumeDraft,
+  onDiscardDraft,
+  onOpenReview,
   onChangeWeighted,
   onChangeCount,
   onChangeMinutes,
@@ -144,6 +152,34 @@ export function ExamConfigModal({
               />
             </div>
 
+            {hasDraft && onResumeDraft && (
+              <div
+                className="p-3 rounded-[16px] flex items-center justify-between gap-2"
+                style={{ background: 'var(--borv-lime)', color: '#0B0D14' }}
+              >
+                <span className="text-[12px] font-bold">有未交卷草稿</span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onResumeDraft}
+                    className="px-3 py-1 rounded-full text-[11.5px] font-bold text-white cursor-pointer"
+                    style={{ background: '#0B0D14' }}
+                  >
+                    继续作答
+                  </button>
+                  {onDiscardDraft && (
+                    <button
+                      type="button"
+                      onClick={onDiscardDraft}
+                      className="px-2 py-1 rounded-full text-[11px] font-semibold cursor-pointer opacity-75"
+                    >
+                      丢弃
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <button
               onClick={onStart}
               className="py-3.5 rounded-full text-[14px] font-bold text-white flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
@@ -157,20 +193,49 @@ export function ExamConfigModal({
                 <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--borv-ink-muted)' }}>
                   最近模考记录
                 </div>
-                <div className="flex flex-col gap-1.5 max-h-[120px] overflow-y-auto borv-scroll">
-                  {examHistory.slice(0, 4).map((rec) => (
-                    <div
-                      key={rec.id}
-                      className="px-3 py-2 rounded-[14px] flex items-center justify-between text-[12px] font-mono-tab"
-                      style={{ background: 'var(--borv-surface-subtle)' }}
-                    >
-                      <span>{new Date(rec.finishedAt).toLocaleDateString('zh-CN')}</span>
-                      <span>{rec.correct}/{rec.total}</span>
-                      <span className="font-bold" style={{ color: rec.score >= 60 ? 'var(--borv-emerald)' : 'var(--borv-coral)' }}>
-                        {rec.score} 分
-                      </span>
-                    </div>
-                  ))}
+                <div className="flex flex-col gap-1.5 max-h-[140px] overflow-y-auto borv-scroll">
+                  {examHistory.slice(0, 6).map((rec) => {
+                    const isPending = rec.status === 'pending_review';
+                    const displayScore = rec.userScore ?? rec.score;
+                    return (
+                      <div
+                        key={rec.id}
+                        className="px-3 py-2 rounded-[14px] flex items-center justify-between gap-2 text-[12px] font-mono-tab"
+                        style={{ background: 'var(--borv-surface-subtle)' }}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span>{new Date(rec.finishedAt).toLocaleDateString('zh-CN')}</span>
+                          {isPending && (
+                            <span
+                              className="px-1.5 py-0.5 rounded-full text-[10px] font-sans font-bold shrink-0"
+                              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                            >
+                              待自评
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span>{rec.correct}/{rec.total}</span>
+                          <span
+                            className="font-bold"
+                            style={{ color: isPending ? 'var(--borv-amber)' : displayScore >= 60 ? 'var(--borv-emerald)' : 'var(--borv-coral)' }}
+                          >
+                            {displayScore} 分
+                          </span>
+                          {onOpenReview && (isPending || (rec.snapshot && rec.snapshot.length > 0)) && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenReview(rec)}
+                              className="px-2 py-0.5 rounded-full text-[10.5px] font-sans font-bold cursor-pointer"
+                              style={{ background: isPending ? 'var(--borv-lime)' : 'var(--borv-klein-soft)', color: isPending ? '#0B0D14' : 'var(--borv-klein)' }}
+                            >
+                              {isPending ? '自评' : '快照'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -187,9 +252,10 @@ interface ExamResultProps {
   onClose: () => void;
   onReviewWrong: () => void;
   onRetake: () => void;
+  onReviewSnapshot?: (record: ExamRecord) => void;
 }
 
-export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake }: ExamResultProps) {
+export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake, onReviewSnapshot }: ExamResultProps) {
   const radarRef = useRef<HTMLDivElement | null>(null);
   const byKindEntries = record?.byKind
     ? (Object.entries(record.byKind).filter(([, v]) => v && v.total > 0) as Array<
@@ -270,12 +336,22 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
             </div>
             <div>
               <div className="text-[12px] font-semibold" style={{ color: 'var(--borv-ink-muted)' }}>
-                {record.weighted ? '仿真期末全卷完成' : '模拟考试完成'}
+                {record.status === 'pending_review'
+                  ? '客观已出分 · 主观待自评'
+                  : record.weighted
+                  ? '仿真期末全卷完成'
+                  : '模拟考试完成'}
               </div>
               <div className="font-mono-tab text-[46px] font-bold leading-none mt-1" style={{ color: 'var(--borv-klein)' }}>
-                {record.score}
+                {record.userScore ?? record.score}
                 <span className="text-[18px] ml-1" style={{ color: 'var(--borv-ink-muted)' }}>分</span>
               </div>
+              {(record.systemScore !== undefined || record.maxScore !== undefined) && (
+                <div className="text-[11px] font-mono-tab mt-1" style={{ color: 'var(--borv-ink-muted)' }}>
+                  客观 {record.systemScore ?? 0} · 综合 {record.userScore ?? record.score} / 满分 100
+                  {record.maxScore ? `（卷面 ${record.maxScore}）` : ''}
+                </div>
+              )}
             </div>
 
             {byKindEntries.length > 0 && (
@@ -308,6 +384,18 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
             </div>
 
             <div className="w-full flex flex-col sm:flex-row gap-2.5 pt-1">
+              {record.snapshot && record.snapshot.length > 0 && onReviewSnapshot && (
+                <button
+                  onClick={() => onReviewSnapshot(record)}
+                  className="flex-1 py-3 rounded-full text-[13px] font-bold cursor-pointer"
+                  style={{
+                    background: record.status === 'pending_review' ? 'var(--borv-lime)' : 'var(--borv-klein-soft)',
+                    color: record.status === 'pending_review' ? '#0B0D14' : 'var(--borv-klein)',
+                  }}
+                >
+                  {record.status === 'pending_review' ? '补评主观题' : '查看快照'}
+                </button>
+              )}
               {record.wrong > 0 && (
                 <button
                   onClick={onReviewWrong}

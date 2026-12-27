@@ -5,7 +5,9 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Eye,
+  EyeOff,
   HelpCircle,
   RotateCcw,
   Scissors,
@@ -15,9 +17,11 @@ import {
 } from 'lucide-react';
 import type { AnswerRecord, AnswerStatus, Question, StudyMode } from '../types/quiz';
 import { previewIntervals, Rating, type Grade } from '../utils/fsrsScheduler';
-import { gradeFill, gradeObjective } from '../utils/grading';
+import { gradeFill, gradeFillDetailed, gradeObjective } from '../utils/grading';
 import { shuffleQuestionOptions } from '../utils/optionShuffle';
+import { isImeComposing } from '../utils/shortcutManager';
 import { soundSynth } from '../utils/soundSynth';
+import { useStudyClock } from '../utils/studyClock';
 import { MathText } from './MathText';
 import { PostAnswerBar } from './PostAnswerBar';
 import { SubjectiveCloze } from './SubjectiveCloze';
@@ -40,6 +44,8 @@ interface QuestionCardProps {
   onToggleBrowseOverlay?: () => void;
   onRedoQuestion?: () => void;
   onRemoveFromWrongBook?: () => void;
+  onBuryQuestion?: () => void;
+  onSuspendQuestion?: () => void;
   wrongRemoveThreshold?: 1 | 2;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
@@ -83,6 +89,8 @@ export function QuestionCard({
   onToggleBrowseOverlay,
   onRedoQuestion,
   onRemoveFromWrongBook,
+  onBuryQuestion,
+  onSuspendQuestion,
   wrongRemoveThreshold = 1,
   isBookmarked,
   onToggleBookmark,
@@ -111,7 +119,10 @@ export function QuestionCard({
   const [showCloze, setShowCloze] = useState(false);
   const [localRedo, setLocalRedo] = useState(false);
   const [swipeOffset, setSwipeOffset] = useState(0);
-  const startedAtRef = useRef<number>(Date.now());
+  const [fillShake, setFillShake] = useState(false);
+  const [fillWrongStreak, setFillWrongStreak] = useState(0);
+  const [fillPartialChip, setFillPartialChip] = useState<string | null>(null);
+  const studyClock = useStudyClock(question.uid);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const swipeLocked = useRef<'h' | 'v' | null>(null);
@@ -125,10 +136,12 @@ export function QuestionCard({
     setShowCloze(false);
     setLocalRedo(false);
     setSwipeOffset(0);
-    startedAtRef.current = Date.now();
+    setFillShake(false);
+    setFillWrongStreak(0);
+    setFillPartialChip(null);
   }, [question.uid, isBrowse, isExam, examSubmitted]);
 
-  const elapsedMeta = () => ({ durationMs: Math.max(0, Date.now() - startedAtRef.current) });
+  const elapsedMeta = () => ({ durationMs: studyClock.getElapsedMs() });
 
   const effectiveRecord = isExam
     ? examSubmitted
@@ -172,6 +185,7 @@ export function QuestionCard({
 
   const handleSingleOrJudge = (val: string) => {
     if (isBrowse || examSubmitted) return;
+    studyClock.markInteraction();
     soundSynth.click();
     if (isExam && onExamSelect) {
       onExamSelect(val);
@@ -186,6 +200,7 @@ export function QuestionCard({
 
   const toggleMultiOption = (origKey: string) => {
     if (isBrowse || examSubmitted) return;
+    studyClock.markInteraction();
     soundSynth.click();
     setSelectedMulti((prev) => {
       const next = prev.includes(origKey) ? prev.filter((k) => k !== origKey) : [...prev, origKey].sort();
@@ -208,15 +223,41 @@ export function QuestionCard({
 
   const submitFill = () => {
     if (!fillInput.trim()) return;
+    studyClock.markInteraction();
     if (isExam && onExamSelect) {
       onExamSelect(fillInput.trim());
       return;
     }
-    const ok = gradeFill(question, fillInput);
-    ok ? soundSynth.correct() : soundSynth.wrong();
-    setLocalRedo(false);
-    onSubmitAnswer(ok ? 'correct' : 'wrong', fillInput.trim(), undefined, elapsedMeta());
-    setShowAnswer(true);
+    const detailed = gradeFillDetailed(question, fillInput);
+    const ok = detailed.isFullCorrect;
+    const matchedCount = detailed.parts.filter((p) => p.matched).length;
+    if (!ok && detailed.parts.length > 1 && matchedCount > 0) {
+      setFillPartialChip(`部分对 ${matchedCount}/${detailed.parts.length}`);
+    } else {
+      setFillPartialChip(null);
+    }
+
+    if (ok) {
+      soundSynth.correct();
+      setFillWrongStreak(0);
+      setLocalRedo(false);
+      onSubmitAnswer('correct', fillInput.trim(), undefined, elapsedMeta());
+      setShowAnswer(true);
+    } else {
+      soundSynth.wrong();
+      const nextStreak = fillWrongStreak + 1;
+      setFillWrongStreak(nextStreak);
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setFillShake(false);
+        window.requestAnimationFrame(() => setFillShake(true));
+        window.setTimeout(() => setFillShake(false), 320);
+      }
+      setLocalRedo(false);
+      onSubmitAnswer('wrong', fillInput.trim(), undefined, elapsedMeta());
+      if (nextStreak >= 3) {
+        setShowAnswer(true);
+      }
+    }
   };
 
   const handleSelfRate = (status: AnswerStatus) => {
@@ -232,6 +273,7 @@ export function QuestionCard({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposing(e)) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
         if (e.key === 'Enter' && tag === 'INPUT' && question.kind === 'fill' && !isExam) {
@@ -350,8 +392,44 @@ export function QuestionCard({
               连对 {record?.wrongCorrectStreak}/2
             </span>
           )}
+          {record?.isLeech && (
+            <span
+              className="px-2.5 py-1 rounded-full text-[11px] font-bold"
+              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+            >
+              顽固
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          {!isExam && (isReview || isWrong || mode === 'sequence') && onBuryQuestion && (
+            <button
+              onClick={() => {
+                soundSynth.click();
+                onBuryQuestion();
+              }}
+              aria-label="搁置"
+              title="今日搁置（明天再见）"
+              className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+              style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }}
+            >
+              <Clock size={15} />
+            </button>
+          )}
+          {!isExam && (isReview || isWrong || mode === 'sequence') && onSuspendQuestion && (
+            <button
+              onClick={() => {
+                soundSynth.click();
+                onSuspendQuestion();
+              }}
+              aria-label="挂起"
+              title="挂起此题（暂停复习调度）"
+              className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+              style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }}
+            >
+              <EyeOff size={15} />
+            </button>
+          )}
           {!isExam && mode !== 'browse' && onToggleBrowseOverlay && (
             <button
               onClick={() => {
@@ -537,14 +615,22 @@ export function QuestionCard({
       {question.kind === 'fill' && (
         <div className="flex flex-col gap-3">
           {!isBrowse && (
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className={`flex flex-col sm:flex-row gap-2.5 ${fillShake ? 'borv-shake' : ''}`}>
               <input
                 type="text"
                 value={fillInput}
                 disabled={Boolean(examSubmitted)}
                 onChange={(e) => {
+                  studyClock.markInteraction();
                   setFillInput(e.target.value);
                   if (isExam && onExamSelect) onExamSelect(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  if (isImeComposing(e)) return;
+                  if (e.key === 'Enter' && !isExam) {
+                    e.preventDefault();
+                    submitFill();
+                  }
                 }}
                 placeholder="输入答案…"
                 className="flex-1 px-4 py-3.5 rounded-[18px] text-[15px] outline-none"
@@ -565,6 +651,14 @@ export function QuestionCard({
               )}
             </div>
           )}
+          {fillPartialChip && !isExam && (
+            <span
+              className="self-start px-2.5 py-0.5 rounded-full text-[11.5px] font-mono-tab font-bold"
+              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+            >
+              {fillPartialChip}
+            </span>
+          )}
           {!isExam && !isBrowse && !isRevealed && (
             <button
               onClick={() => setShowAnswer(true)}
@@ -583,7 +677,10 @@ export function QuestionCard({
             <textarea
               rows={3}
               value={scratchpad}
-              onChange={(e) => setScratchpad(e.target.value)}
+              onChange={(e) => {
+                studyClock.markInteraction();
+                setScratchpad(e.target.value);
+              }}
               placeholder="写下要点…"
               className="w-full px-4 py-3 rounded-[18px] text-[14px] leading-relaxed outline-none resize-y"
               style={{

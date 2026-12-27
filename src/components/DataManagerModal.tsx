@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Download, RotateCcw, Upload, X, FilePlus2, Trash2 } from 'lucide-react';
+import { Download, FileText, RotateCcw, Upload, X, FilePlus2, Trash2 } from 'lucide-react';
 import type { SubjectBank } from '../types/quiz';
+import { parseMarkdownToSubjectBank } from '../utils/markdownImporter';
 
 interface DataManagerModalProps {
   open: boolean;
@@ -28,6 +29,14 @@ export function DataManagerModal({
 }: DataManagerModalProps) {
   const [notice, setNotice] = useState<{ ok: boolean; msg: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [activeTab, setActiveTab] = useState<'backup' | 'markdown'>('backup');
+  const [mdTitle, setMdTitle] = useState('');
+  const [mdContent, setMdContent] = useState('');
+
+  const parsedMd = useMemo(() => {
+    if (!mdContent.trim()) return null;
+    return parseMarkdownToSubjectBank(mdContent, mdTitle.trim() || 'Markdown 题库');
+  }, [mdContent, mdTitle]);
 
   const readFile = (file: File, cb: (text: string) => void) => {
     const reader = new FileReader();
@@ -65,6 +74,33 @@ export function DataManagerModal({
               </button>
             </div>
 
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('backup')}
+                className="px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+                style={
+                  activeTab === 'backup'
+                    ? { background: '#0000FF', color: '#FFFFFF' }
+                    : { background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }
+                }
+              >
+                备份与重置
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('markdown')}
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+                style={
+                  activeTab === 'markdown'
+                    ? { background: '#0000FF', color: '#FFFFFF' }
+                    : { background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }
+                }
+              >
+                <FileText size={13} /> Markdown 导题
+              </button>
+            </div>
+
             {notice && (
               <div
                 className="px-3.5 py-2.5 rounded-[14px] text-[13px] font-medium"
@@ -77,6 +113,57 @@ export function DataManagerModal({
               </div>
             )}
 
+            {activeTab === 'markdown' ? (
+              <div className="flex flex-col gap-3">
+                <input
+                  type="text"
+                  value={mdTitle}
+                  onChange={(e) => setMdTitle(e.target.value)}
+                  placeholder="新科目名称（如：操作系统笔记）"
+                  className="h-9 px-3.5 rounded-full text-[13px] border outline-none"
+                  style={{
+                    background: 'var(--borv-surface-subtle)',
+                    borderColor: 'var(--borv-surface-hover)',
+                    color: 'var(--borv-ink)',
+                  }}
+                />
+                <textarea
+                  rows={7}
+                  value={mdContent}
+                  onChange={(e) => setMdContent(e.target.value)}
+                  placeholder={'# 第一章\n- 什么是自注意力？ #card\n  通过 $$Q,K,V$$ 计算权重...\n- {{cloze 残差连接 \\\\ 缓解梯度消失}}'}
+                  className="w-full p-3 rounded-[18px] text-[12.5px] font-mono-tab border outline-none resize-y"
+                  style={{
+                    background: 'var(--borv-surface-subtle)',
+                    borderColor: 'var(--borv-surface-hover)',
+                    color: 'var(--borv-ink)',
+                  }}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-mono-tab" style={{ color: 'var(--borv-ink-muted)' }}>
+                    已解析 {parsedMd?.questions.length ?? 0} 题
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!parsedMd || parsedMd.questions.length === 0}
+                    onClick={() => {
+                      if (!parsedMd || parsedMd.questions.length === 0) return;
+                      const res = onImportSubject(JSON.stringify(parsedMd), `${parsedMd.name}.json`);
+                      setNotice(res);
+                      if (res.ok) {
+                        setMdContent('');
+                        setMdTitle('');
+                      }
+                    }}
+                    className="px-5 h-9 rounded-full text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    style={{ background: '#D8FF2B', color: '#0B0D14' }}
+                  >
+                    导入为新科目
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 onClick={() => {
@@ -184,6 +271,8 @@ export function DataManagerModal({
                 </button>
               )}
             </div>
+              </>
+            )}
           </motion.div>
         </>
       )}

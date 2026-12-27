@@ -148,7 +148,7 @@ def check_rate_limit(ip: str, limit: int = 25, window_sec: int = 300) -> bool:
 
 
 def merge_subject_progress(srv: dict, cli: dict) -> dict:
-    """Field-level LWW-v3 merge with tombstones, sequenceUid isolation, and round archiving."""
+    """Field-level LWW-v4 merge with tombstones, revlog append-only merge, smartDecks, sequenceUid isolation, and round archiving."""
     srv_hard = int(srv.get("hardResetAt") or 0)
     cli_hard = int(cli.get("hardResetAt") or 0)
     hard_reset_at = max(srv_hard, cli_hard)
@@ -198,18 +198,50 @@ def merge_subject_progress(srv: dict, cli: dict) -> dict:
         bm_ts = srv_bm_ts
 
     # Exam history deduplicated by id, newest first, max 30 (drop pre-hardReset)
+    # When both sides share an id, prefer status == "complete" over "pending_review"
     srv_exams = srv.get("examHistory") if isinstance(srv.get("examHistory"), list) else []
     cli_exams = cli.get("examHistory") if isinstance(cli.get("examHistory"), list) else []
     exam_by_id: dict[str, dict] = {}
     for ex in srv_exams + cli_exams:
         if isinstance(ex, dict) and ex.get("id"):
             if int(ex.get("finishedAt") or 0) >= hard_reset_at:
-                exam_by_id[str(ex["id"])] = ex
+                ex_id = str(ex["id"])
+                existing = exam_by_id.get(ex_id)
+                if existing is None:
+                    exam_by_id[ex_id] = ex
+                else:
+                    ex_complete = ex.get("status") == "complete"
+                    existing_complete = existing.get("status") == "complete"
+                    if existing_complete and not ex_complete:
+                        continue
+                    exam_by_id[ex_id] = ex
     merged_exams = sorted(
         exam_by_id.values(),
         key=lambda x: int(x.get("finishedAt") or 0),
         reverse=True,
     )[:30]
+
+    # Append-only deduplicated revlog merge by id, sorted chronologically, latest 5000
+    srv_revlog = srv.get("revlog") if isinstance(srv.get("revlog"), list) else []
+    cli_revlog = cli.get("revlog") if isinstance(cli.get("revlog"), list) else []
+    revlog_by_id: dict[str, dict] = {}
+    for entry in srv_revlog + cli_revlog:
+        if isinstance(entry, dict) and entry.get("id"):
+            if int(entry.get("reviewedAt") or 0) >= hard_reset_at:
+                revlog_by_id[str(entry["id"])] = entry
+    merged_revlog = sorted(
+        revlog_by_id.values(),
+        key=lambda x: int(x.get("reviewedAt") or 0),
+    )[-5000:]
+
+    # smartDecks deduplicated by id (client wins on same id)
+    srv_decks = srv.get("smartDecks") if isinstance(srv.get("smartDecks"), list) else []
+    cli_decks = cli.get("smartDecks") if isinstance(cli.get("smartDecks"), list) else []
+    decks_by_id: dict[str, dict] = {}
+    for deck in srv_decks + cli_decks:
+        if isinstance(deck, dict) and deck.get("id"):
+            decks_by_id[str(deck["id"])] = deck
+    merged_decks = list(decks_by_id.values())
 
     # Round & roundHistory merge
     if cli_hard > srv_hard:
@@ -270,6 +302,10 @@ def merge_subject_progress(srv: dict, cli: dict) -> dict:
     }
     if merged_tombs:
         out["tombstones"] = merged_tombs
+    if merged_revlog:
+        out["revlog"] = merged_revlog
+    if merged_decks:
+        out["smartDecks"] = merged_decks
     if seq_uid:
         out["sequenceUid"] = seq_uid
         out["sequenceUpdatedAt"] = seq_ts
@@ -425,7 +461,7 @@ class TikuHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         if path == "/api/health":
-            return self._send_json(200, {"ok": True, "merge": "lww-v3"})
+            return self._send_json(200, {"ok": True, "merge": "lww-v4"})
 
         if path == "/api/auth/me":
             user = self._get_current_user()

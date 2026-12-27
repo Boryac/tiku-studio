@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Clock,
   Cloud,
+  Columns2,
   Database,
   Eye,
   FileText,
@@ -19,12 +20,14 @@ import {
   GraduationCap,
   Headphones,
   Highlighter,
+  Layers,
   ListOrdered,
   Loader2,
   LogOut,
   Maximize2,
   Minimize2,
   Moon,
+  Network,
   RefreshCw,
   RotateCcw,
   Search,
@@ -39,14 +42,33 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { useQuizStore, getSubjectStats, isQuestionInWrongBook } from './hooks/useQuizStore';
+import {
+  useQuizStore,
+  getSubjectStats,
+  isQuestionInWrongBook,
+  saveExamDraft,
+  loadExamDraft,
+  clearExamDraft,
+} from './hooks/useQuizStore';
 import { useFullscreen } from './hooks/useFullscreen';
-import type { AnswerRecord, ExamRecord, Question, QuestionKind, StudyMode, SubjectBank, SubjectProgress } from './types/quiz';
+import type {
+  AnswerRecord,
+  ExamRecord,
+  ExamSnapshotItem,
+  Question,
+  QuestionKind,
+  SmartDeckFilter,
+  StudyMode,
+  SubjectBank,
+  SubjectProgress,
+} from './types/quiz';
 import { fetchMe, logoutAccount, type AuthUser } from './utils/api';
 import { mountFluidBackdrop } from './utils/fluidBackdrop';
-import { isDueForReview } from './utils/fsrsScheduler';
+import { isCardHiddenFromQueue, isDueForReview } from './utils/fsrsScheduler';
 import { soundSynth } from './utils/soundSynth';
 import { gradeFill, gradeObjective } from './utils/grading';
+import { bindTempUndo } from './utils/shortcutManager';
+import { getLogicalDayNumber } from './utils/studyClock';
 import { AuthGate } from './components/AuthGate';
 import { SubjectSidebar } from './components/SubjectSidebar';
 import { QuestionCard } from './components/QuestionCard';
@@ -60,6 +82,9 @@ import { SearchModal } from './components/SearchModal';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { AudioFlashcardModal } from './components/AudioFlashcardModal';
 import { BlitzModal } from './components/BlitzModal';
+import { WrongBookSplitView } from './components/WrongBookSplitView';
+import { SmartDeckModal } from './components/SmartDeckModal';
+import { ConceptGraphModal } from './components/ConceptGraphModal';
 import { DotMatrixRing } from './components/DotMatrixRing';
 
 const LazyAnalyticsModal = lazy(() => import('./components/AnalyticsModal'));
@@ -204,6 +229,10 @@ export default function App() {
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
   const [blitzOpen, setBlitzOpen] = useState(false);
+  const [smartDeckOpen, setSmartDeckOpen] = useState(false);
+  const [conceptGraphOpen, setConceptGraphOpen] = useState(false);
+  const [wrongSplitView, setWrongSplitView] = useState(false);
+  const [activeSmartDeck, setActiveSmartDeck] = useState<SmartDeckFilter | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSubmenu, setSettingsSubmenu] = useState<'root' | 'tools' | 'prefs' | 'data'>('root');
   useEffect(() => {
@@ -212,6 +241,7 @@ export default function App() {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
   const settingsRef = useRef<HTMLDivElement | null>(null);
   const autoNextTimerRef = useRef<number | null>(null);
+  const undoCleanupRef = useRef<(() => void) | null>(null);
   const resumedForVersionRef = useRef<number>(0);
 
   // Exam state
@@ -228,6 +258,32 @@ export default function App() {
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [examResult, setExamResult] = useState<ExamRecord | null>(null);
   const [examResultOpen, setExamResultOpen] = useState(false);
+  const [editingExamRecord, setEditingExamRecord] = useState<ExamRecord | null>(null);
+
+  const showUndoToast = useCallback(
+    (label: string) => {
+      undoCleanupRef.current?.();
+      const doUndo = () => {
+        const msg = store.undoLastAction();
+        if (msg) toast.success(`已撤销：${msg}`);
+      };
+      undoCleanupRef.current = bindTempUndo(doUndo, 5000);
+      toast(label, {
+        duration: 5000,
+        action: {
+          label: '撤销',
+          onClick: () => {
+            undoCleanupRef.current?.();
+            undoCleanupRef.current = null;
+            doUndo();
+          },
+        },
+      });
+    },
+    [store]
+  );
+
+  useEffect(() => () => undoCleanupRef.current?.(), []);
 
   const clearAutoNextTimer = () => {
     if (autoNextTimerRef.current !== null) {
@@ -282,6 +338,7 @@ export default function App() {
 
   const buildSessionQueue = useCallback(
     (targetMode: StudyMode, sub: SubjectBank, prog: SubjectProgress, sec: string): Question[] => {
+      const logicalDay = getLogicalDayNumber(new Date(), store.prefs.rolloverHour ?? 4);
       let pool = sec === 'all' ? sub.questions : sub.questions.filter((q) => q.section === sec);
       if (targetMode === 'wrong') {
         return pool.filter((q) => isQuestionInWrongBook(prog.answers[q.uid]));
@@ -292,7 +349,11 @@ export default function App() {
       if (targetMode === 'review') {
         const nowMs = Date.now();
         return pool
-          .filter((q) => isDueForReview(prog.answers[q.uid], nowMs))
+          .filter(
+            (q) =>
+              isDueForReview(prog.answers[q.uid], nowMs) &&
+              !isCardHiddenFromQueue(prog.answers[q.uid], logicalDay)
+          )
           .sort((a, b) => {
             const da = new Date(prog.answers[a.uid]?.fsrs?.due ?? 0).getTime();
             const db = new Date(prog.answers[b.uid]?.fsrs?.due ?? 0).getTime();
@@ -300,14 +361,15 @@ export default function App() {
           });
       }
       if (targetMode === 'random') {
+        const visible = pool.filter((q) => !isCardHiddenFromQueue(prog.answers[q.uid], logicalDay));
         // Priority shuffle: unanswered & wrong-book first, then mastered
-        const priority = shuffle(pool.filter((q) => !prog.answers[q.uid] || isQuestionInWrongBook(prog.answers[q.uid])));
-        const rest = shuffle(pool.filter((q) => prog.answers[q.uid] && !isQuestionInWrongBook(prog.answers[q.uid])));
+        const priority = shuffle(visible.filter((q) => !prog.answers[q.uid] || isQuestionInWrongBook(prog.answers[q.uid])));
+        const rest = shuffle(visible.filter((q) => prog.answers[q.uid] && !isQuestionInWrongBook(prog.answers[q.uid])));
         return [...priority, ...rest];
       }
       return pool;
     },
-    []
+    [store.prefs.rolloverHour]
   );
 
   // Resume isolated sequence progress once after cloud hydration
@@ -466,8 +528,103 @@ export default function App() {
     return 10;
   };
 
+  // Persist in-progress exam draft automatically
+  useEffect(() => {
+    if (mode !== 'exam' || examSubmitted || editingExamRecord || examQuestions.length === 0) return;
+    saveExamDraft(activeSubject.id, {
+      subjectId: activeSubject.id,
+      questionUids: examQuestions.map((q) => q.uid),
+      answers: examAnswers,
+      subjectiveScores: examSubjectiveScores,
+      weighted: examWeighted,
+      currentIndex,
+      remainingSec: examTimeLeft,
+      startedAt: examStartedAt,
+      updatedAt: Date.now(),
+    });
+  }, [
+    mode,
+    examSubmitted,
+    editingExamRecord,
+    activeSubject.id,
+    examQuestions,
+    examAnswers,
+    examSubjectiveScores,
+    examWeighted,
+    currentIndex,
+    examTimeLeft,
+    examStartedAt,
+  ]);
+
+  const resumeExamDraft = () => {
+    const draft = loadExamDraft(activeSubject.id);
+    if (!draft) return;
+    const byUid = new Map(activeSubject.questions.map((q) => [q.uid, q]));
+    const restored = draft.questionUids.map((u) => byUid.get(u)).filter((q): q is Question => Boolean(q));
+    if (restored.length === 0) {
+      clearExamDraft(activeSubject.id);
+      return;
+    }
+    setEditingExamRecord(null);
+    setExamWeighted(Boolean(draft.weighted));
+    setExamQuestions(restored);
+    setExamAnswers(draft.answers);
+    setExamSubjectiveScores(draft.subjectiveScores ?? {});
+    setExamReviewFilter('all');
+    setExamSubmitted(false);
+    setExamResult(null);
+    setExamTimeLeft(Math.max(30, draft.remainingSec));
+    setExamStartedAt(draft.startedAt);
+    setMode('exam');
+    setCurrentIndex(Math.min(draft.currentIndex ?? 0, restored.length - 1));
+    setExamConfigOpen(false);
+    toast.success('已恢复未交卷草稿');
+  };
+
+  const openExamRecordReview = (rec: ExamRecord) => {
+    const byUid = new Map(activeSubject.questions.map((q) => [q.uid, q]));
+    const restored: Question[] = [];
+    const answersMap: Record<string, string> = {};
+    const subScoresMap: Record<string, number> = {};
+    if (rec.snapshot && rec.snapshot.length > 0) {
+      for (const item of rec.snapshot) {
+        const orig = byUid.get(item.uid);
+        restored.push(
+          orig ?? {
+            uid: item.uid,
+            id: item.id,
+            section: item.typeLabel,
+            kind: item.kind,
+            typeLabel: item.typeLabel,
+            question: item.question,
+            options: item.options,
+            answer: item.answer,
+            answerText: item.answerText,
+          }
+        );
+        answersMap[item.uid] = item.userAnswer;
+        if (item.kind === 'subjective') subScoresMap[item.uid] = item.score;
+      }
+    }
+    if (restored.length === 0) return;
+    setEditingExamRecord(rec);
+    setExamWeighted(Boolean(rec.weighted));
+    setExamQuestions(restored);
+    setExamAnswers(answersMap);
+    setExamSubjectiveScores(subScoresMap);
+    setExamReviewFilter('all');
+    setExamSubmitted(rec.status !== 'pending_review');
+    setExamResult(rec);
+    setExamResultOpen(false);
+    setExamConfigOpen(false);
+    setMode('exam');
+    setCurrentIndex(0);
+  };
+
   const startExam = () => {
     clearAutoNextTimer();
+    clearExamDraft(activeSubject.id);
+    setEditingExamRecord(null);
     let picked: Question[];
     if (examWeighted) {
       const singles = shuffle(activeSubject.questions.filter((q) => q.kind === 'single')).slice(0, 15);
@@ -498,9 +655,12 @@ export default function App() {
   const submitExam = () => {
     if (examSubmitted || examQuestions.length === 0) return;
     let correct = 0;
+    let systemEarned = 0;
     let earnedScore = 0;
     let maxTotalScore = 0;
+    let hasPendingSubjective = false;
     const wrongUids: string[] = [];
+    const snapshot: ExamSnapshotItem[] = [];
     const byKind: Partial<Record<QuestionKind, { total: number; correct: number; score: number; maxScore: number }>> = {};
 
     for (const q of examQuestions) {
@@ -516,41 +676,85 @@ export default function App() {
       const ua = examAnswers[q.uid] ?? '';
       let qScore = 0;
       let ok = false;
+      let snapStatus: ExamSnapshotItem['status'] = 'wrong';
       if (q.kind === 'subjective') {
-        qScore = Math.max(0, Math.min(weight, examSubjectiveScores[q.uid] ?? 0));
-        ok = qScore >= weight * 0.6;
+        const gradedVal = examSubjectiveScores[q.uid];
+        if (gradedVal === undefined) {
+          hasPendingSubjective = true;
+          qScore = 0;
+          snapStatus = 'pending_review';
+        } else {
+          qScore = Math.max(0, Math.min(weight, gradedVal));
+          ok = qScore >= weight * 0.6;
+          snapStatus = ok ? 'correct' : qScore > 0 ? 'partial' : 'wrong';
+        }
       } else {
         ok = q.kind === 'fill' ? gradeFill(q, ua) : gradeObjective(q, ua);
         qScore = ok ? weight : 0;
+        systemEarned += qScore;
+        snapStatus = ok ? 'correct' : 'wrong';
       }
       earnedScore += qScore;
       bucket.score += qScore;
 
+      snapshot.push({
+        uid: q.uid,
+        id: q.id,
+        kind: q.kind,
+        typeLabel: q.typeLabel,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        answerText: q.answerText,
+        userAnswer: q.kind === 'subjective' ? `自评 ${qScore}/${weight}` : ua,
+        score: qScore,
+        maxScore: weight,
+        status: snapStatus,
+      });
+
       if (ok) {
         correct++;
         bucket.correct++;
-        store.recordAnswer(activeSubject.id, q.uid, 'correct', q.kind === 'subjective' ? `自评 ${qScore}/${weight}` : ua, undefined, { updateSequenceCursor: false });
+        if (!editingExamRecord) {
+          store.recordAnswer(activeSubject.id, q.uid, 'correct', q.kind === 'subjective' ? `自评 ${qScore}/${weight}` : ua, undefined, { updateSequenceCursor: false });
+        }
       } else {
         wrongUids.push(q.uid);
-        store.recordAnswer(activeSubject.id, q.uid, 'wrong', q.kind === 'subjective' ? `自评 ${qScore}/${weight}` : (ua || '未作答'), undefined, { updateSequenceCursor: false });
+        if (!editingExamRecord) {
+          store.recordAnswer(activeSubject.id, q.uid, 'wrong', q.kind === 'subjective' ? `自评 ${qScore}/${weight}` : (ua || '未作答'), undefined, { updateSequenceCursor: false });
+        }
       }
     }
-    const durationSec = Math.max(1, Math.round((Date.now() - examStartedAt) / 1000));
-    const score = maxTotalScore > 0 ? Math.round((earnedScore / maxTotalScore) * 100) : 0;
+    const durationSec = editingExamRecord
+      ? editingExamRecord.durationSec
+      : Math.max(1, Math.round((Date.now() - examStartedAt) / 1000));
+    const systemScore = maxTotalScore > 0 ? Math.round((systemEarned / maxTotalScore) * 100) : 0;
+    const userScore = maxTotalScore > 0 ? Math.round((earnedScore / maxTotalScore) * 100) : 0;
     const rec: ExamRecord = {
-      id: `exam-${Date.now()}`,
+      id: editingExamRecord?.id ?? `exam-${Date.now()}`,
       subjectId: activeSubject.id,
       total: examQuestions.length,
       correct,
       wrong: examQuestions.length - correct,
-      score,
+      score: userScore,
+      systemScore,
+      userScore,
+      maxScore: maxTotalScore,
+      status: hasPendingSubjective ? 'pending_review' : 'complete',
+      snapshot,
       durationSec,
-      finishedAt: Date.now(),
+      finishedAt: editingExamRecord?.finishedAt ?? Date.now(),
       wrongUids,
       byKind,
       weighted: examWeighted,
     };
-    store.saveExamRecord(rec);
+    if (editingExamRecord) {
+      store.updateExamRecord(rec);
+    } else {
+      store.saveExamRecord(rec);
+      clearExamDraft(activeSubject.id);
+    }
+    setEditingExamRecord(null);
     setExamSubmitted(true);
     setExamResult(rec);
     setExamResultOpen(true);
@@ -860,6 +1064,24 @@ export default function App() {
                   </button>
                 )}
 
+                {mode === 'wrong' && (
+                  <button
+                    onClick={() => {
+                      soundSynth.click();
+                      setWrongSplitView((v) => !v);
+                    }}
+                    aria-label="分栏错题本"
+                    title={wrongSplitView ? '切回单卡错题' : '分栏错题本'}
+                    className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center cursor-pointer transition-colors"
+                    style={{
+                      background: wrongSplitView ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
+                      color: wrongSplitView ? '#0B0D14' : 'var(--borv-ink-secondary)',
+                    }}
+                  >
+                    <Columns2 size={15} />
+                  </button>
+                )}
+
                 <button
                   onClick={() => {
                     soundSynth.click();
@@ -1103,6 +1325,30 @@ export default function App() {
                             >
                               <Calendar size={15} style={{ color: 'var(--borv-klein)' }} />
                               考试安排
+                            </button>
+                            <button
+                              onClick={() => {
+                                soundSynth.click();
+                                setSettingsOpen(false);
+                                setSmartDeckOpen(true);
+                              }}
+                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
+                              style={{ color: 'var(--borv-ink)' }}
+                            >
+                              <Layers size={15} style={{ color: 'var(--borv-klein)' }} />
+                              智能卡组
+                            </button>
+                            <button
+                              onClick={() => {
+                                soundSynth.click();
+                                setSettingsOpen(false);
+                                setConceptGraphOpen(true);
+                              }}
+                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
+                              style={{ color: 'var(--borv-ink)' }}
+                            >
+                              <Network size={15} style={{ color: 'var(--borv-klein)' }} />
+                              概念图谱
                             </button>
                           </>
                         )}
@@ -1379,7 +1625,49 @@ export default function App() {
             </div>
           </header>
 
-          {currentQuestion ? (
+          {activeSmartDeck && inSession && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full borv-glass">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0"
+                  style={{
+                    background: activeSmartDeck.cramMode ? 'var(--borv-lime)' : 'var(--borv-klein)',
+                    color: activeSmartDeck.cramMode ? '#0B0D14' : '#FFFFFF',
+                  }}
+                >
+                  {activeSmartDeck.cramMode ? '无损突击' : '智能卡组'}
+                </span>
+                <span className="text-[12px] font-semibold truncate">{activeSmartDeck.name}</span>
+              </div>
+              <button
+                onClick={() => {
+                  soundSynth.click();
+                  setActiveSmartDeck(null);
+                  enterMode('sequence', activeSubject, 'all');
+                }}
+                className="text-[11.5px] font-semibold cursor-pointer shrink-0"
+                style={{ color: 'var(--borv-ink-muted)' }}
+              >
+                退出
+              </button>
+            </div>
+          )}
+
+          {mode === 'wrong' && wrongSplitView ? (
+            <WrongBookSplitView
+              subject={activeSubject}
+              progress={activeProgress}
+              onRemoveFromWrongBook={(uid) => {
+                store.removeFromWrongBook(activeSubject.id, uid);
+                showUndoToast('已斩题移出错题本');
+              }}
+              onJumpQuestion={(uid) => {
+                setWrongSplitView(false);
+                handleSearchSelect(activeSubject.id, uid);
+              }}
+              onClose={() => setWrongSplitView(false)}
+            />
+          ) : currentQuestion ? (
             <QuestionCard
               question={currentQuestion}
               index={currentIndex}
@@ -1399,10 +1687,20 @@ export default function App() {
               wrongRemoveThreshold={wrongThreshold}
               onRemoveFromWrongBook={() => {
                 store.removeFromWrongBook(activeSubject.id, currentQuestion.uid);
-                toast.success('已斩题移出错题本');
+                showUndoToast('已斩题移出错题本');
                 if (currentIndex < activeList.length - 1) {
                   navigateTo(currentIndex + 1);
                 }
+              }}
+              onBuryQuestion={() => {
+                store.buryQuestion(activeSubject.id, currentQuestion.uid);
+                showUndoToast('已搁置到明天');
+                if (currentIndex < activeList.length - 1) navigateTo(currentIndex + 1);
+              }}
+              onSuspendQuestion={() => {
+                store.suspendQuestion(activeSubject.id, currentQuestion.uid, true);
+                showUndoToast('已挂起此题');
+                if (currentIndex < activeList.length - 1) navigateTo(currentIndex + 1);
               }}
               isBookmarked={isCurrentBookmarked}
               onToggleBookmark={() => store.toggleBookmark(activeSubject.id, currentQuestion.uid)}
@@ -1428,6 +1726,7 @@ export default function App() {
                   {
                     updateSequenceCursor: mode === 'sequence' && !onlyUnanswered,
                     fromWrongBook: mode === 'wrong',
+                    isCram: Boolean(activeSmartDeck?.cramMode),
                   },
                   meta
                 );
@@ -1665,6 +1964,51 @@ export default function App() {
         }}
       />
 
+      <SmartDeckModal
+        open={smartDeckOpen}
+        onClose={() => setSmartDeckOpen(false)}
+        subject={activeSubject}
+        progress={activeProgress}
+        rolloverHour={store.prefs.rolloverHour ?? 4}
+        onStartDeck={(filter, questions) => {
+          clearAutoNextTimer();
+          setActiveSmartDeck(filter);
+          setBrowseOverlay(false);
+          setMode('random');
+          setSessionQueue(questions);
+          setSessionAnswers({});
+          setCurrentIndex(0);
+          setSmartDeckOpen(false);
+          toast.success(
+            filter.cramMode
+              ? `无损突击「${filter.name}」(${questions.length} 题)`
+              : `已进入「${filter.name}」(${questions.length} 题)`
+          );
+        }}
+        onSaveDeck={(deck) => store.saveSmartDeck(activeSubject.id, deck)}
+        onDeleteDeck={(deckId) => store.deleteSmartDeck(activeSubject.id, deckId)}
+      />
+
+      <ConceptGraphModal
+        open={conceptGraphOpen}
+        onClose={() => setConceptGraphOpen(false)}
+        subject={activeSubject}
+        progress={activeProgress}
+        isDark={store.prefs.theme === 'dark'}
+        onJumpQuestion={(uid) => handleSearchSelect(activeSubject.id, uid)}
+        onStartCluster={(label, questions) => {
+          clearAutoNextTimer();
+          setActiveSmartDeck({ id: `cluster-${Date.now()}`, name: label, cramMode: false });
+          setBrowseOverlay(false);
+          setMode('random');
+          setSessionQueue(questions);
+          setSessionAnswers({});
+          setCurrentIndex(0);
+          setConceptGraphOpen(false);
+          toast.success(`已进入「${label}」(${questions.length} 题)`);
+        }}
+      />
+
       <ExamConfigModal
         open={examConfigOpen}
         subject={activeSubject}
@@ -1672,6 +2016,14 @@ export default function App() {
         count={examCount}
         minutes={examMinutes}
         weighted={examWeighted}
+        hasDraft={Boolean(loadExamDraft(activeSubject.id))}
+        onResumeDraft={resumeExamDraft}
+        onDiscardDraft={() => {
+          clearExamDraft(activeSubject.id);
+          setExamConfigOpen(false);
+          window.requestAnimationFrame(() => setExamConfigOpen(true));
+        }}
+        onOpenReview={openExamRecordReview}
         onChangeWeighted={setExamWeighted}
         onChangeCount={setExamCount}
         onChangeMinutes={setExamMinutes}
@@ -1683,6 +2035,7 @@ export default function App() {
         open={examResultOpen}
         record={examResult}
         onClose={() => setExamResultOpen(false)}
+        onReviewSnapshot={openExamRecordReview}
         onReviewWrong={() => {
           setExamResultOpen(false);
           setExamReviewFilter('wrong');

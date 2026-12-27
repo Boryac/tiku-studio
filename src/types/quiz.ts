@@ -57,6 +57,38 @@ export interface AnswerRecord {
   confidence?: 'sure' | 'vague' | 'guess';
   errorTag?: 'concept' | 'formula' | 'misread' | 'careless';
   durationMs?: number;
+  suspended?: boolean;
+  buriedDay?: number;
+  isLeech?: boolean;
+  cramCount?: number;
+}
+
+export interface RevlogEntry {
+  id: string;
+  uid: string;
+  subjectId: string;
+  rating: number;
+  status: AnswerStatus;
+  durationMs: number;
+  isCram?: boolean;
+  prevIntervalDays?: number;
+  nextIntervalDays?: number;
+  reviewedAt: number;
+}
+
+export interface ExamSnapshotItem {
+  uid: string;
+  id: number;
+  kind: QuestionKind;
+  typeLabel: string;
+  question: string;
+  options?: Record<string, string>;
+  answer: string;
+  answerText?: string;
+  userAnswer: string;
+  score: number;
+  maxScore: number;
+  status: 'correct' | 'partial' | 'wrong' | 'pending_review';
 }
 
 export type StudyMode = 'sequence' | 'random' | 'wrong' | 'bookmark' | 'review' | 'browse' | 'exam';
@@ -73,6 +105,23 @@ export interface ExamRecord {
   wrongUids: string[];
   byKind?: Partial<Record<QuestionKind, { total: number; correct: number; score: number; maxScore: number }>>;
   weighted?: boolean;
+  systemScore?: number;
+  userScore?: number;
+  maxScore?: number;
+  status?: 'pending_review' | 'complete';
+  snapshot?: ExamSnapshotItem[];
+}
+
+export interface SmartDeckFilter {
+  id: string;
+  name: string;
+  subjectId?: string;
+  kinds?: QuestionKind[];
+  onlyLeech?: boolean;
+  onlyHiddenGuess?: boolean;
+  errorTags?: Array<'concept' | 'formula' | 'misread' | 'careless'>;
+  recentDays?: number;
+  cramMode?: boolean;
 }
 
 export interface RoundArchive {
@@ -97,6 +146,8 @@ export interface SubjectProgress {
   round?: number;
   roundHistory?: RoundArchive[];
   examHistory: ExamRecord[];
+  revlog?: RevlogEntry[];
+  smartDecks?: SmartDeckFilter[];
 }
 
 export interface UserPrefs {
@@ -109,4 +160,7 @@ export interface UserPrefs {
   shuffleOptions?: boolean;
   highlightTraps?: boolean;
   askConfidence?: boolean;
+  rolloverHour?: number;
+  leechThreshold?: number;
+  enableLoadBalance?: boolean;
 }

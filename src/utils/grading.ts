@@ -112,6 +112,81 @@ function singleTokenMatch(rawUser: string, rawTarget: string, normUser: string, 
   return false;
 }
 
+export interface FillPartResult {
+  expected: string;
+  matched: boolean;
+  userPart: string;
+}
+
+const splitRawParts = (s: string) =>
+  s
+    .split(/[；;、,，\n]+/)
+    .map((p) => p.trim())
+    .filter((p) => normalizeToken(p).length > 0);
+
+export function gradeFillDetailed(
+  question: Question,
+  userAnswer: string
+): { isFullCorrect: boolean; ratio: number; parts: FillPartResult[] } {
+  const rawUser = userAnswer.trim();
+  const rawTarget = question.answer.trim();
+  const rawTargetParts = splitRawParts(rawTarget);
+
+  if (rawTargetParts.length <= 1) {
+    const matched = rawUser.length > 0 && singleTokenMatch(rawUser, rawTarget, normalizeToken(rawUser), normalizeToken(rawTarget));
+    return {
+      isFullCorrect: matched,
+      ratio: matched ? 1 : 0,
+      parts: [{ expected: rawTarget, matched, userPart: rawUser }],
+    };
+  }
+
+  const rawUserParts = splitRawParts(rawUser);
+  const normTargetParts = rawTargetParts.map(normalizeToken);
+  const normUserParts = rawUserParts.map(normalizeToken);
+
+  const matchedUserForTarget = new Array<string>(rawTargetParts.length).fill('');
+  const targetMatched = new Array<boolean>(rawTargetParts.length).fill(false);
+  const userUsed = new Array<boolean>(rawUserParts.length).fill(false);
+
+  // First try exact ordered match on identical positions for cleaner userPart attribution
+  for (let i = 0; i < Math.min(rawTargetParts.length, rawUserParts.length); i++) {
+    if (singleTokenMatch(rawUserParts[i], rawTargetParts[i], normUserParts[i], normTargetParts[i])) {
+      targetMatched[i] = true;
+      userUsed[i] = true;
+      matchedUserForTarget[i] = rawUserParts[i];
+    }
+  }
+
+  // Then unordered greedy match for any remaining unmatched parts
+  for (let tIdx = 0; tIdx < rawTargetParts.length; tIdx++) {
+    if (targetMatched[tIdx]) continue;
+    for (let uIdx = 0; uIdx < rawUserParts.length; uIdx++) {
+      if (userUsed[uIdx]) continue;
+      if (singleTokenMatch(rawUserParts[uIdx], rawTargetParts[tIdx], normUserParts[uIdx], normTargetParts[tIdx])) {
+        targetMatched[tIdx] = true;
+        userUsed[uIdx] = true;
+        matchedUserForTarget[tIdx] = rawUserParts[uIdx];
+        break;
+      }
+    }
+  }
+
+  const parts: FillPartResult[] = rawTargetParts.map((expected, idx) => ({
+    expected,
+    matched: targetMatched[idx],
+    userPart: matchedUserForTarget[idx],
+  }));
+
+  const matchedCount = targetMatched.filter(Boolean).length;
+  const ratio = rawTargetParts.length > 0 ? matchedCount / rawTargetParts.length : 0;
+  return {
+    isFullCorrect: matchedCount === rawTargetParts.length,
+    ratio,
+    parts,
+  };
+}
+
 export function gradeObjective(question: Question, userAnswer: string): boolean {
   if (question.kind === 'multiple') {
     const cleanUser = [...new Set(userAnswer.toUpperCase().replace(/[^A-D]/g, '').split(''))].sort().join('');
@@ -129,40 +204,6 @@ export function gradeFill(question: Question, userAnswer: string): boolean {
   if (!rawUser) return false;
   const rawTarget = question.answer.trim();
 
-  const normUser = normalizeToken(rawUser);
-  const normTarget = normalizeToken(rawTarget);
-
-  if (singleTokenMatch(rawUser, rawTarget, normUser, normTarget)) return true;
-
-  const splitRawParts = (s: string) =>
-    s
-      .split(/[；;、,，\n]+/)
-      .map((p) => p.trim())
-      .filter((p) => normalizeToken(p).length > 0);
-
-  const rawTargetParts = splitRawParts(rawTarget);
-  const rawUserParts = splitRawParts(rawUser);
-  if (rawTargetParts.length > 1 && rawUserParts.length === rawTargetParts.length) {
-    const used = new Array<boolean>(rawTargetParts.length).fill(false);
-    const normTargetParts = rawTargetParts.map(normalizeToken);
-    const normUserParts = rawUserParts.map(normalizeToken);
-
-    // Unordered set matching via backtracking (small blank counts in quiz questions).
-    const matchFrom = (uIdx: number): boolean => {
-      if (uIdx >= rawUserParts.length) return true;
-      for (let tIdx = 0; tIdx < rawTargetParts.length; tIdx++) {
-        if (used[tIdx]) continue;
-        if (singleTokenMatch(rawUserParts[uIdx], rawTargetParts[tIdx], normUserParts[uIdx], normTargetParts[tIdx])) {
-          used[tIdx] = true;
-          if (matchFrom(uIdx + 1)) return true;
-          used[tIdx] = false;
-        }
-      }
-      return false;
-    };
-
-    return matchFrom(0);
-  }
-
-  return false;
+  if (singleTokenMatch(rawUser, rawTarget, normalizeToken(rawUser), normalizeToken(rawTarget))) return true;
+  return gradeFillDetailed(question, userAnswer).isFullCorrect;
 }
