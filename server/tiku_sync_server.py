@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -810,6 +811,7 @@ def init_db() -> None:
         _ensure_column(conn, "users", "role", "TEXT NOT NULL DEFAULT 'user'")
         _ensure_column(conn, "users", "is_banned", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(conn, "users", "last_login_at", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(conn, "users", "real_name", "TEXT NOT NULL DEFAULT ''")
 
         # Optional env-based admin bootstrap (never hardcode plaintext passwords in source).
         admin_user = os.environ.get("TIKU_ADMIN_USER", "").strip()
@@ -1152,7 +1154,7 @@ class TikuHandler(BaseHTTPRequestHandler):
     def _check_origin(self) -> bool:
         if is_allowed_origin(self.headers.get("Origin"), self.headers.get("Referer")):
             return True
-        self._send_json(403, {"ok": False, "error": "forbidden_origin"})
+        self._send_json(403, {"ok": False, "error": "forbidden_origin"}, [("Connection", "close")])
         return False
 
     def _read_json(self) -> tuple[dict | None, str | None]:
@@ -1198,7 +1200,7 @@ class TikuHandler(BaseHTTPRequestHandler):
         with _db_lock, get_conn() as conn:
             row = conn.execute(
                 """
-                SELECT u.id, u.username, u.role, u.is_banned, s.expires_at
+                SELECT u.id, u.username, u.real_name, u.role, u.is_banned, s.expires_at
                 FROM sessions s
                 JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = ?
@@ -1216,6 +1218,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             user = {
                 "id": int(row["id"]),
                 "username": str(row["username"]),
+                "realName": str(row["real_name"]),
                 "role": str(row["role"] or "user"),
                 "isBanned": False,
             }
@@ -1658,7 +1661,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             invalidate_admin_caches()
             return self._send_json(
                 201,
-                {"user": {"id": uid, "username": username, "role": "user"}},
+                {"user": {"id": uid, "username": username, "realName": "", "role": "user"}},
                 [self._make_session_cookie(token)],
             )
 
@@ -1674,7 +1677,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {"error": "请输入用户名和密码"})
             with _db_lock, get_conn() as conn:
                 row = conn.execute(
-                    "SELECT id, username, password_hash, role, is_banned FROM users WHERE username = ?",
+                    "SELECT id, username, real_name, password_hash, role, is_banned FROM users WHERE username = ?",
                     (username,),
                 ).fetchone()
             if not row or not verify_password(password, str(row["password_hash"])):
@@ -1689,7 +1692,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             token = self._create_session(uid)
             return self._send_json(
                 200,
-                {"user": {"id": uid, "username": str(row["username"]), "role": str(row["role"] or "user")}},
+                {"user": {"id": uid, "username": str(row["username"]), "realName": str(row["real_name"]), "role": str(row["role"] or "user")}},
                 [self._make_session_cookie(token)],
             )
 
@@ -1921,6 +1924,24 @@ class TikuHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_put(self, path: str) -> None:
+        if path == "/api/auth/profile":
+            user = self._get_current_user()
+            if not user:
+                return self._send_json(401, {"error": "未登录"}, [("Connection", "close")])
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            raw_name = data.get("realName")
+            if not isinstance(raw_name, str):
+                return self._send_json(400, {"error": "请输入有效的真实姓名"})
+            real_name = raw_name.strip()
+            if len(real_name) > 64 or any(unicodedata.category(ch) in ("Cc", "Cs") for ch in raw_name):
+                return self._send_json(400, {"error": "姓名最多 64 个字符，且不能包含控制字符"})
+            with _db_lock, get_conn() as conn:
+                conn.execute("UPDATE users SET real_name = ? WHERE id = ?", (real_name, user["id"]))
+            user["realName"] = real_name
+            return self._send_json(200, {"user": user})
+
         if path == "/api/sync":
             user = self._get_current_user()
             if not user:

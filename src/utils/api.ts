@@ -3,6 +3,7 @@ import type { CrowdWrongResponse, SubjectBank, SubjectProgress, UserPrefs } from
 export interface AuthUser {
   id: number;
   username: string;
+  realName: string;
   role?: 'admin' | 'user';
 }
 
@@ -98,6 +99,14 @@ export async function registerAccount(username: string, password: string): Promi
 
 export async function logoutAccount(): Promise<void> {
   await request<{ ok: boolean }>('/auth/logout', { method: 'POST' });
+}
+
+export async function updateAccountProfile(realName: string): Promise<AuthUser> {
+  const data = await request<{ user: AuthUser }>('/auth/profile', {
+    method: 'PUT',
+    body: JSON.stringify({ realName }),
+  });
+  return data.user;
 }
 
 export async function pullCloudState(): Promise<CloudSyncPayload> {

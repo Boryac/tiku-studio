@@ -12,7 +12,7 @@ import type {
   SubjectProgress,
   UserPrefs,
 } from '../types/quiz';
-import { fetchCloudBank, pullCloudState, pushCloudState, type AuthUser } from '../utils/api';
+import { fetchCloudBank, pullCloudState, pushCloudState } from '../utils/api';
 import {
   getDueCount,
   isLeechTriggered,
@@ -166,7 +166,7 @@ function safeParse<T>(raw: string | null, fallback: T): T {
   }
 }
 
-export function useQuizStore(user: AuthUser | null) {
+export function useQuizStore(userId: number | null) {
   const [baseSubjects, setBaseSubjects] = useState<SubjectBank[]>(() => rawSubjects as SubjectBank[]);
   const [customSubjects, setCustomSubjects] = useState<SubjectBank[]>(() =>
     safeParse<SubjectBank[]>(localStorage.getItem(STORAGE_CUSTOM_KEY), [])
@@ -277,10 +277,10 @@ export function useQuizStore(user: AuthUser | null) {
   }, []);
 
   const forceSync = useCallback(async () => {
-    if (!user) return;
+    if (userId === null) return;
     clearRetryTimer();
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      await markDirty(user.id);
+      await markDirty(userId);
       setSyncStatus('offline');
       return;
     }
@@ -289,12 +289,12 @@ export function useQuizStore(user: AuthUser | null) {
       const { progressMap: pm, prefs: pf, customSubjects: cs } = stateRef.current;
       const res = await pushCloudState({ progressMap: pm, prefs: pf, customSubjects: cs });
       if (res.state) applyMergedState(res.state);
-      await clearDirty(user.id);
+      await clearDirty(userId);
       retryAttemptRef.current = 0;
       setLastSyncedAt(res.updatedAt);
       setSyncStatus('synced');
     } catch {
-      await markDirty(user.id);
+      await markDirty(userId);
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setSyncStatus('offline');
         return;
@@ -310,15 +310,15 @@ export function useQuizStore(user: AuthUser | null) {
         }, delay);
       }
     }
-  }, [user, applyMergedState, clearRetryTimer]);
+  }, [userId, applyMergedState, clearRetryTimer]);
 
   useEffect(() => {
-    if (!user) {
+    if (userId === null) {
       hydratedUserIdRef.current = null;
       setSyncStatus('idle');
       return;
     }
-    if (hydratedUserIdRef.current === user.id) return;
+    if (hydratedUserIdRef.current === userId) return;
     let cancelled = false;
     setSyncStatus('syncing');
 
@@ -341,7 +341,7 @@ export function useQuizStore(user: AuthUser | null) {
           setProgressMap(cloudMigrated.migrated);
           if (cloud.prefs) setPrefs((prev) => ({ ...prev, ...cloud.prefs }));
           if (Array.isArray(cloud.customSubjects)) setCustomSubjects(cloud.customSubjects);
-          hydratedUserIdRef.current = user.id;
+          hydratedUserIdRef.current = userId;
           if (cloudMigrated.changed) {
             const res = await pushCloudState({
               progressMap: cloudMigrated.migrated,
@@ -357,7 +357,7 @@ export function useQuizStore(user: AuthUser | null) {
             setHydratedVersion((v) => v + 1);
           }
         } else {
-          hydratedUserIdRef.current = user.id;
+          hydratedUserIdRef.current = userId;
           const res = await pushCloudState({
             progressMap: localMigrated,
             prefs: stateRef.current.prefs,
@@ -381,18 +381,18 @@ export function useQuizStore(user: AuthUser | null) {
     return () => {
       cancelled = true;
     };
-  }, [user, applyMergedState]);
+  }, [userId, applyMergedState]);
 
   useEffect(() => {
-    if (!user) return;
+    if (userId === null) return;
     const flushIfOnline = () => {
-      if (hydratedUserIdRef.current !== user.id) return;
+      if (hydratedUserIdRef.current !== userId) return;
       retryAttemptRef.current = 0;
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setSyncStatus('offline');
         return;
       }
-      void isDirty(user.id).then((dirty) => {
+      void isDirty(userId).then((dirty) => {
         if (dirty) void forceSync();
       });
     };
@@ -412,11 +412,11 @@ export function useQuizStore(user: AuthUser | null) {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
-  }, [user, forceSync, clearRetryTimer]);
+  }, [userId, forceSync, clearRetryTimer]);
 
   useEffect(() => {
-    if (!user || hydratedUserIdRef.current !== user.id || suppressPushRef.current) return;
-    void markDirty(user.id);
+    if (userId === null || hydratedUserIdRef.current !== userId || suppressPushRef.current) return;
+    void markDirty(userId);
     if (pushTimerRef.current !== null) window.clearTimeout(pushTimerRef.current);
     pushTimerRef.current = window.setTimeout(() => {
       pushTimerRef.current = null;
@@ -428,7 +428,7 @@ export function useQuizStore(user: AuthUser | null) {
         pushTimerRef.current = null;
       }
     };
-  }, [progressMap, prefs, customSubjects, user, forceSync]);
+  }, [progressMap, prefs, customSubjects, userId, forceSync]);
 
   useEffect(() => {
     return () => clearRetryTimer();

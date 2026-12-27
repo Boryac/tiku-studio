@@ -159,7 +159,7 @@ export default function App() {
     };
   }, []);
 
-  const store = useQuizStore(user);
+  const store = useQuizStore(user?.id ?? null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<'iridescent' | 'dark'>(store.prefs.theme);
   themeRef.current = store.prefs.theme;
@@ -1682,6 +1682,7 @@ export default function App() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         user={user}
+        onProfileUpdated={(updated) => setUser((current) => current?.id === updated.id ? updated : current)}
         syncStatus={store.syncStatus}
         syncLabel={syncLabel}
         syncColor={syncColor}

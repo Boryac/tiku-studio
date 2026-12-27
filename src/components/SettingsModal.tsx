@@ -35,6 +35,7 @@ import type { UserPrefs } from '../types/quiz';
 import type { AuthUser } from '../utils/api';
 import type { SyncStatus } from '../hooks/useQuizStore';
 import { soundSynth } from '../utils/soundSynth';
+import { AccountProfileForm } from './AccountProfileForm';
 
 type SettingsTab = 'tools' | 'study' | 'appearance' | 'account';
 
@@ -42,6 +43,7 @@ export interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
   user: AuthUser;
+  onProfileUpdated: (user: AuthUser) => void;
   syncStatus: SyncStatus;
   syncLabel: string;
   syncColor: string;
@@ -110,6 +112,7 @@ export function SettingsModal({
   open,
   onClose,
   user,
+  onProfileUpdated,
   syncStatus,
   syncLabel,
   syncColor,
@@ -430,6 +433,8 @@ export function SettingsModal({
             同步
           </button>
         </div>
+
+        <AccountProfileForm key={user.id} user={user} onUpdated={onProfileUpdated} />
 
         <button
           type="button"
