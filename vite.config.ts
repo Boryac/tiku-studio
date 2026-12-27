@@ -24,6 +24,7 @@ export default defineConfig({
         theme_color: '#0000FF',
         lang: 'zh-CN',
         icons: [
+          { src: '/bi/icon.svg', sizes: 'any', type: 'image/svg+xml' },
           { src: '/bi/pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/bi/pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/bi/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },

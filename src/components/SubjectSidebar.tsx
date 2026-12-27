@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
-  BookOpen,
   Bookmark,
   Brain,
   Eye,
@@ -14,6 +13,7 @@ import { getCountdownLabel, getExamBySubjectId } from '../data/exams';
 import type { StudyMode, SubjectBank, SubjectProgress } from '../types/quiz';
 import { getSubjectStats } from '../hooks/useQuizStore';
 import { computeDailyPacing } from '../utils/pacingEngine';
+import { BrandLogo } from './BrandLogo';
 import { DotMatrixRing } from './DotMatrixRing';
 
 interface SubjectSidebarProps {
@@ -59,12 +59,7 @@ export function SubjectSidebar({
   return (
     <aside className="hidden lg:flex flex-col gap-4 w-[284px] shrink-0 h-[calc(100dvh-32px)] sticky top-4 overflow-y-auto borv-scroll pr-1">
       <div className="borv-glass p-4 flex items-center gap-3">
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shadow-sm"
-          style={{ background: 'var(--borv-klein)' }}
-        >
-          <BookOpen size={19} />
-        </div>
+        <BrandLogo size={40} className="shadow-sm rounded-[10px] shrink-0" />
         <div className="text-[15px] font-bold tracking-tight leading-tight">Tiku Studio</div>
       </div>
 

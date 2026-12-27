@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, Cloud, Loader2, Lock, User } from 'lucide-react';
+import { Cloud, Loader2, Lock, User } from 'lucide-react';
 import { loginAccount, registerAccount, type AuthUser } from '../utils/api';
 import { soundSynth } from '../utils/soundSynth';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthGateProps {
   onAuthenticated: (user: AuthUser) => void;
@@ -61,12 +62,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
         style={{ background: 'var(--borv-glass-strong)', borderRadius: 'var(--borv-r-lg)' }}
       >
         <div className="flex flex-col items-center text-center gap-2">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center text-white shadow-md"
-            style={{ background: 'var(--borv-klein)' }}
-          >
-            <BookOpen size={26} />
-          </div>
+          <BrandLogo size={56} className="shadow-md rounded-[14px]" />
           <div>
             <h1 className="text-[22px] font-bold tracking-tight m-0">Tiku Studio</h1>
             <p className="text-[12.5px] m-0 mt-1 inline-flex items-center gap-1.5" style={{ color: 'var(--borv-ink-muted)' }}>
