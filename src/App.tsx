@@ -1083,7 +1083,7 @@ export default function App() {
                 )}
 
                 {mode === 'exam' && examSubmitted && examResult && (
-                  <div className="flex items-center gap-1 p-0.5 rounded-full" style={{ background: 'var(--borv-surface-subtle)' }}>
+                  <div className="hidden sm:flex items-center gap-1 p-0.5 rounded-full" style={{ background: 'var(--borv-surface-subtle)' }}>
                     <button
                       onClick={() => {
                         setExamReviewFilter('all');
@@ -1124,16 +1124,16 @@ export default function App() {
                       toast.success('已按未做与错题优先重新洗牌');
                     }}
                     title="换一批 / 重新洗牌"
-                    className="h-9 px-2.5 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="hidden sm:inline-flex h-9 px-2.5 rounded-full text-[11.5px] font-bold items-center gap-1 cursor-pointer"
                     style={{ background: 'var(--borv-lime)', color: '#0B0D14' }}
                   >
                     <Shuffle size={13} />
-                    <span className="hidden sm:inline">换一批</span>
+                    <span>换一批</span>
                   </button>
                 )}
 
                 {mode === 'wrong' && (
-                  <>
+                  <div className="hidden sm:flex items-center gap-1.5">
                     <div
                       className="flex items-center gap-0.5 p-0.5 rounded-full"
                       style={{ background: 'var(--borv-surface-subtle)' }}
@@ -1198,7 +1198,7 @@ export default function App() {
                     >
                       <Columns2 size={15} />
                     </button>
-                  </>
+                  </div>
                 )}
 
                 <button
@@ -1290,6 +1290,119 @@ export default function App() {
                   );
                 })}
               </div>
+
+              {mode === 'wrong' && (
+                <div className="flex sm:hidden items-center gap-2 pt-0.5">
+                  <div
+                    className="flex-1 grid grid-cols-2 gap-1 p-1 rounded-full min-h-[38px]"
+                    style={{ background: 'var(--borv-surface-subtle)' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundSynth.click();
+                        setWrongSource('mine');
+                        setSessionQueue(buildSessionQueue('wrong', activeSubject, activeProgress, sectionFilter));
+                        setSessionAnswers({});
+                        setCurrentIndex(0);
+                      }}
+                      className="py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer whitespace-nowrap transition-all"
+                      style={{
+                        background: wrongSource === 'mine' ? 'var(--borv-klein)' : 'transparent',
+                        color: wrongSource === 'mine' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      我的错题
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundSynth.click();
+                        setWrongSource('crowd');
+                      }}
+                      className="py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer whitespace-nowrap transition-all"
+                      style={{
+                        background: wrongSource === 'crowd' ? 'var(--borv-coral)' : 'transparent',
+                        color: wrongSource === 'crowd' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      大家易错
+                    </button>
+                  </div>
+                  {wrongSource === 'crowd' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundSynth.click();
+                        setCrowdOnlyUnmastered((v) => !v);
+                      }}
+                      className="min-h-[38px] px-3.5 rounded-full text-[12px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                      style={{
+                        background: crowdOnlyUnmastered ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
+                        color: crowdOnlyUnmastered ? '#0B0D14' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      仅未掌握
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {mode === 'random' && (
+                <div className="flex sm:hidden items-center justify-end pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundSynth.swipe();
+                      const q = buildSessionQueue('random', activeSubject, activeProgress, sectionFilter);
+                      setSessionQueue(q);
+                      setSessionAnswers({});
+                      setCurrentIndex(0);
+                      toast.success('已按未做与错题优先重新洗牌');
+                    }}
+                    className="w-full min-h-[36px] px-3.5 rounded-full text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    style={{ background: 'var(--borv-lime)', color: '#0B0D14' }}
+                  >
+                    <Shuffle size={13} /> 换一批 / 重新洗牌
+                  </button>
+                </div>
+              )}
+
+              {mode === 'exam' && examSubmitted && examResult && (
+                <div
+                  className="grid sm:hidden grid-cols-2 gap-1 p-1 rounded-full min-h-[38px]"
+                  style={{ background: 'var(--borv-surface-subtle)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExamReviewFilter('all');
+                      setCurrentIndex(0);
+                    }}
+                    className="py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+                    style={{
+                      background: examReviewFilter === 'all' ? 'var(--borv-klein)' : 'transparent',
+                      color: examReviewFilter === 'all' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                    }}
+                  >
+                    全部题目
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExamReviewFilter('wrong');
+                      setCurrentIndex(0);
+                    }}
+                    className="py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+                    style={{
+                      background: examReviewFilter === 'wrong' ? 'var(--borv-coral)' : 'transparent',
+                      color: examReviewFilter === 'wrong' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                    }}
+                  >
+                    只看错题 ({examResult.wrong})
+                  </button>
+                </div>
+              )}
             </div>
           </header>
 
