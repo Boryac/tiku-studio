@@ -39,7 +39,7 @@ import type {
   SubjectBank,
   SubjectProgress,
 } from './types/quiz';
-import { fetchCrowdWrong, fetchMe, logoutAccount, type AuthUser } from './utils/api';
+import { fetchCrowdWrong, fetchMe, fetchPublicConfig, logoutAccount, type AuthUser, type PublicAnnouncement } from './utils/api';
 import { mountFluidBackdrop } from './utils/fluidBackdrop';
 import { isCardHiddenFromQueue, isDueForReview } from './utils/fsrsScheduler';
 import { soundSynth } from './utils/soundSynth';
@@ -214,6 +214,25 @@ export default function App() {
   const [crowdOnlyUnmastered, setCrowdOnlyUnmastered] = useState(false);
   const [crowdData, setCrowdData] = useState<CrowdWrongResponse | null>(null);
   const [crowdLoading, setCrowdLoading] = useState(false);
+  const [announcement, setAnnouncement] = useState<PublicAnnouncement | null>(null);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetchPublicConfig()
+      .then((cfg) => {
+        if (!alive) return;
+        if (cfg.announcement?.enabled && cfg.announcement.text) {
+          setAnnouncement(cfg.announcement);
+        }
+      })
+      .catch(() => {
+        // Ignore offline
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [activeSmartDeck, setActiveSmartDeck] = useState<SmartDeckFilter | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -986,6 +1005,36 @@ export default function App() {
         </div>
 
         <main className="flex-1 min-w-0 w-full flex flex-col gap-3 sm:gap-4 pb-24 lg:pb-8 borv-fullscreen-main">
+          {announcement && announcement.enabled && announcement.text && !announcementDismissed && (
+            <div
+              className="borv-fullscreen-hide px-4 py-2.5 rounded-[18px] flex items-center justify-between gap-3 text-[13px] font-medium"
+              style={{
+                background:
+                  announcement.tone === 'warning'
+                    ? 'var(--borv-amber-soft)'
+                    : announcement.tone === 'success'
+                      ? 'var(--borv-emerald-soft)'
+                      : 'var(--borv-klein-soft)',
+                color:
+                  announcement.tone === 'warning'
+                    ? 'var(--borv-amber)'
+                    : announcement.tone === 'success'
+                      ? 'var(--borv-emerald)'
+                      : 'var(--borv-klein)',
+                border: '1px solid var(--borv-glass-border)',
+              }}
+            >
+              <span className="min-w-0 break-words">{announcement.text}</span>
+              <button
+                type="button"
+                onClick={() => setAnnouncementDismissed(true)}
+                className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer"
+                style={{ background: 'rgba(255,255,255,0.55)', color: '#0B0D14' }}
+              >
+                知道了
+              </button>
+            </div>
+          )}
           <header className="borv-glass borv-fullscreen-hide relative z-30 px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">

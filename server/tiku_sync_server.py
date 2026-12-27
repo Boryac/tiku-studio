@@ -8,9 +8,11 @@ import re
 import secrets
 import sqlite3
 import sys
+import tempfile
 import threading
 import time
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -20,11 +22,13 @@ PORT = int(os.environ.get("TIKU_PORT", "4310"))
 DB_PATH = os.environ.get("TIKU_DB_PATH", "/var/lib/tiku-sync/tiku.db")
 COOKIE_NAME = "tiku_session"
 SESSION_TTL = 30 * 24 * 3600
-MAX_BODY_BYTES = 5 * 1024 * 1024
+MAX_BODY_BYTES = 10 * 1024 * 1024
 LARGE_PAYLOAD_BYTES = 1024 * 1024
 ALLOWED_PROD_HOST = "fzpkt.boryac.me"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 USERNAME_RE = re.compile(r"^[\w\-\u4e00-\u9fa5]{2,32}$")
+TZ_CN = timezone(timedelta(hours=8))
+SERVER_STARTED_AT = int(time.time())
 
 _db_lock = threading.Lock()
 _rate_lock = threading.Lock()
@@ -32,7 +36,11 @@ _rate_buckets: dict[str, list[float]] = defaultdict(list)
 _crowd_lock = threading.Lock()
 _crowd_cache: dict[str, tuple[float, dict]] = {}
 CROWD_CACHE_TTL = 30.0
+_admin_cache_lock = threading.Lock()
+_admin_overview_cache: tuple[float, dict] | None = None
+ADMIN_CACHE_TTL = 15.0
 VALID_ERROR_TAGS = frozenset({"concept", "formula", "misread", "careless"})
+VALID_QUESTION_KINDS = frozenset({"single", "multiple", "judge", "fill", "subjective"})
 
 
 def wilson_lower_bound(wrong: int, total: int, z: float = 1.28) -> float:
@@ -65,6 +73,564 @@ def _normalize_wrong_option(raw: object) -> str | None:
 def invalidate_crowd_cache() -> None:
     with _crowd_lock:
         _crowd_cache.clear()
+
+
+def invalidate_admin_caches() -> None:
+    global _admin_overview_cache
+    invalidate_crowd_cache()
+    with _admin_cache_lock:
+        _admin_overview_cache = None
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
+    cols = {str(r["name"]) for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
+def get_system_config(key: str, default: object = None) -> object:
+    with _db_lock, get_conn() as conn:
+        row = conn.execute("SELECT value_json FROM system_config WHERE key = ?", (key,)).fetchone()
+    if not row:
+        return default
+    try:
+        return json.loads(row["value_json"])
+    except Exception:
+        return default
+
+
+def set_system_config(key: str, value: object) -> None:
+    now = int(time.time() * 1000)
+    with _db_lock, get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO system_config(key, value_json, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET
+                value_json = excluded.value_json,
+                updated_at = excluded.updated_at
+            """,
+            (key, json.dumps(value, ensure_ascii=False), now),
+        )
+
+
+def write_audit_log(admin: dict, action: str, target: str, detail: dict | None = None) -> None:
+    now = int(time.time())
+    with _db_lock, get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO admin_audit_logs(admin_id, admin_name, action, target, detail_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(admin["id"]),
+                str(admin["username"]),
+                str(action),
+                str(target),
+                json.dumps(detail or {}, ensure_ascii=False),
+                now,
+            ),
+        )
+
+
+def get_public_config_payload() -> dict:
+    allow_reg = get_system_config("allowRegistration", True)
+    ann_raw = get_system_config("announcement", None)
+    announcement = {
+        "enabled": bool(ann_raw.get("enabled")) if isinstance(ann_raw, dict) else False,
+        "text": str(ann_raw.get("text") or "").strip() if isinstance(ann_raw, dict) else "",
+        "tone": str(ann_raw.get("tone") or "info") if isinstance(ann_raw, dict) else "info",
+        "updatedAt": int(ann_raw.get("updatedAt") or 0) if isinstance(ann_raw, dict) else 0,
+    }
+    if announcement["tone"] not in ("info", "warning", "success"):
+        announcement["tone"] = "info"
+    return {
+        "ok": True,
+        "allowRegistration": bool(allow_reg),
+        "announcement": announcement,
+    }
+
+
+def get_cloud_bank_payload(include_subjects: bool = True) -> dict:
+    with _db_lock, get_conn() as conn:
+        row = conn.execute(
+            "SELECT subjects_json, version, updated_at, updated_by FROM bank_overrides WHERE id = 1"
+        ).fetchone()
+    if not row:
+        return {
+            "ok": True,
+            "hasOverride": False,
+            "version": 0,
+            "updatedAt": 0,
+            "updatedBy": "",
+            "subjects": None,
+        }
+    subjects = None
+    if include_subjects:
+        try:
+            subjects = json.loads(row["subjects_json"])
+        except Exception:
+            subjects = None
+    return {
+        "ok": True,
+        "hasOverride": True,
+        "version": int(row["version"]),
+        "updatedAt": int(row["updated_at"]),
+        "updatedBy": str(row["updated_by"]),
+        "subjects": subjects,
+    }
+
+
+def validate_bank_subjects(subjects: object) -> tuple[list[dict] | None, str | None]:
+    if not isinstance(subjects, list) or len(subjects) == 0:
+        return None, "题库科目列表不能为空"
+    seen_sids: set[str] = set()
+    cleaned: list[dict] = []
+    for sub in subjects:
+        if not isinstance(sub, dict):
+            return None, "科目格式错误"
+        sid = str(sub.get("id") or "").strip()
+        name = str(sub.get("name") or sub.get("title") or "").strip()
+        questions = sub.get("questions")
+        if not sid or not name or sid in seen_sids:
+            return None, f"科目 ID 或名称无效/重复: {sid or name}"
+        if not isinstance(questions, list):
+            return None, f"科目 {name} 的题目列表格式错误"
+        seen_sids.add(sid)
+        seen_uids: set[str] = set()
+        for q in questions:
+            if not isinstance(q, dict):
+                return None, f"科目 {name} 包含无效题目对象"
+            uid = str(q.get("uid") or "").strip()
+            stem = str(q.get("question") or q.get("stem") or "").strip()
+            kind = str(q.get("kind") or q.get("type") or "").strip()
+            answer = q.get("answer")
+            if not uid or uid in seen_uids:
+                return None, f"科目 {name} 存在缺失或重复的题目 UID: {uid}"
+            if not stem:
+                return None, f"题目 {uid} 的题干不能为空"
+            if kind not in VALID_QUESTION_KINDS:
+                return None, f"题目 {uid} 的题型无效: {kind}"
+            if answer is None or (isinstance(answer, str) and not answer.strip()):
+                return None, f"题目 {uid} 的答案不能为空"
+            seen_uids.add(uid)
+        cleaned.append(sub)
+    return cleaned, None
+
+
+def _safe_ts_to_ms(raw: object) -> int:
+    try:
+        v = int(raw or 0)
+    except Exception:
+        return 0
+    if v <= 0:
+        return 0
+    return v * 1000 if v < 10_000_000_000 else v
+
+
+def compute_admin_overview() -> dict:
+    global _admin_overview_cache
+    now_mono = time.monotonic()
+    with _admin_cache_lock:
+        if _admin_overview_cache and (now_mono - _admin_overview_cache[0]) < ADMIN_CACHE_TTL:
+            return _admin_overview_cache[1]
+
+    now_sec = int(time.time())
+    now_cn = datetime.now(TZ_CN)
+    today_str = now_cn.strftime("%Y-%m-%d")
+    day_keys = [(now_cn - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13, -1, -1)]
+    day_set = set(day_keys)
+    day_active_users: dict[str, set[int]] = {d: set() for d in day_keys}
+    day_answers: dict[str, int] = {d: 0 for d in day_keys}
+    day_wrongs: dict[str, int] = {d: 0 for d in day_keys}
+    hourly_dist = [0] * 24
+
+    seven_days_ago_ms = int((now_sec - 7 * 86400) * 1000)
+
+    with _db_lock, get_conn() as conn:
+        user_rows = conn.execute(
+            "SELECT id, username, role, is_banned, created_at, last_login_at FROM users"
+        ).fetchall()
+        active_sessions = int(
+            conn.execute("SELECT COUNT(*) AS c FROM sessions WHERE expires_at >= ?", (now_sec,)).fetchone()["c"]
+        )
+        state_rows = conn.execute(
+            "SELECT user_id, progress_json, updated_at FROM user_state"
+        ).fetchall()
+        bank_row = conn.execute(
+            "SELECT version, updated_at, updated_by FROM bank_overrides WHERE id = 1"
+        ).fetchone()
+
+    users_by_id: dict[int, dict] = {}
+    banned_users = 0
+    admin_users = 0
+    for r in user_rows:
+        uid = int(r["id"])
+        is_banned = bool(r["is_banned"])
+        role = str(r["role"] or "user")
+        if is_banned:
+            banned_users += 1
+        if role == "admin":
+            admin_users += 1
+        users_by_id[uid] = {
+            "id": uid,
+            "username": str(r["username"]),
+            "role": role,
+            "isBanned": is_banned,
+            "lastLoginAt": int(r["last_login_at"] or 0),
+        }
+
+    total_answers = 0
+    total_correct = 0
+    total_wrong = 0
+    today_answers = 0
+    active_today_users: set[int] = set()
+    active_7d_users: set[int] = set()
+    dur_sum_ms = 0
+    dur_count = 0
+    error_tag_dist: dict[str, int] = {t: 0 for t in ("concept", "formula", "misread", "careless")}
+    subject_agg: dict[str, dict] = {}
+    user_perf: list[dict] = []
+    acc_buckets = [
+        {"label": "60%以下", "count": 0},
+        {"label": "60-69%", "count": 0},
+        {"label": "70-79%", "count": 0},
+        {"label": "80-89%", "count": 0},
+        {"label": "90%+", "count": 0},
+    ]
+
+    for row in state_rows:
+        user_id = int(row["user_id"])
+        try:
+            progress_map = json.loads(row["progress_json"])
+        except Exception:
+            continue
+        if not isinstance(progress_map, dict):
+            continue
+
+        u_ans = 0
+        u_cor = 0
+        u_wrg = 0
+
+        for sid, prog in progress_map.items():
+            if not isinstance(prog, dict):
+                continue
+            s_entry = subject_agg.setdefault(
+                str(sid),
+                {
+                    "subjectId": str(sid),
+                    "attemptedUsers": 0,
+                    "totalAnswers": 0,
+                    "correctCount": 0,
+                    "wrongCount": 0,
+                    "masteredCount": 0,
+                },
+            )
+            answers = prog.get("answers") if isinstance(prog.get("answers"), dict) else {}
+            revlog = prog.get("revlog") if isinstance(prog.get("revlog"), list) else []
+
+            if answers or revlog:
+                s_entry["attemptedUsers"] += 1
+
+            for rec in answers.values():
+                if not isinstance(rec, dict):
+                    continue
+                status = rec.get("status")
+                u_ans += 1
+                total_answers += 1
+                s_entry["totalAnswers"] += 1
+                if status == "correct":
+                    u_cor += 1
+                    total_correct += 1
+                    s_entry["correctCount"] += 1
+                    if not rec.get("inWrongBook"):
+                        s_entry["masteredCount"] += 1
+                elif status in ("wrong", "fuzzy"):
+                    u_wrg += 1
+                    total_wrong += 1
+                    s_entry["wrongCount"] += 1
+
+                tag = rec.get("errorTag")
+                if isinstance(tag, str) and tag in error_tag_dist:
+                    error_tag_dist[tag] += 1
+
+                dur = rec.get("durationMs")
+                if isinstance(dur, (int, float)) and 0 < dur <= 120_000:
+                    dur_sum_ms += dur
+                    dur_count += 1
+
+                ts_ms = _safe_ts_to_ms(rec.get("updatedAt"))
+                if ts_ms > 0:
+                    if ts_ms >= seven_days_ago_ms:
+                        active_7d_users.add(user_id)
+                    dt_cn = datetime.fromtimestamp(ts_ms / 1000, tz=TZ_CN)
+                    d_str = dt_cn.strftime("%Y-%m-%d")
+                    if d_str == today_str:
+                        active_today_users.add(user_id)
+                        today_answers += 1
+                    hourly_dist[dt_cn.hour] += 1
+                    if d_str in day_set:
+                        day_active_users[d_str].add(user_id)
+                        day_answers[d_str] += 1
+                        if status in ("wrong", "fuzzy"):
+                            day_wrongs[d_str] += 1
+
+            # Also count historical revlog timestamps for daily trend if not already captured
+            if not answers and revlog:
+                for entry in revlog:
+                    if not isinstance(entry, dict):
+                        continue
+                    ts_ms = _safe_ts_to_ms(entry.get("reviewedAt"))
+                    if ts_ms > 0:
+                        if ts_ms >= seven_days_ago_ms:
+                            active_7d_users.add(user_id)
+                        dt_cn = datetime.fromtimestamp(ts_ms / 1000, tz=TZ_CN)
+                        d_str = dt_cn.strftime("%Y-%m-%d")
+                        if d_str == today_str:
+                            active_today_users.add(user_id)
+                        if d_str in day_set:
+                            day_active_users[d_str].add(user_id)
+
+        if u_ans > 0:
+            acc = round((u_cor / u_ans) * 100)
+            if acc < 60:
+                acc_buckets[0]["count"] += 1
+            elif acc < 70:
+                acc_buckets[1]["count"] += 1
+            elif acc < 80:
+                acc_buckets[2]["count"] += 1
+            elif acc < 90:
+                acc_buckets[3]["count"] += 1
+            else:
+                acc_buckets[4]["count"] += 1
+
+            meta = users_by_id.get(user_id)
+            if meta:
+                user_perf.append(
+                    {
+                        "id": user_id,
+                        "username": meta["username"],
+                        "totalAnswers": u_ans,
+                        "accuracyPct": acc,
+                        "wrongCount": u_wrg,
+                        "lastLoginAt": meta["lastLoginAt"],
+                    }
+                )
+
+    user_perf.sort(key=lambda x: (-x["totalAnswers"], -x["accuracyPct"], x["id"]))
+    daily_trend = []
+    for d in day_keys:
+        ans_c = day_answers[d]
+        wrg_c = day_wrongs[d]
+        daily_trend.append(
+            {
+                "date": d,
+                "activeUsers": len(day_active_users[d]),
+                "answerCount": ans_c,
+                "wrongCount": wrg_c,
+                "accuracyPct": round(((ans_c - wrg_c) / ans_c) * 100) if ans_c > 0 else 0,
+            }
+        )
+
+    subject_stats = []
+    for s in subject_agg.values():
+        t_ans = s["totalAnswers"]
+        u_cnt = s["attemptedUsers"]
+        subject_stats.append(
+            {
+                "subjectId": s["subjectId"],
+                "attemptedUsers": u_cnt,
+                "totalAnswers": t_ans,
+                "wrongCount": s["wrongCount"],
+                "accuracyPct": round((s["correctCount"] / t_ans) * 100) if t_ans > 0 else 0,
+                "masteredCount": s["masteredCount"],
+                "avgAnsweredPerUser": round(t_ans / u_cnt, 1) if u_cnt > 0 else 0,
+            }
+        )
+    subject_stats.sort(key=lambda x: (-x["totalAnswers"], x["subjectId"]))
+
+    try:
+        db_size = os.path.getsize(DB_PATH)
+    except OSError:
+        db_size = 0
+
+    pub_cfg = get_public_config_payload()
+    payload = {
+        "ok": True,
+        "kpis": {
+            "totalUsers": len(users_by_id),
+            "activeToday": len(active_today_users),
+            "active7d": len(active_7d_users),
+            "bannedUsers": banned_users,
+            "adminUsers": admin_users,
+            "activeSessions": active_sessions,
+            "totalAnswers": total_answers,
+            "todayAnswers": today_answers,
+            "overallAccuracyPct": round((total_correct / total_answers) * 100) if total_answers > 0 else 0,
+            "totalWrong": total_wrong,
+            "avgDurationSec": round((dur_sum_ms / dur_count) / 1000, 1) if dur_count > 0 else 0,
+            "bankVersion": int(bank_row["version"]) if bank_row else 0,
+            "hasBankOverride": bool(bank_row),
+            "dbSizeBytes": db_size,
+        },
+        "dailyTrend": daily_trend,
+        "hourlyDistribution": hourly_dist,
+        "subjectStats": subject_stats,
+        "errorTagDistribution": error_tag_dist,
+        "accuracyBuckets": acc_buckets,
+        "topActiveUsers": user_perf[:8],
+        "health": {
+            "walMode": True,
+            "allowRegistration": pub_cfg["allowRegistration"],
+            "announcementEnabled": pub_cfg["announcement"]["enabled"],
+            "uptimeSec": max(0, now_sec - SERVER_STARTED_AT),
+            "serverTime": now_sec,
+        },
+    }
+    with _admin_cache_lock:
+        _admin_overview_cache = (now_mono, payload)
+    return payload
+
+
+def compute_admin_wrong_rank(subject_id: str = "", limit: int = 100) -> dict:
+    with _db_lock, get_conn() as conn:
+        rows = conn.execute("SELECT progress_json FROM user_state").fetchall()
+
+    # Key: (subject_id, uid)
+    attempted_counts: dict[tuple[str, str], int] = defaultdict(int)
+    wrong_counts: dict[tuple[str, str], int] = defaultdict(int)
+    wrong_option_counts: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    error_tag_counts: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    subject_summary: dict[str, dict] = {}
+    error_tag_totals: dict[str, int] = {t: 0 for t in ("concept", "formula", "misread", "careless")}
+    total_users = 0
+
+    for row in rows:
+        try:
+            progress_map = json.loads(row["progress_json"])
+        except Exception:
+            continue
+        if not isinstance(progress_map, dict):
+            continue
+
+        user_counted = False
+        for sid, prog in progress_map.items():
+            if not isinstance(prog, dict):
+                continue
+            sid_str = str(sid)
+            answers = prog.get("answers") if isinstance(prog.get("answers"), dict) else {}
+            revlog = prog.get("revlog") if isinstance(prog.get("revlog"), list) else []
+            if not answers and not revlog:
+                continue
+
+            s_sum = subject_summary.setdefault(
+                sid_str,
+                {"subjectId": sid_str, "wrongQuestions": 0, "totalWrongUsers": 0, "totalAttempts": 0},
+            )
+            if not subject_id or subject_id == sid_str:
+                user_counted = True
+
+            u_att: set[str] = set()
+            u_wrg: set[str] = set()
+
+            for uid, rec in answers.items():
+                if not isinstance(rec, dict):
+                    continue
+                uid_str = str(uid)
+                u_att.add(uid_str)
+                status = rec.get("status")
+                is_wrong_now = (
+                    status in ("wrong", "fuzzy")
+                    or rec.get("inWrongBook") is True
+                    or rec.get("confidence") == "guess"
+                )
+                if is_wrong_now:
+                    u_wrg.add(uid_str)
+                if status in ("wrong", "fuzzy"):
+                    opt = _normalize_wrong_option(rec.get("userAnswer"))
+                    if opt:
+                        wrong_option_counts[(sid_str, uid_str)][opt] += 1
+                tag = rec.get("errorTag")
+                if isinstance(tag, str) and tag in VALID_ERROR_TAGS:
+                    error_tag_counts[(sid_str, uid_str)][tag] += 1
+                    if not subject_id or subject_id == sid_str:
+                        error_tag_totals[tag] += 1
+
+            for entry in revlog:
+                if not isinstance(entry, dict):
+                    continue
+                uid_raw = entry.get("uid")
+                if not uid_raw:
+                    continue
+                uid_str = str(uid_raw)
+                u_att.add(uid_str)
+                if entry.get("status") == "wrong":
+                    u_wrg.add(uid_str)
+
+            s_sum["totalAttempts"] += len(u_att)
+            s_sum["totalWrongUsers"] += len(u_wrg)
+
+            for uid_str in u_att:
+                attempted_counts[(sid_str, uid_str)] += 1
+            for uid_str in u_wrg:
+                wrong_counts[(sid_str, uid_str)] += 1
+
+        if user_counted:
+            total_users += 1
+
+    seen_subject_q: dict[str, int] = defaultdict(int)
+    items: list[dict] = []
+    for (sid_str, uid_str), w_cnt in wrong_counts.items():
+        if w_cnt < 1:
+            continue
+        seen_subject_q[sid_str] += 1
+        if subject_id and sid_str != subject_id:
+            continue
+        a_cnt = max(w_cnt, attempted_counts.get((sid_str, uid_str), w_cnt))
+        w_score = wilson_lower_bound(w_cnt, a_cnt)
+        item: dict = {
+            "subjectId": sid_str,
+            "uid": uid_str,
+            "attemptedUsers": a_cnt,
+            "wrongUsers": w_cnt,
+            "errorRate": round((w_cnt / a_cnt) * 100),
+            "wilsonScore": round(w_score, 4),
+        }
+        opt_counter = wrong_option_counts.get((sid_str, uid_str))
+        if opt_counter:
+            total_opts = sum(opt_counter.values())
+            top_opt, top_opt_cnt = opt_counter.most_common(1)[0]
+            if total_opts > 0:
+                item["topWrongOption"] = top_opt
+                item["topWrongOptionPct"] = round((top_opt_cnt / total_opts) * 100)
+        tag_counter = error_tag_counts.get((sid_str, uid_str))
+        if tag_counter:
+            item["topErrorTag"] = tag_counter.most_common(1)[0][0]
+            item["errorTagBreakdown"] = dict(tag_counter)
+        items.append(item)
+
+    for sid_str, cnt in seen_subject_q.items():
+        if sid_str in subject_summary:
+            subject_summary[sid_str]["wrongQuestions"] = cnt
+
+    items.sort(key=lambda x: (-x["wilsonScore"], -x["wrongUsers"], -x["errorRate"], x["subjectId"], x["uid"]))
+    bounded_limit = max(1, min(500, int(limit or 100)))
+    items = items[:bounded_limit]
+    for idx, item in enumerate(items, start=1):
+        item["rank"] = idx
+
+    return {
+        "ok": True,
+        "subjectId": subject_id,
+        "totalUsers": total_users,
+        "items": items,
+        "subjectErrorSummary": sorted(
+            subject_summary.values(),
+            key=lambda x: (-x["totalWrongUsers"], -x["wrongQuestions"], x["subjectId"]),
+        ),
+        "errorTagTotals": error_tag_totals,
+        "generatedAt": int(time.time() * 1000),
+    }
 
 
 def compute_crowd_wrong(subject_id: str) -> dict:
@@ -218,8 +784,59 @@ def init_db() -> None:
                 updated_at INTEGER NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
+            CREATE TABLE IF NOT EXISTS bank_overrides (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                subjects_json TEXT NOT NULL,
+                version INTEGER NOT NULL DEFAULT 1,
+                updated_at INTEGER NOT NULL,
+                updated_by TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS system_config (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS admin_audit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                admin_id INTEGER NOT NULL,
+                admin_name TEXT NOT NULL,
+                action TEXT NOT NULL,
+                target TEXT NOT NULL,
+                detail_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
             """
         )
+        _ensure_column(conn, "users", "role", "TEXT NOT NULL DEFAULT 'user'")
+        _ensure_column(conn, "users", "is_banned", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(conn, "users", "last_login_at", "INTEGER NOT NULL DEFAULT 0")
+
+        # Optional env-based admin bootstrap (never hardcode plaintext passwords in source).
+        admin_user = os.environ.get("TIKU_ADMIN_USER", "").strip()
+        admin_pw = os.environ.get("TIKU_ADMIN_PASSWORD", "")
+        if admin_user and admin_pw:
+            now = int(time.time())
+            pw_hash = hash_password(admin_pw)
+            existing = conn.execute("SELECT id FROM users WHERE username = ?", (admin_user,)).fetchone()
+            if existing:
+                uid = int(existing["id"])
+                conn.execute(
+                    "UPDATE users SET password_hash = ?, role = 'admin', is_banned = 0 WHERE id = ?",
+                    (pw_hash, uid),
+                )
+            else:
+                cur = conn.execute(
+                    "INSERT INTO users(username, password_hash, role, is_banned, created_at, last_login_at) VALUES (?, ?, 'admin', 0, ?, 0)",
+                    (admin_user, pw_hash, now),
+                )
+                uid = int(cur.lastrowid)
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO user_state(user_id, progress_json, prefs_json, custom_subjects_json, updated_at)
+                VALUES (?, '{}', 'null', '[]', ?)
+                """,
+                (uid, now),
+            )
 
 
 def hash_password(password: str) -> str:
@@ -581,7 +1198,7 @@ class TikuHandler(BaseHTTPRequestHandler):
         with _db_lock, get_conn() as conn:
             row = conn.execute(
                 """
-                SELECT u.id, u.username, s.expires_at
+                SELECT u.id, u.username, u.role, u.is_banned, s.expires_at
                 FROM sessions s
                 JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = ?
@@ -593,9 +1210,43 @@ class TikuHandler(BaseHTTPRequestHandler):
             if int(row["expires_at"]) < now:
                 conn.execute("DELETE FROM sessions WHERE token_hash = ?", (t_hash,))
                 return None
-            user = {"id": int(row["id"]), "username": str(row["username"])}
+            if int(row["is_banned"] or 0) == 1:
+                conn.execute("DELETE FROM sessions WHERE user_id = ?", (int(row["id"]),))
+                return None
+            user = {
+                "id": int(row["id"]),
+                "username": str(row["username"]),
+                "role": str(row["role"] or "user"),
+                "isBanned": False,
+            }
             self._req_user_id = user["id"]
             return user
+
+    def _require_admin(self) -> dict | None:
+        user = self._get_current_user()
+        if not user:
+            self._send_json(401, {"error": "未登录"})
+            return None
+        if user.get("role") != "admin":
+            self._send_json(403, {"error": "仅管理员可访问此功能"})
+            return None
+        return user
+
+    def _send_binary_file(self, filepath: str, filename: str) -> None:
+        size = os.path.getsize(filepath)
+        self._last_status = 200
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        with open(filepath, "rb") as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
 
     def _make_session_cookie(self, token: str, max_age: int = SESSION_TTL) -> tuple[str, str]:
         val = f"{COOKIE_NAME}={token}; HttpOnly; Secure; SameSite=Lax; Path=/bi/; Max-Age={max_age}"
@@ -617,6 +1268,298 @@ class TikuHandler(BaseHTTPRequestHandler):
         path = parsed.path
         if path == "/api/health":
             return self._send_json(200, {"ok": True, "merge": "lww-v4"})
+
+        if path == "/api/public/config":
+            return self._send_json(200, get_public_config_payload())
+
+        if path == "/api/bank":
+            return self._send_json(200, get_cloud_bank_payload(include_subjects=True))
+
+        if path == "/api/admin/overview":
+            if not self._require_admin():
+                return
+            return self._send_json(200, compute_admin_overview())
+
+        if path == "/api/admin/wrong-rank":
+            if not self._require_admin():
+                return
+            qs = parse_qs(parsed.query)
+            subject_id = (qs.get("subjectId") or [""])[0].strip()
+            try:
+                limit = int((qs.get("limit") or ["100"])[0])
+            except ValueError:
+                limit = 100
+            return self._send_json(200, compute_admin_wrong_rank(subject_id, limit))
+
+        if path == "/api/admin/bank":
+            if not self._require_admin():
+                return
+            return self._send_json(200, get_cloud_bank_payload(include_subjects=True))
+
+        if path == "/api/admin/system":
+            if not self._require_admin():
+                return
+            cfg = get_public_config_payload()
+            try:
+                db_size = os.path.getsize(DB_PATH)
+            except OSError:
+                db_size = 0
+            now_sec = int(time.time())
+            with _db_lock, get_conn() as conn:
+                u_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"])
+                s_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM sessions WHERE expires_at >= ?", (now_sec,)).fetchone()["c"])
+                log_cnt = int(conn.execute("SELECT COUNT(*) AS c FROM admin_audit_logs").fetchone()["c"])
+            return self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "allowRegistration": cfg["allowRegistration"],
+                    "announcement": cfg["announcement"],
+                    "stats": {
+                        "dbSizeBytes": db_size,
+                        "totalUsers": u_cnt,
+                        "activeSessions": s_cnt,
+                        "auditLogCount": log_cnt,
+                        "uptimeSec": max(0, now_sec - SERVER_STARTED_AT),
+                        "serverTime": now_sec,
+                    },
+                },
+            )
+
+        if path == "/api/admin/audit-logs":
+            if not self._require_admin():
+                return
+            qs = parse_qs(parsed.query)
+            action_filter = (qs.get("action") or [""])[0].strip()
+            try:
+                limit = max(1, min(300, int((qs.get("limit") or ["100"])[0])))
+            except ValueError:
+                limit = 100
+            with _db_lock, get_conn() as conn:
+                if action_filter:
+                    rows = conn.execute(
+                        """
+                        SELECT id, admin_id, admin_name, action, target, detail_json, created_at
+                        FROM admin_audit_logs
+                        WHERE action = ?
+                        ORDER BY id DESC
+                        LIMIT ?
+                        """,
+                        (action_filter, limit),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        """
+                        SELECT id, admin_id, admin_name, action, target, detail_json, created_at
+                        FROM admin_audit_logs
+                        ORDER BY id DESC
+                        LIMIT ?
+                        """,
+                        (limit,),
+                    ).fetchall()
+            logs = []
+            for r in rows:
+                try:
+                    detail = json.loads(r["detail_json"])
+                except Exception:
+                    detail = {}
+                logs.append(
+                    {
+                        "id": int(r["id"]),
+                        "adminId": int(r["admin_id"]),
+                        "adminName": str(r["admin_name"]),
+                        "action": str(r["action"]),
+                        "target": str(r["target"]),
+                        "detail": detail,
+                        "createdAt": int(r["created_at"]),
+                    }
+                )
+            return self._send_json(200, {"ok": True, "logs": logs})
+
+        if path == "/api/admin/backup":
+            admin = self._require_admin()
+            if not admin:
+                return
+            ts_str = datetime.now(TZ_CN).strftime("%Y%m%d-%H%M")
+            filename = f"tiku-backup-{ts_str}.db"
+            tmp_fd, tmp_path = tempfile.mkstemp(prefix="tiku-bak-", suffix=".db")
+            os.close(tmp_fd)
+            try:
+                with _db_lock, get_conn() as src_conn:
+                    dst_conn = sqlite3.connect(tmp_path)
+                    try:
+                        src_conn.backup(dst_conn)
+                    finally:
+                        dst_conn.close()
+                write_audit_log(admin, "backup_download", filename)
+                self._send_binary_file(tmp_path, filename)
+            finally:
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+            return
+
+        if path == "/api/admin/users":
+            if not self._require_admin():
+                return
+            qs = parse_qs(parsed.query)
+            q = (qs.get("q") or [""])[0].strip().lower()
+            status_f = (qs.get("status") or ["all"])[0].strip().lower()
+            now_sec = int(time.time())
+            with _db_lock, get_conn() as conn:
+                rows = conn.execute(
+                    """
+                    SELECT u.id, u.username, u.role, u.is_banned, u.created_at, u.last_login_at,
+                           us.progress_json, us.updated_at AS last_sync_at,
+                           (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at >= ?) AS active_sessions
+                    FROM users u
+                    LEFT JOIN user_state us ON us.user_id = u.id
+                    ORDER BY u.id DESC
+                    """,
+                    (now_sec,),
+                ).fetchall()
+            users_out = []
+            for r in rows:
+                username = str(r["username"])
+                role = str(r["role"] or "user")
+                is_banned = bool(r["is_banned"])
+                if q and q not in username.lower():
+                    continue
+                if status_f == "banned" and not is_banned:
+                    continue
+                if status_f == "active" and is_banned:
+                    continue
+                if status_f == "admin" and role != "admin":
+                    continue
+                total_ans = 0
+                total_cor = 0
+                total_wrg = 0
+                try:
+                    pmap = json.loads(r["progress_json"] or "{}")
+                except Exception:
+                    pmap = {}
+                if isinstance(pmap, dict):
+                    for prog in pmap.values():
+                        if not isinstance(prog, dict):
+                            continue
+                        ans = prog.get("answers") if isinstance(prog.get("answers"), dict) else {}
+                        for rec in ans.values():
+                            if not isinstance(rec, dict):
+                                continue
+                            total_ans += 1
+                            st = rec.get("status")
+                            if st == "correct":
+                                total_cor += 1
+                            elif st in ("wrong", "fuzzy"):
+                                total_wrg += 1
+                users_out.append(
+                    {
+                        "id": int(r["id"]),
+                        "username": username,
+                        "role": role,
+                        "isBanned": is_banned,
+                        "createdAt": int(r["created_at"] or 0),
+                        "lastLoginAt": int(r["last_login_at"] or 0),
+                        "lastSyncAt": int(r["last_sync_at"] or 0),
+                        "totalAnswers": total_ans,
+                        "wrongCount": total_wrg,
+                        "accuracyPct": round((total_cor / total_ans) * 100) if total_ans > 0 else 0,
+                        "activeSessions": int(r["active_sessions"] or 0),
+                    }
+                )
+            return self._send_json(200, {"ok": True, "users": users_out})
+
+        m_detail = re.match(r"^/api/admin/users/(\d+)/detail$", path)
+        if m_detail:
+            if not self._require_admin():
+                return
+            target_id = int(m_detail.group(1))
+            with _db_lock, get_conn() as conn:
+                r = conn.execute(
+                    """
+                    SELECT u.id, u.username, u.role, u.is_banned, u.created_at, u.last_login_at,
+                           us.progress_json, us.updated_at AS last_sync_at
+                    FROM users u
+                    LEFT JOIN user_state us ON us.user_id = u.id
+                    WHERE u.id = ?
+                    """,
+                    (target_id,),
+                ).fetchone()
+            if not r:
+                return self._send_json(404, {"error": "用户不存在"})
+            try:
+                pmap = json.loads(r["progress_json"] or "{}")
+            except Exception:
+                pmap = {}
+            subjects_detail = []
+            recent_exams = []
+            if isinstance(pmap, dict):
+                for sid, prog in pmap.items():
+                    if not isinstance(prog, dict):
+                        continue
+                    ans = prog.get("answers") if isinstance(prog.get("answers"), dict) else {}
+                    bms = prog.get("bookmarks") if isinstance(prog.get("bookmarks"), list) else []
+                    exams = prog.get("examHistory") if isinstance(prog.get("examHistory"), list) else []
+                    cor = 0
+                    wrg = 0
+                    last_ts = 0
+                    for rec in ans.values():
+                        if not isinstance(rec, dict):
+                            continue
+                        st = rec.get("status")
+                        if st == "correct":
+                            cor += 1
+                        elif st in ("wrong", "fuzzy"):
+                            wrg += 1
+                        ts_ms = _safe_ts_to_ms(rec.get("updatedAt"))
+                        if ts_ms > last_ts:
+                            last_ts = ts_ms
+                    total = len(ans)
+                    subjects_detail.append(
+                        {
+                            "subjectId": str(sid),
+                            "answered": total,
+                            "correct": cor,
+                            "wrong": wrg,
+                            "accuracyPct": round((cor / total) * 100) if total > 0 else 0,
+                            "bookmarks": len(bms),
+                            "examCount": len(exams),
+                            "lastUpdatedAt": last_ts,
+                        }
+                    )
+                    for ex in exams:
+                        if isinstance(ex, dict):
+                            recent_exams.append(
+                                {
+                                    "id": str(ex.get("id") or ""),
+                                    "subjectId": str(sid),
+                                    "score": ex.get("score", 0),
+                                    "total": ex.get("total", 0),
+                                    "correct": ex.get("correct", 0),
+                                    "wrong": ex.get("wrong", 0),
+                                    "durationSec": ex.get("durationSec", 0),
+                                    "finishedAt": _safe_ts_to_ms(ex.get("finishedAt")),
+                                }
+                            )
+            recent_exams.sort(key=lambda x: -int(x["finishedAt"] or 0))
+            return self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "user": {
+                        "id": int(r["id"]),
+                        "username": str(r["username"]),
+                        "role": str(r["role"] or "user"),
+                        "isBanned": bool(r["is_banned"]),
+                        "createdAt": int(r["created_at"] or 0),
+                        "lastLoginAt": int(r["last_login_at"] or 0),
+                        "lastSyncAt": int(r["last_sync_at"] or 0),
+                    },
+                    "subjects": subjects_detail,
+                    "recentExams": recent_exams[:10],
+                },
+            )
 
         if path == "/api/crowd-wrong":
             user = self._get_current_user()
@@ -681,6 +1624,8 @@ class TikuHandler(BaseHTTPRequestHandler):
         if path == "/api/auth/register":
             if not check_rate_limit(self._client_ip()):
                 return self._send_json(429, {"error": "请求过于频繁，请稍后再试"})
+            if not bool(get_system_config("allowRegistration", True)):
+                return self._send_json(403, {"error": "当前已暂停新用户注册"})
             data, err = self._read_json()
             if err or data is None:
                 return self._send_json(400, {"error": err or "参数错误"})
@@ -695,8 +1640,8 @@ class TikuHandler(BaseHTTPRequestHandler):
             try:
                 with _db_lock, get_conn() as conn:
                     cur = conn.execute(
-                        "INSERT INTO users(username, password_hash, created_at) VALUES (?, ?, ?)",
-                        (username, pw_hash, now),
+                        "INSERT INTO users(username, password_hash, role, is_banned, created_at, last_login_at) VALUES (?, ?, 'user', 0, ?, ?)",
+                        (username, pw_hash, now, now),
                     )
                     uid = int(cur.lastrowid)
                     conn.execute(
@@ -710,9 +1655,10 @@ class TikuHandler(BaseHTTPRequestHandler):
                 return self._send_json(409, {"error": "该用户名已被注册"})
             self._req_user_id = uid
             token = self._create_session(uid)
+            invalidate_admin_caches()
             return self._send_json(
                 201,
-                {"user": {"id": uid, "username": username}},
+                {"user": {"id": uid, "username": username, "role": "user"}},
                 [self._make_session_cookie(token)],
             )
 
@@ -728,17 +1674,22 @@ class TikuHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {"error": "请输入用户名和密码"})
             with _db_lock, get_conn() as conn:
                 row = conn.execute(
-                    "SELECT id, username, password_hash FROM users WHERE username = ?",
+                    "SELECT id, username, password_hash, role, is_banned FROM users WHERE username = ?",
                     (username,),
                 ).fetchone()
             if not row or not verify_password(password, str(row["password_hash"])):
                 return self._send_json(401, {"error": "用户名或密码错误"})
+            if int(row["is_banned"] or 0) == 1:
+                return self._send_json(403, {"error": "该账号已被封禁，请联系管理员"})
             uid = int(row["id"])
+            now = int(time.time())
+            with _db_lock, get_conn() as conn:
+                conn.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (now, uid))
             self._req_user_id = uid
             token = self._create_session(uid)
             return self._send_json(
                 200,
-                {"user": {"id": uid, "username": str(row["username"])}},
+                {"user": {"id": uid, "username": str(row["username"]), "role": str(row["role"] or "user")}},
                 [self._make_session_cookie(token)],
             )
 
@@ -749,7 +1700,208 @@ class TikuHandler(BaseHTTPRequestHandler):
                     conn.execute("DELETE FROM sessions WHERE token_hash = ?", (hash_token(token),))
             return self._send_json(200, {"ok": True}, [self._make_session_cookie("", max_age=0)])
 
+        if path == "/api/admin/users":
+            admin = self._require_admin()
+            if not admin:
+                return
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            username = str(data.get("username", "")).strip()
+            password = str(data.get("password", ""))
+            role = str(data.get("role", "user")).strip()
+            if role not in ("user", "admin"):
+                return self._send_json(400, {"error": "无效的角色"})
+            if not USERNAME_RE.match(username):
+                return self._send_json(400, {"error": "用户名需为 2–32 位中英文、数字、下划线或短横线"})
+            if len(password) < 6 or len(password) > 128:
+                return self._send_json(400, {"error": "密码长度需在 6–128 位之间"})
+            pw_hash = hash_password(password)
+            now = int(time.time())
+            try:
+                with _db_lock, get_conn() as conn:
+                    cur = conn.execute(
+                        "INSERT INTO users(username, password_hash, role, is_banned, created_at, last_login_at) VALUES (?, ?, ?, 0, ?, 0)",
+                        (username, pw_hash, role, now),
+                    )
+                    uid = int(cur.lastrowid)
+                    conn.execute(
+                        """
+                        INSERT INTO user_state(user_id, progress_json, prefs_json, custom_subjects_json, updated_at)
+                        VALUES (?, '{}', 'null', '[]', ?)
+                        """,
+                        (uid, now),
+                    )
+            except sqlite3.IntegrityError:
+                return self._send_json(409, {"error": "该用户名已被注册"})
+            write_audit_log(admin, "user_create", username, {"userId": uid, "role": role})
+            invalidate_admin_caches()
+            return self._send_json(201, {"ok": True, "user": {"id": uid, "username": username, "role": role}})
+
+        m_ban = re.match(r"^/api/admin/users/(\d+)/ban$", path)
+        if m_ban:
+            admin = self._require_admin()
+            if not admin:
+                return
+            target_id = int(m_ban.group(1))
+            if target_id == int(admin["id"]):
+                return self._send_json(400, {"error": "不能封禁当前管理员自己"})
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            banned = 1 if bool(data.get("banned")) else 0
+            with _db_lock, get_conn() as conn:
+                row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "用户不存在"})
+                conn.execute("UPDATE users SET is_banned = ? WHERE id = ?", (banned, target_id))
+                if banned == 1:
+                    conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_id,))
+            write_audit_log(admin, "user_ban" if banned else "user_unban", str(row["username"]), {"userId": target_id})
+            invalidate_admin_caches()
+            return self._send_json(200, {"ok": True, "isBanned": bool(banned)})
+
+        m_pw = re.match(r"^/api/admin/users/(\d+)/reset-password$", path)
+        if m_pw:
+            admin = self._require_admin()
+            if not admin:
+                return
+            target_id = int(m_pw.group(1))
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            new_pw = str(data.get("password", ""))
+            if len(new_pw) < 6 or len(new_pw) > 128:
+                return self._send_json(400, {"error": "新密码长度需在 6–128 位之间"})
+            pw_hash = hash_password(new_pw)
+            with _db_lock, get_conn() as conn:
+                row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "用户不存在"})
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (pw_hash, target_id))
+                if target_id != int(admin["id"]):
+                    conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_id,))
+            write_audit_log(admin, "password_reset", str(row["username"]), {"userId": target_id})
+            return self._send_json(200, {"ok": True})
+
+        m_role = re.match(r"^/api/admin/users/(\d+)/role$", path)
+        if m_role:
+            admin = self._require_admin()
+            if not admin:
+                return
+            target_id = int(m_role.group(1))
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            role = str(data.get("role", "")).strip()
+            if role not in ("user", "admin"):
+                return self._send_json(400, {"error": "无效的角色"})
+            if target_id == int(admin["id"]) and role != "admin":
+                return self._send_json(400, {"error": "不能取消当前管理员自己的权限"})
+            with _db_lock, get_conn() as conn:
+                row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "用户不存在"})
+                conn.execute("UPDATE users SET role = ? WHERE id = ?", (role, target_id))
+            write_audit_log(admin, "role_change", str(row["username"]), {"userId": target_id, "role": role})
+            invalidate_admin_caches()
+            return self._send_json(200, {"ok": True, "role": role})
+
+        m_reset = re.match(r"^/api/admin/users/(\d+)/reset-progress$", path)
+        if m_reset:
+            admin = self._require_admin()
+            if not admin:
+                return
+            target_id = int(m_reset.group(1))
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            subject_id = str(data.get("subjectId", "all")).strip() or "all"
+            now_ms = int(time.time() * 1000)
+            with _db_lock, get_conn() as conn:
+                u_row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
+                if not u_row:
+                    return self._send_json(404, {"error": "用户不存在"})
+                s_row = conn.execute("SELECT progress_json FROM user_state WHERE user_id = ?", (target_id,)).fetchone()
+                try:
+                    pmap = json.loads(s_row["progress_json"]) if s_row else {}
+                except Exception:
+                    pmap = {}
+                if not isinstance(pmap, dict):
+                    pmap = {}
+                empty_prog = {
+                    "answers": {},
+                    "bookmarks": [],
+                    "bookmarksUpdatedAt": now_ms,
+                    "examHistory": [],
+                    "round": 1,
+                    "roundHistory": [],
+                    "clearedAt": now_ms,
+                    "hardResetAt": now_ms,
+                }
+                if subject_id == "all":
+                    for sid in list(pmap.keys()):
+                        pmap[sid] = dict(empty_prog)
+                else:
+                    pmap[subject_id] = dict(empty_prog)
+                conn.execute(
+                    """
+                    INSERT INTO user_state(user_id, progress_json, prefs_json, custom_subjects_json, updated_at)
+                    VALUES (?, ?, 'null', '[]', ?)
+                    ON CONFLICT(user_id) DO UPDATE SET
+                        progress_json = excluded.progress_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (target_id, json.dumps(pmap, ensure_ascii=False), now_ms),
+                )
+            write_audit_log(admin, "progress_reset", str(u_row["username"]), {"userId": target_id, "subjectId": subject_id})
+            invalidate_admin_caches()
+            return self._send_json(200, {"ok": True})
+
+        if path == "/api/admin/bank/reset":
+            admin = self._require_admin()
+            if not admin:
+                return
+            with _db_lock, get_conn() as conn:
+                conn.execute("DELETE FROM bank_overrides WHERE id = 1")
+            write_audit_log(admin, "bank_reset", "default")
+            invalidate_admin_caches()
+            return self._send_json(200, {"ok": True})
+
         return self._send_json(404, {"error": "接口不存在"})
+
+    def do_DELETE(self) -> None:
+        path = urlparse(self.path).path
+        t0 = self._init_write_ctx()
+        try:
+            if not self._check_origin():
+                return
+            m_del = re.match(r"^/api/admin/users/(\d+)$", path)
+            if m_del:
+                admin = self._require_admin()
+                if not admin:
+                    return
+                target_id = int(m_del.group(1))
+                if target_id == int(admin["id"]):
+                    return self._send_json(400, {"error": "不能删除当前管理员自己"})
+                with _db_lock, get_conn() as conn:
+                    row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
+                    if not row:
+                        return self._send_json(404, {"error": "用户不存在"})
+                    conn.execute("DELETE FROM users WHERE id = ?", (target_id,))
+                write_audit_log(admin, "user_delete", str(row["username"]), {"userId": target_id})
+                invalidate_admin_caches()
+                return self._send_json(200, {"ok": True})
+            return self._send_json(404, {"error": "接口不存在"})
+        finally:
+            emit_write_log(
+                "DELETE",
+                path,
+                self._last_status,
+                self._req_user_id,
+                self._req_bytes,
+                (time.monotonic() - t0) * 1000,
+            )
 
     def do_PUT(self) -> None:
         path = urlparse(self.path).path
@@ -814,7 +1966,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                         now,
                     ),
                 )
-            invalidate_crowd_cache()
+            invalidate_admin_caches()
             return self._send_json(
                 200,
                 {
@@ -827,6 +1979,69 @@ class TikuHandler(BaseHTTPRequestHandler):
                     },
                 },
             )
+
+        if path == "/api/admin/bank":
+            admin = self._require_admin()
+            if not admin:
+                return
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            subjects, v_err = validate_bank_subjects(data.get("subjects"))
+            if v_err or subjects is None:
+                return self._send_json(400, {"error": v_err or "题库校验失败"})
+            now_ms = int(time.time() * 1000)
+            total_q = sum(len(s.get("questions") or []) for s in subjects)
+            with _db_lock, get_conn() as conn:
+                cur_row = conn.execute("SELECT version FROM bank_overrides WHERE id = 1").fetchone()
+                new_ver = (int(cur_row["version"]) + 1) if cur_row else 1
+                conn.execute(
+                    """
+                    INSERT INTO bank_overrides(id, subjects_json, version, updated_at, updated_by)
+                    VALUES (1, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        subjects_json = excluded.subjects_json,
+                        version = excluded.version,
+                        updated_at = excluded.updated_at,
+                        updated_by = excluded.updated_by
+                    """,
+                    (json.dumps(subjects, ensure_ascii=False), new_ver, now_ms, str(admin["username"])),
+                )
+            write_audit_log(admin, "bank_update", f"v{new_ver}", {"subjects": len(subjects), "questions": total_q})
+            invalidate_admin_caches()
+            return self._send_json(
+                200,
+                {"ok": True, "version": new_ver, "updatedAt": now_ms, "updatedBy": str(admin["username"])},
+            )
+
+        if path == "/api/admin/system":
+            admin = self._require_admin()
+            if not admin:
+                return
+            data, err = self._read_json()
+            if err or data is None:
+                return self._send_json(400, {"error": err or "参数错误"})
+            changes = {}
+            if "allowRegistration" in data:
+                val = bool(data.get("allowRegistration"))
+                set_system_config("allowRegistration", val)
+                changes["allowRegistration"] = val
+            if isinstance(data.get("announcement"), dict):
+                raw_ann = data["announcement"]
+                tone = str(raw_ann.get("tone") or "info")
+                if tone not in ("info", "warning", "success"):
+                    tone = "info"
+                ann_obj = {
+                    "enabled": bool(raw_ann.get("enabled")),
+                    "text": str(raw_ann.get("text") or "").strip()[:300],
+                    "tone": tone,
+                    "updatedAt": int(time.time() * 1000),
+                }
+                set_system_config("announcement", ann_obj)
+                changes["announcement"] = ann_obj
+            write_audit_log(admin, "system_update", "config", changes)
+            invalidate_admin_caches()
+            return self._send_json(200, get_public_config_payload())
 
         return self._send_json(404, {"error": "接口不存在"})
 

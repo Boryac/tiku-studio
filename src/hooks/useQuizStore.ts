@@ -12,7 +12,7 @@ import type {
   SubjectProgress,
   UserPrefs,
 } from '../types/quiz';
-import { pullCloudState, pushCloudState, type AuthUser } from '../utils/api';
+import { fetchCloudBank, pullCloudState, pushCloudState, type AuthUser } from '../utils/api';
 import {
   getDueCount,
   isLeechTriggered,
@@ -167,19 +167,36 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 }
 
 export function useQuizStore(user: AuthUser | null) {
+  const [baseSubjects, setBaseSubjects] = useState<SubjectBank[]>(() => rawSubjects as SubjectBank[]);
   const [customSubjects, setCustomSubjects] = useState<SubjectBank[]>(() =>
     safeParse<SubjectBank[]>(localStorage.getItem(STORAGE_CUSTOM_KEY), [])
   );
 
   const subjects = useMemo<SubjectBank[]>(
-    () => [...(rawSubjects as SubjectBank[]), ...customSubjects],
-    [customSubjects]
+    () => [...baseSubjects, ...customSubjects],
+    [baseSubjects, customSubjects]
   );
 
   const [progressMap, setProgressMap] = useState<Record<string, SubjectProgress>>(() => {
     const raw = safeParse<Record<string, SubjectProgress>>(localStorage.getItem(STORAGE_PROGRESS_KEY), {});
     return migrateProgressMap(rawSubjects as SubjectBank[], raw).migrated;
   });
+
+  useEffect(() => {
+    let alive = true;
+    fetchCloudBank()
+      .then((res) => {
+        if (!alive || !res.hasOverride || !Array.isArray(res.subjects) || res.subjects.length === 0) return;
+        setBaseSubjects(res.subjects);
+        setProgressMap((prev) => migrateProgressMap([...res.subjects!, ...stateRef.current.customSubjects], prev).migrated);
+      })
+      .catch(() => {
+        // Keep bundled subjects when offline
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const [prefs, setPrefs] = useState<UserPrefs>(() => {
     const v2 = safeParse<Partial<UserPrefs>>(localStorage.getItem(STORAGE_PREFS_KEY), {});
@@ -239,7 +256,7 @@ export function useQuizStore(user: AuthUser | null) {
       const mergedCustom = Array.isArray(incoming.customSubjects)
         ? incoming.customSubjects
         : stateRef.current.customSubjects;
-      const allSubs = [...(rawSubjects as SubjectBank[]), ...mergedCustom];
+      const allSubs = [...baseSubjects, ...mergedCustom];
       if (Array.isArray(incoming.customSubjects)) setCustomSubjects(mergedCustom);
       if (incoming.progressMap) {
         setProgressMap(migrateProgressMap(allSubs, incoming.progressMap).migrated);
@@ -249,7 +266,7 @@ export function useQuizStore(user: AuthUser | null) {
         suppressPushRef.current = false;
       }, 150);
     },
-    []
+    [baseSubjects]
   );
 
   const clearRetryTimer = useCallback(() => {

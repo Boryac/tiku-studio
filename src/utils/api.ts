@@ -3,6 +3,29 @@ import type { CrowdWrongResponse, SubjectBank, SubjectProgress, UserPrefs } from
 export interface AuthUser {
   id: number;
   username: string;
+  role?: 'admin' | 'user';
+}
+
+export interface PublicAnnouncement {
+  enabled: boolean;
+  text: string;
+  tone: 'info' | 'warning' | 'success';
+  updatedAt: number;
+}
+
+export interface PublicConfig {
+  ok: boolean;
+  allowRegistration: boolean;
+  announcement: PublicAnnouncement;
+}
+
+export interface CloudBankResponse {
+  ok: boolean;
+  hasOverride: boolean;
+  version: number;
+  updatedAt: number;
+  updatedBy: string;
+  subjects: SubjectBank[] | null;
 }
 
 export interface CloudSyncPayload {
@@ -90,4 +113,12 @@ export async function pushCloudState(payload: Omit<CloudSyncPayload, 'updatedAt'
 
 export async function fetchCrowdWrong(subjectId: string): Promise<CrowdWrongResponse> {
   return request<CrowdWrongResponse>(`/crowd-wrong?subjectId=${encodeURIComponent(subjectId)}`);
+}
+
+export async function fetchPublicConfig(): Promise<PublicConfig> {
+  return request<PublicConfig>('/public/config');
+}
+
+export async function fetchCloudBank(): Promise<CloudBankResponse> {
+  return request<CloudBankResponse>('/bank');
 }

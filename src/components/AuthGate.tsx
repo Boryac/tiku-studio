@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Cloud, Loader2, Lock, User } from 'lucide-react';
-import { loginAccount, registerAccount, type AuthUser } from '../utils/api';
+import { fetchPublicConfig, loginAccount, registerAccount, type AuthUser } from '../utils/api';
 import { soundSynth } from '../utils/soundSynth';
 import { BrandLogo } from './BrandLogo';
 
@@ -16,6 +16,23 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [confirmPw, setConfirmPw] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allowRegistration, setAllowRegistration] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    fetchPublicConfig()
+      .then((cfg) => {
+        if (!alive) return;
+        setAllowRegistration(cfg.allowRegistration);
+        if (!cfg.allowRegistration) setTab('login');
+      })
+      .catch(() => {
+        // Default open on transient network issue
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,12 +112,14 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
           </button>
           <button
             type="button"
+            disabled={!allowRegistration}
             onClick={() => {
+              if (!allowRegistration) return;
               soundSynth.click();
               setTab('register');
               setError(null);
             }}
-            className="relative py-2 rounded-full text-[13px] font-bold cursor-pointer transition-colors"
+            className="relative py-2 rounded-full text-[13px] font-bold cursor-pointer transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
             style={{ color: tab === 'register' ? '#0B0D14' : 'var(--borv-ink-secondary)' }}
           >
             {tab === 'register' && (
@@ -111,9 +130,18 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 style={{ background: 'var(--borv-lime)' }}
               />
             )}
-            <span className="relative z-10">注册新账号</span>
+            <span className="relative z-10">{allowRegistration ? '注册新账号' : '注册已暂停'}</span>
           </button>
         </div>
+
+        {!allowRegistration && (
+          <div
+            className="px-3.5 py-2 rounded-[14px] text-[12.5px] font-medium"
+            style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+          >
+            管理员当前已暂停新用户注册，请使用已有账号登录。
+          </div>
+        )}
 
         {error && (
           <div
