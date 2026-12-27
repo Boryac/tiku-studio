@@ -842,32 +842,6 @@ export default function App() {
   const formatTimer = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
-  if (authState === 'checking') {
-    return (
-      <div className="relative min-h-[100dvh] w-full flex items-center justify-center">
-        <canvas ref={canvasRef} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-0" />
-        <div className="relative z-10 borv-glass px-6 py-4 flex items-center gap-3">
-          <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein)' }} />
-          <span className="text-[14px] font-semibold">正在验证登录状态…</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (authState === 'unauthenticated' || !user) {
-    return (
-      <div className="relative min-h-[100dvh] w-full">
-        <canvas ref={canvasRef} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-0" />
-        <AuthGate
-          onAuthenticated={(u) => {
-            setUser(u);
-            setAuthState('authenticated');
-          }}
-        />
-      </div>
-    );
-  }
-
   const crowdMap = useMemo(() => {
     const m = new Map<string, CrowdWrongItem>();
     if (crowdData?.items) {
@@ -927,6 +901,32 @@ export default function App() {
       cancelled = true;
     };
   }, [authState, mode, wrongSource, activeSubject.id, sectionFilter, crowdOnlyUnmastered]);
+
+  if (authState === 'checking') {
+    return (
+      <div className="relative min-h-[100dvh] w-full flex items-center justify-center">
+        <canvas ref={canvasRef} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-0" />
+        <div className="relative z-10 borv-glass px-6 py-4 flex items-center gap-3">
+          <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein)' }} />
+          <span className="text-[14px] font-semibold">正在验证登录状态…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (authState === 'unauthenticated' || !user) {
+    return (
+      <div className="relative min-h-[100dvh] w-full">
+        <canvas ref={canvasRef} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-0" />
+        <AuthGate
+          onAuthenticated={(u) => {
+            setUser(u);
+            setAuthState('authenticated');
+          }}
+        />
+      </div>
+    );
+  }
 
   const currentQuestion = activeList[currentIndex];
   const isCurrentBookmarked = currentQuestion ? activeProgress.bookmarks.includes(currentQuestion.uid) : false;
