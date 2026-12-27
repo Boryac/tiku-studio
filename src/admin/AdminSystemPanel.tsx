@@ -225,7 +225,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
             disabled={downloading}
             onClick={handleDownloadBackup}
             className="w-full py-3 rounded-full text-[13.5px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
-            style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}
+            style={{ background: 'var(--admin-mint-bg)', color: 'var(--admin-mint-ink)' }}
           >
             <Download size={16} /> {downloading ? '正在打包快照…' : '一键下载完整数据库备份 (.db)'}
           </button>

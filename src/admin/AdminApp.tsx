@@ -124,19 +124,31 @@ export default function AdminApp() {
   };
 
   const themeVars = {
-    ['--admin-bg' as string]: dark ? '#0B0D14' : '#EEF2F9',
+    ['--admin-bg' as string]: dark ? '#0B0D14' : '#EBF2FB',
     ['--admin-card' as string]: dark ? '#141927' : '#FFFFFF',
-    ['--admin-subtle' as string]: dark ? 'rgba(255,255,255,0.06)' : '#F4F7FC',
-    ['--admin-border' as string]: dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.06)',
+    ['--admin-subtle' as string]: dark ? 'rgba(255,255,255,0.06)' : '#F3F7FD',
+    ['--admin-border' as string]: dark ? 'rgba(255,255,255,0.09)' : 'rgba(226,232,240,0.85)',
+    ['--admin-card-border' as string]: dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.95)',
     ['--admin-shadow' as string]: dark
-      ? '0 14px 36px -12px rgba(0,0,0,0.45)'
-      : '0 10px 30px -14px rgba(15,23,42,0.09)',
+      ? '0 16px 40px -16px rgba(0,0,0,0.55)'
+      : '0 14px 36px -14px rgba(30,64,175,0.11)',
+    ['--admin-blue-grad' as string]: 'linear-gradient(135deg, #2E7BFF 0%, #1A5CFF 100%)',
+    ['--admin-blue-glow' as string]: '0 8px 22px -6px rgba(26,92,255,0.45)',
+    ['--admin-mint-bg' as string]: dark ? 'rgba(34,197,94,0.18)' : '#DCFCE7',
+    ['--admin-mint-ink' as string]: dark ? '#4ADE80' : '#15803D',
+    ['--admin-mint-dot' as string]: '#22C55E',
   } as React.CSSProperties;
 
   if (!authChecked) {
     return (
-      <div style={themeVars} className="min-h-screen flex items-center justify-center bg-[var(--admin-bg)]">
-        <Loader2 size={24} className="animate-spin" style={{ color: '#1D5BFF' }} />
+      <div
+        style={{
+          ...themeVars,
+          background: dark ? '#0B0D14' : 'linear-gradient(155deg, #E7EFFA 0%, #F2F6FC 48%, #E4EEFA 100%)',
+        }}
+        className="min-h-screen flex items-center justify-center"
+      >
+        <Loader2 size={24} className="animate-spin" style={{ color: '#1A5CFF' }} />
       </div>
     );
   }
@@ -160,45 +172,41 @@ export default function AdminApp() {
     <div
       style={{
         ...themeVars,
-        background:
-          dark
-            ? 'radial-gradient(circle at 12% 0%, rgba(29,91,255,0.16), transparent 36%), var(--admin-bg)'
-            : 'radial-gradient(circle at 12% 0%, rgba(29,91,255,0.07), transparent 36%), radial-gradient(circle at 90% 10%, rgba(16,185,129,0.05), transparent 30%), var(--admin-bg)',
+        background: dark
+          ? 'radial-gradient(circle at 15% 0%, rgba(46,123,255,0.16), transparent 38%), #0B0D14'
+          : 'linear-gradient(155deg, #E7EFFA 0%, #F2F6FC 48%, #E4EEFA 100%)',
       }}
       className="min-h-screen w-full"
     >
       <Toaster position="top-center" richColors />
 
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 flex flex-col gap-5">
-        {/* VECTRA-style Top Floating Translucent Pill Navbar */}
-        <header
-          className="sticky top-3 z-40 px-4 py-2.5 rounded-full flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap"
-          style={{
-            background: dark ? 'rgba(20,25,39,0.78)' : 'rgba(255,255,255,0.78)',
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-            border: '1px solid var(--admin-border)',
-            boxShadow: 'var(--admin-shadow)',
-          }}
-        >
-          {/* Brand */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-7 py-5 flex flex-col gap-6">
+        {/* VECTRA 3-Part Floating Top Navigation */}
+        <header className="sticky top-4 z-40 flex items-center justify-between gap-4 flex-wrap lg:flex-nowrap">
+          {/* Left: Minimalist Wordmark directly on canvas */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <BrandLogo size={32} className="rounded-[10px]" />
-            <div className="leading-tight">
-              <div className="text-[14.5px] font-bold tracking-tight" style={{ color: 'var(--borv-ink)' }}>
-                TIKU ADMIN
-              </div>
-              <div className="text-[10.5px] hidden sm:block" style={{ color: 'var(--borv-ink-muted)' }}>
-                后台管理与数据中心
-              </div>
-            </div>
+            <BrandLogo size={32} className="rounded-[10px] shadow-sm" />
+            <span
+              className="text-[16px] font-extrabold tracking-[0.08em] uppercase"
+              style={{ color: dark ? '#F4F6FB' : '#0F172A' }}
+            >
+              TIKU ADMIN
+            </span>
           </div>
 
-          {/* Center Pill Tabs */}
-          <nav className="order-3 lg:order-2 w-full lg:w-auto overflow-x-auto no-scrollbar">
+          {/* Center: Standalone Floating Translucent Pill Dock */}
+          <nav className="order-3 lg:order-2 w-full lg:w-auto overflow-x-auto no-scrollbar flex justify-start lg:justify-center">
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-full min-w-max"
-              style={{ background: 'var(--admin-subtle)' }}
+              className="inline-flex items-center gap-1 p-1.5 rounded-full min-w-max"
+              style={{
+                background: dark ? 'rgba(20,25,39,0.78)' : 'rgba(255,255,255,0.82)',
+                backdropFilter: 'blur(20px) saturate(160%)',
+                WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+                border: '1px solid var(--admin-card-border)',
+                boxShadow: dark
+                  ? '0 10px 28px -10px rgba(0,0,0,0.5)'
+                  : '0 8px 24px -8px rgba(30,64,175,0.13)',
+              }}
             >
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -208,11 +216,11 @@ export default function AdminApp() {
                     key={item.key}
                     type="button"
                     onClick={() => setTab(item.key)}
-                    className="px-3.5 py-1.5 rounded-full text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
+                    className="px-4 py-2 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
                     style={{
-                      background: active ? '#1D5BFF' : 'transparent',
-                      color: active ? '#FFFFFF' : 'var(--borv-ink-secondary)',
-                      boxShadow: active ? '0 4px 12px -4px rgba(29,91,255,0.45)' : 'none',
+                      background: active ? 'var(--admin-blue-grad)' : 'transparent',
+                      color: active ? '#FFFFFF' : dark ? 'rgba(244,246,251,0.72)' : '#475569',
+                      boxShadow: active ? 'var(--admin-blue-glow)' : 'none',
                     }}
                   >
                     <Icon size={14} />
@@ -223,39 +231,64 @@ export default function AdminApp() {
             </div>
           </nav>
 
-          {/* Right Controls */}
-          <div className="order-2 lg:order-3 flex items-center gap-1.5 shrink-0">
+          {/* Right: Separate Floating Circular Utility Buttons + User Pill */}
+          <div className="order-2 lg:order-3 flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => void refreshData()}
               disabled={loading}
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-              style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink-secondary)' }}
+              className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+              style={{
+                background: dark ? 'rgba(20,25,39,0.82)' : 'rgba(255,255,255,0.9)',
+                border: '1px solid var(--admin-card-border)',
+                color: dark ? '#F4F6FB' : '#334155',
+                boxShadow: 'var(--admin-shadow)',
+              }}
               title="刷新数据"
             >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
             </button>
             <button
               type="button"
               onClick={() => setDark((v) => !v)}
-              className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-              style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink-secondary)' }}
+              className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+              style={{
+                background: dark ? 'rgba(20,25,39,0.82)' : 'rgba(255,255,255,0.9)',
+                border: '1px solid var(--admin-card-border)',
+                color: dark ? '#F4F6FB' : '#334155',
+                boxShadow: 'var(--admin-shadow)',
+              }}
               title="切换深浅色"
             >
-              {dark ? <Sun size={14} /> : <Moon size={14} />}
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <a
               href="/bi/"
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-bold no-underline"
-              style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink)' }}
+              className="hidden sm:inline-flex items-center gap-1 h-9 px-3.5 rounded-full text-[12.5px] font-bold no-underline transition-transform active:scale-95"
+              style={{
+                background: dark ? 'rgba(20,25,39,0.82)' : 'rgba(255,255,255,0.9)',
+                border: '1px solid var(--admin-card-border)',
+                color: dark ? '#F4F6FB' : '#1E293B',
+                boxShadow: 'var(--admin-shadow)',
+              }}
             >
               刷题页 <ArrowUpRight size={13} />
             </a>
             <div
-              className="pl-2.5 pr-1.5 py-1 rounded-full flex items-center gap-2"
-              style={{ background: 'var(--admin-subtle)' }}
+              className="h-9 pl-1.5 pr-1.5 rounded-full flex items-center gap-2"
+              style={{
+                background: dark ? 'rgba(20,25,39,0.82)' : 'rgba(255,255,255,0.92)',
+                border: '1px solid var(--admin-card-border)',
+                boxShadow: 'var(--admin-shadow)',
+              }}
             >
-              <span className="text-[12px] font-bold" style={{ color: 'var(--borv-ink)' }}>
+              <span
+                className="w-6 h-6 rounded-full text-[11px] font-extrabold text-white flex items-center justify-center shrink-0"
+                style={{ background: 'var(--admin-blue-grad)' }}
+              >
+                {adminUser.username.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="text-[12.5px] font-bold hidden sm:inline" style={{ color: dark ? '#F4F6FB' : '#0F172A' }}>
                 {adminUser.username}
               </span>
               <button
@@ -274,8 +307,8 @@ export default function AdminApp() {
         {/* Main Content */}
         <main className="pb-10">
           {!overview && tab === 'overview' ? (
-            <div className="py-20 flex flex-col items-center gap-3 text-[13.5px]" style={{ color: 'var(--borv-ink-muted)' }}>
-              <Loader2 size={24} className="animate-spin" style={{ color: '#1D5BFF' }} />
+            <div className="py-24 flex flex-col items-center gap-3 text-[13.5px]" style={{ color: dark ? 'rgba(244,246,251,0.58)' : '#64748B' }}>
+              <Loader2 size={24} className="animate-spin" style={{ color: '#1A5CFF' }} />
               正在汇总全站数据…
             </div>
           ) : (

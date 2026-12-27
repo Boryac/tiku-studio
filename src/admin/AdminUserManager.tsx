@@ -173,8 +173,9 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
                 onClick={() => setStatus(key)}
                 className="px-3.5 py-1.5 rounded-full text-[12px] font-bold cursor-pointer"
                 style={{
-                  background: status === key ? '#1D5BFF' : 'transparent',
+                  background: status === key ? 'var(--admin-blue-grad)' : 'transparent',
                   color: status === key ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                  boxShadow: status === key ? 'var(--admin-blue-glow)' : 'none',
                 }}
               >
                 {label}

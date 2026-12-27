@@ -320,8 +320,9 @@ export function AdminBankManager({
                 onClick={() => setActiveSubjectId(s.id)}
                 className="px-3.5 py-1.5 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors"
                 style={{
-                  background: activeSubject?.id === s.id ? '#1D5BFF' : 'var(--admin-subtle)',
+                  background: activeSubject?.id === s.id ? 'var(--admin-blue-grad)' : 'var(--admin-subtle)',
                   color: activeSubject?.id === s.id ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                  boxShadow: activeSubject?.id === s.id ? 'var(--admin-blue-glow)' : 'none',
                 }}
               >
                 {s.shortName || s.name} ({s.questions.length})

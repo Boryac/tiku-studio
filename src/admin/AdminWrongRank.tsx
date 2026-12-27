@@ -246,8 +246,9 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
                   onClick={() => setSortBy(key)}
                   className="px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer"
                   style={{
-                    background: sortBy === key ? '#1D5BFF' : 'transparent',
+                    background: sortBy === key ? 'var(--admin-blue-grad)' : 'transparent',
                     color: sortBy === key ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                    boxShadow: sortBy === key ? 'var(--admin-blue-glow)' : 'none',
                   }}
                 >
                   {label}
