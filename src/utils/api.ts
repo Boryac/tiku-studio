@@ -1,4 +1,4 @@
-import type { SubjectBank, SubjectProgress, UserPrefs } from '../types/quiz';
+import type { CrowdWrongResponse, SubjectBank, SubjectProgress, UserPrefs } from '../types/quiz';
 
 export interface AuthUser {
   id: number;
@@ -86,4 +86,8 @@ export async function pushCloudState(payload: Omit<CloudSyncPayload, 'updatedAt'
     method: 'PUT',
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchCrowdWrong(subjectId: string): Promise<CrowdWrongResponse> {
+  return request<CrowdWrongResponse>(`/crowd-wrong?subjectId=${encodeURIComponent(subjectId)}`);
 }

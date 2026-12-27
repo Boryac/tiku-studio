@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -9,10 +10,10 @@ import sqlite3
 import sys
 import threading
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 HOST = os.environ.get("TIKU_HOST", "127.0.0.1")
 PORT = int(os.environ.get("TIKU_PORT", "4310"))
@@ -28,6 +29,159 @@ USERNAME_RE = re.compile(r"^[\w\-\u4e00-\u9fa5]{2,32}$")
 _db_lock = threading.Lock()
 _rate_lock = threading.Lock()
 _rate_buckets: dict[str, list[float]] = defaultdict(list)
+_crowd_lock = threading.Lock()
+_crowd_cache: dict[str, tuple[float, dict]] = {}
+CROWD_CACHE_TTL = 30.0
+VALID_ERROR_TAGS = frozenset({"concept", "formula", "misread", "careless"})
+
+
+def wilson_lower_bound(wrong: int, total: int, z: float = 1.28) -> float:
+    """Wilson score lower bound for ranking error-prone items across deduplicated users."""
+    if total <= 0 or wrong <= 0:
+        return 0.0
+    p = min(1.0, wrong / total)
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = p + z2 / (2.0 * total)
+    margin = z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)
+    return max(0.0, (center - margin) / denom)
+
+
+def _normalize_wrong_option(raw: object) -> str | None:
+    if not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    if not s or s in ("未作答", "未掌握"):
+        return None
+    if s in ("对", "错"):
+        return s
+    # Match single/multiple choice letters A-F only
+    letters = sorted(set(ch for ch in s.upper() if ch in "ABCDEF"))
+    if letters and len(s) <= 8 and all(ch.upper() in "ABCDEF ,、;；" for ch in s):
+        return "".join(letters)
+    return None
+
+
+def invalidate_crowd_cache() -> None:
+    with _crowd_lock:
+        _crowd_cache.clear()
+
+
+def compute_crowd_wrong(subject_id: str) -> dict:
+    """Aggregate anonymous per-subject error-prone statistics across all users."""
+    now_mono = time.monotonic()
+    with _crowd_lock:
+        cached = _crowd_cache.get(subject_id)
+        if cached and (now_mono - cached[0]) < CROWD_CACHE_TTL:
+            return cached[1]
+
+    with _db_lock, get_conn() as conn:
+        rows = conn.execute("SELECT progress_json FROM user_state").fetchall()
+
+    total_users = 0
+    attempted_counts: dict[str, int] = defaultdict(int)
+    wrong_counts: dict[str, int] = defaultdict(int)
+    wrong_option_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    error_tag_counts: dict[str, Counter[str]] = defaultdict(Counter)
+
+    for row in rows:
+        try:
+            progress_map = json.loads(row["progress_json"])
+        except Exception:
+            continue
+        if not isinstance(progress_map, dict):
+            continue
+        prog = progress_map.get(subject_id)
+        if not isinstance(prog, dict):
+            continue
+
+        answers = prog.get("answers") if isinstance(prog.get("answers"), dict) else {}
+        revlog = prog.get("revlog") if isinstance(prog.get("revlog"), list) else []
+
+        user_attempted: set[str] = set()
+        user_wrong: set[str] = set()
+        user_has_activity = False
+
+        for uid, rec in answers.items():
+            if not isinstance(rec, dict):
+                continue
+            uid_str = str(uid)
+            user_attempted.add(uid_str)
+            user_has_activity = True
+            status = rec.get("status")
+            is_wrong_now = (
+                status in ("wrong", "fuzzy")
+                or rec.get("inWrongBook") is True
+                or rec.get("confidence") == "guess"
+            )
+            if is_wrong_now:
+                user_wrong.add(uid_str)
+            if status in ("wrong", "fuzzy"):
+                opt = _normalize_wrong_option(rec.get("userAnswer"))
+                if opt:
+                    wrong_option_counts[uid_str][opt] += 1
+            tag = rec.get("errorTag")
+            if isinstance(tag, str) and tag in VALID_ERROR_TAGS:
+                error_tag_counts[uid_str][tag] += 1
+
+        for entry in revlog:
+            if not isinstance(entry, dict):
+                continue
+            uid_raw = entry.get("uid")
+            if not uid_raw:
+                continue
+            uid_str = str(uid_raw)
+            user_attempted.add(uid_str)
+            user_has_activity = True
+            if entry.get("status") == "wrong":
+                user_wrong.add(uid_str)
+
+        if user_has_activity:
+            total_users += 1
+        for uid_str in user_attempted:
+            attempted_counts[uid_str] += 1
+        for uid_str in user_wrong:
+            wrong_counts[uid_str] += 1
+
+    items: list[dict] = []
+    for uid_str, w_cnt in wrong_counts.items():
+        if w_cnt < 1:
+            continue
+        a_cnt = max(w_cnt, attempted_counts.get(uid_str, w_cnt))
+        w_score = wilson_lower_bound(w_cnt, a_cnt)
+        item: dict = {
+            "uid": uid_str,
+            "attemptedUsers": a_cnt,
+            "wrongUsers": w_cnt,
+            "errorRate": round((w_cnt / a_cnt) * 100),
+            "wilsonScore": round(w_score, 4),
+        }
+        opt_counter = wrong_option_counts.get(uid_str)
+        if opt_counter:
+            total_opts = sum(opt_counter.values())
+            top_opt, top_opt_cnt = opt_counter.most_common(1)[0]
+            if total_opts > 0:
+                item["topWrongOption"] = top_opt
+                item["topWrongOptionPct"] = round((top_opt_cnt / total_opts) * 100)
+        tag_counter = error_tag_counts.get(uid_str)
+        if tag_counter:
+            item["topErrorTag"] = tag_counter.most_common(1)[0][0]
+        items.append(item)
+
+    items.sort(key=lambda x: (-x["wilsonScore"], -x["wrongUsers"], -x["errorRate"], x["uid"]))
+    for idx, item in enumerate(items, start=1):
+        item["rank"] = idx
+
+    payload = {
+        "ok": True,
+        "subjectId": subject_id,
+        "totalUsers": total_users,
+        "items": items,
+        "generatedAt": int(time.time() * 1000),
+    }
+    with _crowd_lock:
+        _crowd_cache[subject_id] = (now_mono, payload)
+    return payload
 
 
 def get_conn() -> sqlite3.Connection:
@@ -459,9 +613,20 @@ class TikuHandler(BaseHTTPRequestHandler):
         return token
 
     def do_GET(self) -> None:
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
         if path == "/api/health":
             return self._send_json(200, {"ok": True, "merge": "lww-v4"})
+
+        if path == "/api/crowd-wrong":
+            user = self._get_current_user()
+            if not user:
+                return self._send_json(401, {"error": "未登录"})
+            qs = parse_qs(parsed.query)
+            subject_id = (qs.get("subjectId") or [""])[0].strip()
+            if not subject_id or len(subject_id) > 64:
+                return self._send_json(400, {"error": "缺少有效 subjectId"})
+            return self._send_json(200, compute_crowd_wrong(subject_id))
 
         if path == "/api/auth/me":
             user = self._get_current_user()
@@ -649,6 +814,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                         now,
                     ),
                 )
+            invalidate_crowd_cache()
             return self._send_json(
                 200,
                 {

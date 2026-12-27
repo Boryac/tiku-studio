@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, RotateCcw, X } from 'lucide-react';
-import type { AnswerRecord, Question, SubjectBank, SubjectProgress } from '../types/quiz';
+import type { AnswerRecord, CrowdWrongItem, Question, SubjectBank, SubjectProgress } from '../types/quiz';
 import { MathText } from './MathText';
 
 export interface WrongBookSplitViewProps {
   subject: SubjectBank;
   progress: SubjectProgress;
+  crowdItems?: CrowdWrongItem[];
+  isCrowdMode?: boolean;
   onRemoveFromWrongBook: (uid: string) => void;
   onJumpQuestion: (uid: string) => void;
   onClose: () => void;
 }
+
+const CROWD_TAG_TEXT: Record<'concept' | 'formula' | 'misread' | 'careless', string> = {
+  concept: '概念',
+  formula: '公式',
+  misread: '审题',
+  careless: '手滑',
+};
 
 type FilterKey = 'all' | 'leech' | 'guess' | 'concept' | 'formula' | 'misread' | 'careless';
 
@@ -62,6 +71,8 @@ function formatAnswerSummary(q: Question): string {
 export function WrongBookSplitView({
   subject,
   progress,
+  crowdItems,
+  isCrowdMode = false,
   onRemoveFromWrongBook,
   onJumpQuestion,
   onClose,
@@ -70,7 +81,22 @@ export function WrongBookSplitView({
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
 
   const wrongItems = useMemo(() => {
-    const out: Array<{ question: Question; record: AnswerRecord; meta: ReturnType<typeof getSafeMeta> }> = [];
+    const out: Array<{
+      question: Question;
+      record?: AnswerRecord;
+      meta: ReturnType<typeof getSafeMeta>;
+      crowd?: CrowdWrongItem;
+    }> = [];
+    if (isCrowdMode && crowdItems) {
+      const qMap = new Map(subject.questions.map((q) => [q.uid, q]));
+      for (const ci of crowdItems) {
+        const q = qMap.get(ci.uid);
+        if (!q) continue;
+        const rec = progress.answers?.[q.uid];
+        out.push({ question: q, record: rec, meta: getSafeMeta(rec), crowd: ci });
+      }
+      return out;
+    }
     for (const q of subject.questions) {
       const rec = progress.answers?.[q.uid];
       if (!rec) continue;
@@ -80,7 +106,7 @@ export function WrongBookSplitView({
       out.push({ question: q, record: rec, meta });
     }
     return out;
-  }, [subject.questions, progress.answers]);
+  }, [subject.questions, progress.answers, isCrowdMode, crowdItems]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return wrongItems;
@@ -194,7 +220,7 @@ export function WrongBookSplitView({
                 当前筛选下暂无错题。
               </div>
             ) : (
-              filtered.map(({ question: q, record: rec, meta }) => {
+              filtered.map(({ question: q, record: rec, meta, crowd }) => {
                 const active = selected?.question.uid === q.uid;
                 return (
                   <button
@@ -208,6 +234,14 @@ export function WrongBookSplitView({
                     }}
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {crowd && (
+                        <span
+                          className="px-2 py-0.5 rounded-full text-[10px] font-mono-tab font-bold"
+                          style={{ background: 'var(--borv-coral-soft)', color: '#FF5233' }}
+                        >
+                          #{crowd.rank} · {crowd.errorRate}%
+                        </span>
+                      )}
                       <span
                         className="px-2 py-0.5 rounded-full text-[10px] font-bold"
                         style={{ background: 'var(--borv-glass-strong)', color: 'var(--borv-ink-secondary)' }}
@@ -230,7 +264,7 @@ export function WrongBookSplitView({
                           蒙对
                         </span>
                       )}
-                      {rec.status === 'fuzzy' && !meta.isGuess && (
+                      {rec?.status === 'fuzzy' && !meta.isGuess && (
                         <span
                           className="px-2 py-0.5 rounded-full text-[10px] font-bold"
                           style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-ink)' }}
@@ -239,7 +273,7 @@ export function WrongBookSplitView({
                         </span>
                       )}
                       <span className="ml-auto font-mono-tab text-[10.5px]" style={{ color: 'var(--borv-ink-muted)' }}>
-                        错/练 {rec.attempts}
+                        {crowd ? `${crowd.wrongUsers}/${crowd.attemptedUsers}人` : `错/练 ${rec?.attempts ?? 0}`}
                       </span>
                     </div>
                     <div className="text-[13px] font-medium line-clamp-2" style={{ color: 'var(--borv-ink)' }}>
@@ -333,21 +367,45 @@ export function WrongBookSplitView({
                     <MathText text={selected.question.explanation} className="whitespace-pre-line block" />
                   </div>
                 )}
+
+                {selected.crowd && (
+                  <div
+                    className="rounded-[18px] px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-[11.5px] font-semibold"
+                    style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-ink)' }}
+                  >
+                    <span className="font-mono-tab font-bold" style={{ color: '#FF5233' }}>
+                      易错 #{selected.crowd.rank} · {selected.crowd.errorRate}%（{selected.crowd.wrongUsers}/{selected.crowd.attemptedUsers}人）
+                    </span>
+                    {selected.crowd.topWrongOption && (
+                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-tab font-bold" style={{ background: 'var(--borv-glass-strong)', color: 'var(--borv-ink)' }}>
+                        最易误选 {selected.crowd.topWrongOption}
+                        {typeof selected.crowd.topWrongOptionPct === 'number' ? ` ${selected.crowd.topWrongOptionPct}%` : ''}
+                      </span>
+                    )}
+                    {selected.crowd.topErrorTag && (
+                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold" style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}>
+                        错因：{CROWD_TAG_TEXT[selected.crowd.topErrorTag]}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div
                 className="px-5 py-3.5 border-t flex flex-wrap items-center gap-2"
                 style={{ borderColor: 'var(--borv-surface-hover)' }}
               >
-                <button
-                  type="button"
-                  onClick={() => onRemoveFromWrongBook(selected.question.uid)}
-                  className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full text-[12.5px] font-bold cursor-pointer"
-                  style={{ background: '#D8FF2B', color: '#0B0D14' }}
-                >
-                  <CheckCircle2 size={14} />
-                  斩题
-                </button>
+                {!isCrowdMode && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFromWrongBook(selected.question.uid)}
+                    className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full text-[12.5px] font-bold cursor-pointer"
+                    style={{ background: '#D8FF2B', color: '#0B0D14' }}
+                  >
+                    <CheckCircle2 size={14} />
+                    斩题
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onJumpQuestion(selected.question.uid)}

@@ -28,6 +28,8 @@ import {
 import { useFullscreen } from './hooks/useFullscreen';
 import type {
   AnswerRecord,
+  CrowdWrongItem,
+  CrowdWrongResponse,
   ExamRecord,
   ExamSnapshotItem,
   Question,
@@ -37,7 +39,7 @@ import type {
   SubjectBank,
   SubjectProgress,
 } from './types/quiz';
-import { fetchMe, logoutAccount, type AuthUser } from './utils/api';
+import { fetchCrowdWrong, fetchMe, logoutAccount, type AuthUser } from './utils/api';
 import { mountFluidBackdrop } from './utils/fluidBackdrop';
 import { isCardHiddenFromQueue, isDueForReview } from './utils/fsrsScheduler';
 import { soundSynth } from './utils/soundSynth';
@@ -208,6 +210,10 @@ export default function App() {
   const [smartDeckOpen, setSmartDeckOpen] = useState(false);
   const [conceptGraphOpen, setConceptGraphOpen] = useState(false);
   const [wrongSplitView, setWrongSplitView] = useState(false);
+  const [wrongSource, setWrongSource] = useState<'mine' | 'crowd'>('mine');
+  const [crowdOnlyUnmastered, setCrowdOnlyUnmastered] = useState(false);
+  const [crowdData, setCrowdData] = useState<CrowdWrongResponse | null>(null);
+  const [crowdLoading, setCrowdLoading] = useState(false);
   const [activeSmartDeck, setActiveSmartDeck] = useState<SmartDeckFilter | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -843,6 +849,66 @@ export default function App() {
     );
   }
 
+  const crowdMap = useMemo(() => {
+    const m = new Map<string, CrowdWrongItem>();
+    if (crowdData?.items) {
+      for (const item of crowdData.items) m.set(item.uid, item);
+    }
+    return m;
+  }, [crowdData]);
+
+  const filteredCrowdItems = useMemo(() => {
+    if (!crowdData?.items) return [];
+    const qMap = new Map(activeSubject.questions.map((q) => [q.uid, q]));
+    return crowdData.items.filter((ci) => {
+      const q = qMap.get(ci.uid);
+      if (!q) return false;
+      if (sectionFilter !== 'all' && q.section !== sectionFilter) return false;
+      if (crowdOnlyUnmastered) {
+        const rec = activeProgress.answers[q.uid];
+        const mastered = rec?.status === 'correct' && rec.confidence !== 'guess';
+        if (mastered) return false;
+      }
+      return true;
+    });
+  }, [crowdData, activeSubject.questions, sectionFilter, crowdOnlyUnmastered, activeProgress.answers]);
+
+  useEffect(() => {
+    if (authState !== 'authenticated' || mode !== 'wrong' || wrongSource !== 'crowd') return;
+    let cancelled = false;
+    setCrowdLoading(true);
+    fetchCrowdWrong(activeSubject.id)
+      .then((res) => {
+        if (cancelled) return;
+        setCrowdData(res);
+        const qMap = new Map(activeSubject.questions.map((q) => [q.uid, q]));
+        const queue = res.items
+          .map((ci) => qMap.get(ci.uid))
+          .filter((q): q is Question => {
+            if (!q) return false;
+            if (sectionFilter !== 'all' && q.section !== sectionFilter) return false;
+            if (crowdOnlyUnmastered) {
+              const rec = activeProgress.answers[q.uid];
+              const mastered = rec?.status === 'correct' && rec.confidence !== 'guess';
+              if (mastered) return false;
+            }
+            return true;
+          });
+        setSessionQueue(queue);
+        setSessionAnswers({});
+        setCurrentIndex(0);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error('加载全站易错榜失败');
+      })
+      .finally(() => {
+        if (!cancelled) setCrowdLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authState, mode, wrongSource, activeSubject.id, sectionFilter, crowdOnlyUnmastered]);
+
   const currentQuestion = activeList[currentIndex];
   const isCurrentBookmarked = currentQuestion ? activeProgress.bookmarks.includes(currentQuestion.uid) : false;
   const inSession = isSessionModeKind(mode);
@@ -1018,21 +1084,72 @@ export default function App() {
                 )}
 
                 {mode === 'wrong' && (
-                  <button
-                    onClick={() => {
-                      soundSynth.click();
-                      setWrongSplitView((v) => !v);
-                    }}
-                    aria-label="分栏错题本"
-                    title={wrongSplitView ? '切回单卡错题' : '分栏错题本'}
-                    className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center cursor-pointer transition-colors"
-                    style={{
-                      background: wrongSplitView ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
-                      color: wrongSplitView ? '#0B0D14' : 'var(--borv-ink-secondary)',
-                    }}
-                  >
-                    <Columns2 size={15} />
-                  </button>
+                  <>
+                    <div
+                      className="flex items-center gap-0.5 p-0.5 rounded-full"
+                      style={{ background: 'var(--borv-surface-subtle)' }}
+                    >
+                      <button
+                        onClick={() => {
+                          soundSynth.click();
+                          setWrongSource('mine');
+                          setSessionQueue(buildSessionQueue('wrong', activeSubject, activeProgress, sectionFilter));
+                          setSessionAnswers({});
+                          setCurrentIndex(0);
+                        }}
+                        className="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                        style={{
+                          background: wrongSource === 'mine' ? 'var(--borv-klein)' : 'transparent',
+                          color: wrongSource === 'mine' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                        }}
+                      >
+                        我的错题
+                      </button>
+                      <button
+                        onClick={() => {
+                          soundSynth.click();
+                          setWrongSource('crowd');
+                        }}
+                        className="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                        style={{
+                          background: wrongSource === 'crowd' ? 'var(--borv-coral)' : 'transparent',
+                          color: wrongSource === 'crowd' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                        }}
+                      >
+                        大家易错
+                      </button>
+                    </div>
+                    {wrongSource === 'crowd' && (
+                      <button
+                        onClick={() => {
+                          soundSynth.click();
+                          setCrowdOnlyUnmastered((v) => !v);
+                        }}
+                        className="h-9 px-2.5 rounded-full text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                        style={{
+                          background: crowdOnlyUnmastered ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
+                          color: crowdOnlyUnmastered ? '#0B0D14' : 'var(--borv-ink-secondary)',
+                        }}
+                      >
+                        仅未掌握
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        soundSynth.click();
+                        setWrongSplitView((v) => !v);
+                      }}
+                      aria-label="分栏错题本"
+                      title={wrongSplitView ? '切回单卡错题' : '分栏错题本'}
+                      className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center cursor-pointer transition-colors"
+                      style={{
+                        background: wrongSplitView ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
+                        color: wrongSplitView ? '#0B0D14' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      <Columns2 size={15} />
+                    </button>
+                  </>
                 )}
 
                 <button
@@ -1159,6 +1276,8 @@ export default function App() {
             <WrongBookSplitView
               subject={activeSubject}
               progress={activeProgress}
+              crowdItems={wrongSource === 'crowd' ? filteredCrowdItems : undefined}
+              isCrowdMode={wrongSource === 'crowd'}
               onRemoveFromWrongBook={(uid) => {
                 store.removeFromWrongBook(activeSubject.id, uid);
                 showUndoToast('已斩题移出错题本');
@@ -1169,6 +1288,11 @@ export default function App() {
               }}
               onClose={() => setWrongSplitView(false)}
             />
+          ) : mode === 'wrong' && wrongSource === 'crowd' && crowdLoading ? (
+            <div className="borv-glass p-10 flex items-center justify-center gap-3 text-[13.5px] font-semibold">
+              <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein)' }} />
+              正在汇总全站易错题…
+            </div>
           ) : currentQuestion ? (
             <QuestionCard
               question={currentQuestion}
@@ -1187,13 +1311,18 @@ export default function App() {
               browseOverlay={browseOverlay}
               onToggleBrowseOverlay={() => setBrowseOverlay((v) => !v)}
               wrongRemoveThreshold={wrongThreshold}
-              onRemoveFromWrongBook={() => {
-                store.removeFromWrongBook(activeSubject.id, currentQuestion.uid);
-                showUndoToast('已斩题移出错题本');
-                if (currentIndex < activeList.length - 1) {
-                  navigateTo(currentIndex + 1);
-                }
-              }}
+              crowdStat={mode === 'wrong' && wrongSource === 'crowd' ? crowdMap.get(currentQuestion.uid) : undefined}
+              onRemoveFromWrongBook={
+                wrongSource === 'crowd'
+                  ? undefined
+                  : () => {
+                      store.removeFromWrongBook(activeSubject.id, currentQuestion.uid);
+                      showUndoToast('已斩题移出错题本');
+                      if (currentIndex < activeList.length - 1) {
+                        navigateTo(currentIndex + 1);
+                      }
+                    }
+              }
               onBuryQuestion={() => {
                 store.buryQuestion(activeSubject.id, currentQuestion.uid);
                 showUndoToast('已搁置到明天');

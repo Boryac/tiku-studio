@@ -164,3 +164,23 @@ export interface UserPrefs {
   leechThreshold?: number;
   enableLoadBalance?: boolean;
 }
+
+export interface CrowdWrongItem {
+  uid: string;
+  rank: number;
+  attemptedUsers: number;
+  wrongUsers: number;
+  errorRate: number;
+  wilsonScore: number;
+  topWrongOption?: string;
+  topWrongOptionPct?: number;
+  topErrorTag?: 'concept' | 'formula' | 'misread' | 'careless';
+}
+
+export interface CrowdWrongResponse {
+  ok: boolean;
+  subjectId: string;
+  totalUsers: number;
+  items: CrowdWrongItem[];
+  generatedAt: number;
+}

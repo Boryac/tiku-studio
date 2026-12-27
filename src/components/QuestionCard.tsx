@@ -15,7 +15,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
-import type { AnswerRecord, AnswerStatus, Question, StudyMode } from '../types/quiz';
+import type { AnswerRecord, AnswerStatus, CrowdWrongItem, Question, StudyMode } from '../types/quiz';
 import { previewIntervals, Rating, type Grade } from '../utils/fsrsScheduler';
 import { gradeFill, gradeFillDetailed, gradeObjective } from '../utils/grading';
 import { shuffleQuestionOptions } from '../utils/optionShuffle';
@@ -69,7 +69,15 @@ interface QuestionCardProps {
   examSubjectiveScore?: number;
   examMaxScore?: number;
   onExamSubjectiveScore?: (score: number) => void;
+  crowdStat?: CrowdWrongItem;
 }
+
+const CROWD_ERROR_TAG_LABELS: Record<'concept' | 'formula' | 'misread' | 'careless', string> = {
+  concept: '概念',
+  formula: '公式',
+  misread: '审题',
+  careless: '手滑',
+};
 
 export function QuestionCard({
   question,
@@ -105,6 +113,7 @@ export function QuestionCard({
   examSubjectiveScore,
   examMaxScore = 10,
   onExamSubjectiveScore,
+  crowdStat,
 }: QuestionCardProps) {
   const isExam = mode === 'exam';
   const isBrowse = mode === 'browse' || browseOverlay;
@@ -898,6 +907,51 @@ export function QuestionCard({
             >
               <strong>校对说明：</strong>
               {question.correctionNote}
+            </div>
+          )}
+
+          {isRevealed && crowdStat && (
+            <div
+              className="px-3.5 py-2.5 rounded-[14px] flex flex-wrap items-center gap-2 text-[11.5px] font-semibold"
+              style={{
+                background: 'var(--borv-glass-strong)',
+                border: '1px solid var(--borv-glass-border)',
+                color: 'var(--borv-ink-secondary)',
+              }}
+            >
+              <span
+                className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-tab font-bold"
+                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+              >
+                易错 #{crowdStat.rank}
+              </span>
+              <span className="font-mono-tab" style={{ color: 'var(--borv-ink)' }}>
+                错误率 {crowdStat.errorRate}%（{crowdStat.wrongUsers}/{crowdStat.attemptedUsers}人）
+              </span>
+              {crowdStat.topWrongOption && (
+                <span
+                  className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-tab font-bold"
+                  style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                >
+                  最易误选{' '}
+                  {shuffled.isShuffled && (question.kind === 'single' || question.kind === 'multiple')
+                    ? crowdStat.topWrongOption
+                        .split('')
+                        .map((ch) => shuffled.origToDisplay[ch] ?? ch)
+                        .sort()
+                        .join('')
+                    : crowdStat.topWrongOption}
+                  {typeof crowdStat.topWrongOptionPct === 'number' ? ` ${crowdStat.topWrongOptionPct}%` : ''}
+                </span>
+              )}
+              {crowdStat.topErrorTag && (
+                <span
+                  className="px-2 py-0.5 rounded-full text-[10.5px] font-bold"
+                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                >
+                  高频错因：{CROWD_ERROR_TAG_LABELS[crowdStat.topErrorTag]}
+                </span>
+              )}
             </div>
           )}
 
