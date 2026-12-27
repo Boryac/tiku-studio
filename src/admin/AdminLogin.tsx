@@ -45,7 +45,7 @@ export function AdminLogin({ onSuccess, existingNonAdmin }: AdminLoginProps) {
     <div
       className="min-h-screen w-full flex flex-col items-center justify-center p-4"
       style={{
-        background: 'linear-gradient(155deg, #E7EFFA 0%, #F2F6FC 48%, #E4EEFA 100%)',
+        background: 'linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%)',
       }}
     >
       <motion.div
