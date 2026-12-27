@@ -1,46 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import {
   AlertCircle,
-  BarChart3,
   Bookmark,
   Brain,
-  Calendar,
   CheckSquare,
-  ChevronLeft,
-  ChevronRight,
   Clock,
-  Cloud,
   Columns2,
-  Database,
   Eye,
-  FileText,
-  Flame,
   GraduationCap,
-  Headphones,
-  Highlighter,
-  Layers,
   ListOrdered,
   Loader2,
-  LogOut,
-  Maximize2,
   Minimize2,
-  Moon,
-  Network,
-  RefreshCw,
-  RotateCcw,
   Search,
   Settings,
   Shuffle,
-  SlidersHorizontal,
-  Sparkles,
-  Sun,
-  User,
-  Volume2,
-  VolumeX,
-  Wrench,
-  Zap,
 } from 'lucide-react';
 import {
   useQuizStore,
@@ -82,6 +57,7 @@ import { SearchModal } from './components/SearchModal';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { AudioFlashcardModal } from './components/AudioFlashcardModal';
 import { BlitzModal } from './components/BlitzModal';
+import { SettingsModal } from './components/SettingsModal';
 import { WrongBookSplitView } from './components/WrongBookSplitView';
 import { SmartDeckModal } from './components/SmartDeckModal';
 import { ConceptGraphModal } from './components/ConceptGraphModal';
@@ -234,12 +210,7 @@ export default function App() {
   const [wrongSplitView, setWrongSplitView] = useState(false);
   const [activeSmartDeck, setActiveSmartDeck] = useState<SmartDeckFilter | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsSubmenu, setSettingsSubmenu] = useState<'root' | 'tools' | 'prefs' | 'data'>('root');
-  useEffect(() => {
-    if (!settingsOpen) setSettingsSubmenu('root');
-  }, [settingsOpen]);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
-  const settingsRef = useRef<HTMLDivElement | null>(null);
   const autoNextTimerRef = useRef<number | null>(null);
   const undoCleanupRef = useRef<(() => void) | null>(null);
   const resumedForVersionRef = useRef<number>(0);
@@ -309,24 +280,6 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [authState]);
-
-  useEffect(() => {
-    if (!settingsOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
-        setSettingsOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSettingsOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [settingsOpen]);
 
   const activeSubject = useMemo(
     () => store.subjects.find((s) => s.id === activeSubjectId) ?? store.subjects[0],
@@ -1095,479 +1048,28 @@ export default function App() {
                   <Search size={15} />
                 </button>
 
-                <div ref={settingsRef} className="relative">
-                  <button
-                    onClick={() => {
-                      soundSynth.click();
-                      setSettingsOpen((v) => !v);
-                    }}
-                    aria-label="设置"
-                    aria-expanded={settingsOpen}
-                    title={`设置（${syncLabel}）`}
-                    className="relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-95"
-                    style={{
-                      background: settingsOpen ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
-                      color: settingsOpen ? '#FFFFFF' : 'var(--borv-ink-secondary)',
-                    }}
-                  >
-                    <Settings
-                      size={17}
-                      className="transition-transform duration-300"
-                      style={{ transform: settingsOpen ? 'rotate(60deg)' : 'rotate(0deg)' }}
+                <button
+                  onClick={() => {
+                    soundSynth.click();
+                    setSettingsOpen(true);
+                  }}
+                  aria-label="设置"
+                  aria-expanded={settingsOpen}
+                  title={`设置（${syncLabel}）`}
+                  className="relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer active:scale-95"
+                  style={{
+                    background: settingsOpen ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                    color: settingsOpen ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                  }}
+                >
+                  <Settings size={17} />
+                  {store.syncStatus !== 'synced' && store.syncStatus !== 'idle' && (
+                    <span
+                      className="absolute top-1.5 right-1.5 w-[7px] h-[7px] rounded-full ring-2"
+                      style={{ background: syncColor }}
                     />
-                    {store.syncStatus !== 'synced' && store.syncStatus !== 'idle' && (
-                      <span
-                        className="absolute top-1.5 right-1.5 w-[7px] h-[7px] rounded-full ring-2"
-                        style={{ background: syncColor }}
-                      />
-                    )}
-                  </button>
-
-                  <AnimatePresence>
-                    {settingsOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                        transition={{ duration: 0.16, ease: [0.22, 1.28, 0.36, 1] }}
-                        className="borv-glass absolute right-0 top-full mt-2 w-[252px] p-2 z-50 flex flex-col gap-1"
-                        style={{ background: 'var(--borv-glass-strong)', borderRadius: '22px' }}
-                      >
-                        <div
-                          className="px-3 py-2 mb-1 rounded-[14px] flex items-center justify-between gap-2"
-                          style={{ background: 'var(--borv-surface-subtle)' }}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div
-                              className="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0"
-                              style={{ background: 'var(--borv-klein)' }}
-                            >
-                              <User size={14} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="text-[12.5px] font-bold truncate">{user.username}</div>
-                              <div className="text-[10.5px] font-medium inline-flex items-center gap-1" style={{ color: syncColor }}>
-                                <Cloud size={10} /> {syncLabel}
-                              </div>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => {
-                              soundSynth.click();
-                              void store.forceSync();
-                            }}
-                            title="立即同步"
-                            className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0"
-                            style={{ background: 'var(--borv-glass-strong)', color: 'var(--borv-ink-secondary)' }}
-                          >
-                            <RefreshCw size={12} className={store.syncStatus === 'syncing' ? 'animate-spin' : ''} />
-                          </button>
-                        </div>
-
-                        {settingsSubmenu === 'root' && (
-                          <>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('tools');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Wrench size={15} style={{ color: 'var(--borv-klein)' }} />
-                                冲刺工具
-                              </span>
-                              <ChevronRight size={15} style={{ color: 'var(--borv-ink-muted)' }} />
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('prefs');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <SlidersHorizontal size={15} style={{ color: 'var(--borv-klein)' }} />
-                                刷题偏好
-                              </span>
-                              <ChevronRight size={15} style={{ color: 'var(--borv-ink-muted)' }} />
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setAnalyticsOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <BarChart3 size={15} style={{ color: 'var(--borv-klein)' }} />
-                              学习统计
-                            </button>
-
-                            <button
-                              onClick={toggleTheme}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                {store.prefs.theme === 'dark' ? (
-                                  <Sun size={15} style={{ color: 'var(--borv-amber)' }} />
-                                ) : (
-                                  <Moon size={15} style={{ color: 'var(--borv-klein)' }} />
-                                )}
-                                主题
-                              </span>
-                              <span
-                                className="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                                style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }}
-                              >
-                                {store.prefs.theme === 'dark' ? '暗黑' : '日间'}
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                void toggleFullscreen();
-                                setSettingsOpen(false);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              {isFullscreen ? (
-                                <Minimize2 size={15} style={{ color: 'var(--borv-klein)' }} />
-                              ) : (
-                                <Maximize2 size={15} style={{ color: 'var(--borv-ink-secondary)' }} />
-                              )}
-                              {isFullscreen ? '退出全屏' : '全屏'}
-                            </button>
-
-                            <div className="my-1 border-t" style={{ borderColor: 'var(--borv-surface-hover)' }} />
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('data');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Database size={15} style={{ color: 'var(--borv-ink-secondary)' }} />
-                                数据与重刷
-                              </span>
-                              <ChevronRight size={15} style={{ color: 'var(--borv-ink-muted)' }} />
-                            </button>
-                          </>
-                        )}
-
-                        {settingsSubmenu === 'tools' && (
-                          <>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('root');
-                              }}
-                              className="w-full px-2.5 py-2 rounded-[12px] flex items-center gap-1.5 text-[12px] font-bold cursor-pointer"
-                              style={{ color: 'var(--borv-klein)', background: 'var(--borv-klein-soft)' }}
-                            >
-                              <ChevronLeft size={14} /> 冲刺工具
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setBlitzOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Flame size={15} style={{ color: 'var(--borv-coral)' }} />
-                              60 秒闪电战
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setAudioOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Headphones size={15} style={{ color: 'var(--borv-klein)' }} />
-                              通勤听题
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setCheatSheetOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <FileText size={15} style={{ color: 'var(--borv-klein)' }} />
-                              速记纸 A4
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setScheduleOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Calendar size={15} style={{ color: 'var(--borv-klein)' }} />
-                              考试安排
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setSmartDeckOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Layers size={15} style={{ color: 'var(--borv-klein)' }} />
-                              智能卡组
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setConceptGraphOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Network size={15} style={{ color: 'var(--borv-klein)' }} />
-                              概念图谱
-                            </button>
-                          </>
-                        )}
-
-                        {settingsSubmenu === 'prefs' && (
-                          <>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('root');
-                              }}
-                              className="w-full px-2.5 py-2 rounded-[12px] flex items-center gap-1.5 text-[12px] font-bold cursor-pointer"
-                              style={{ color: 'var(--borv-klein)', background: 'var(--borv-klein-soft)' }}
-                            >
-                              <ChevronLeft size={14} /> 刷题偏好
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                const next = !store.prefs.autoNext;
-                                store.updatePrefs({ autoNext: next });
-                                toast.success(next ? '已开启自动下一题' : '已关闭自动下一题');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Zap size={15} style={{ color: store.prefs.autoNext ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
-                                自动下一题
-                              </span>
-                              <span
-                                className="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors shrink-0"
-                                style={{
-                                  background: store.prefs.autoNext ? 'var(--borv-lime)' : 'var(--borv-surface-hover)',
-                                  justifyContent: store.prefs.autoNext ? 'flex-end' : 'flex-start',
-                                }}
-                              >
-                                <span className="w-4 h-4 rounded-full shadow-xs" style={{ background: store.prefs.autoNext ? '#0B0D14' : '#FFFFFF' }} />
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                const next: 1 | 2 = wrongThreshold === 1 ? 2 : 1;
-                                store.updatePrefs({ wrongRemoveThreshold: next });
-                                toast.success(next === 2 ? '错题连对 2 次移出' : '错题答对 1 次移出');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <AlertCircle size={15} style={{ color: 'var(--borv-coral)' }} />
-                                错题移出
-                              </span>
-                              <span
-                                className="px-2 py-0.5 rounded-full text-[11px] font-bold"
-                                style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }}
-                              >
-                                {wrongThreshold === 2 ? '连对2次' : '答对1次'}
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                const next = !store.prefs.shuffleOptions;
-                                store.updatePrefs({ shuffleOptions: next });
-                                toast.success(next ? '已开启选项洗牌' : '已关闭选项洗牌');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Shuffle size={15} style={{ color: store.prefs.shuffleOptions ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
-                                选项洗牌
-                              </span>
-                              <span
-                                className="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors shrink-0"
-                                style={{
-                                  background: store.prefs.shuffleOptions ? 'var(--borv-lime)' : 'var(--borv-surface-hover)',
-                                  justifyContent: store.prefs.shuffleOptions ? 'flex-end' : 'flex-start',
-                                }}
-                              >
-                                <span className="w-4 h-4 rounded-full shadow-xs" style={{ background: store.prefs.shuffleOptions ? '#0B0D14' : '#FFFFFF' }} />
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                const next = store.prefs.highlightTraps === false ? true : false;
-                                store.updatePrefs({ highlightTraps: next });
-                                toast.success(next ? '已开启避坑词高亮' : '已关闭避坑词高亮');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Highlighter size={15} style={{ color: store.prefs.highlightTraps !== false ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
-                                避坑词高亮
-                              </span>
-                              <span
-                                className="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors shrink-0"
-                                style={{
-                                  background: store.prefs.highlightTraps !== false ? 'var(--borv-lime)' : 'var(--borv-surface-hover)',
-                                  justifyContent: store.prefs.highlightTraps !== false ? 'flex-end' : 'flex-start',
-                                }}
-                              >
-                                <span className="w-4 h-4 rounded-full shadow-xs" style={{ background: store.prefs.highlightTraps !== false ? '#0B0D14' : '#FFFFFF' }} />
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                const next = store.prefs.askConfidence === false ? true : false;
-                                store.updatePrefs({ askConfidence: next });
-                                toast.success(next ? '已开启把握度校准' : '已关闭把握度校准');
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                <Sparkles size={15} style={{ color: store.prefs.askConfidence !== false ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
-                                把握度校准
-                              </span>
-                              <span
-                                className="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors shrink-0"
-                                style={{
-                                  background: store.prefs.askConfidence !== false ? 'var(--borv-lime)' : 'var(--borv-surface-hover)',
-                                  justifyContent: store.prefs.askConfidence !== false ? 'flex-end' : 'flex-start',
-                                }}
-                              >
-                                <span className="w-4 h-4 rounded-full shadow-xs" style={{ background: store.prefs.askConfidence !== false ? '#0B0D14' : '#FFFFFF' }} />
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                const nextMuted = !store.prefs.muted;
-                                store.updatePrefs({ muted: nextMuted });
-                                if (!nextMuted) soundSynth.click();
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center justify-between gap-2 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <span className="inline-flex items-center gap-2.5">
-                                {store.prefs.muted ? (
-                                  <VolumeX size={15} style={{ color: 'var(--borv-ink-muted)' }} />
-                                ) : (
-                                  <Volume2 size={15} style={{ color: 'var(--borv-klein)' }} />
-                                )}
-                                触感音效
-                              </span>
-                              <span
-                                className="w-9 h-5 rounded-full p-0.5 flex items-center transition-colors shrink-0"
-                                style={{
-                                  background: !store.prefs.muted ? 'var(--borv-lime)' : 'var(--borv-surface-hover)',
-                                  justifyContent: !store.prefs.muted ? 'flex-end' : 'flex-start',
-                                }}
-                              >
-                                <span className="w-4 h-4 rounded-full shadow-xs" style={{ background: !store.prefs.muted ? '#0B0D14' : '#FFFFFF' }} />
-                              </span>
-                            </button>
-                          </>
-                        )}
-
-                        {settingsSubmenu === 'data' && (
-                          <>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsSubmenu('root');
-                              }}
-                              className="w-full px-2.5 py-2 rounded-[12px] flex items-center gap-1.5 text-[12px] font-bold cursor-pointer"
-                              style={{ color: 'var(--borv-klein)', background: 'var(--borv-klein-soft)' }}
-                            >
-                              <ChevronLeft size={14} /> 数据与重刷
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setRedoModalOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-semibold cursor-pointer"
-                              style={{ color: 'var(--borv-coral)' }}
-                            >
-                              <RotateCcw size={15} />
-                              重刷 / 清空
-                            </button>
-                            <button
-                              onClick={() => {
-                                soundSynth.click();
-                                setSettingsOpen(false);
-                                setDataModalOpen(true);
-                              }}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-medium cursor-pointer"
-                              style={{ color: 'var(--borv-ink)' }}
-                            >
-                              <Database size={15} style={{ color: 'var(--borv-ink-secondary)' }} />
-                              备份与题库
-                            </button>
-                            <div className="my-1 border-t" style={{ borderColor: 'var(--borv-surface-hover)' }} />
-                            <button
-                              onClick={handleLogout}
-                              className="w-full px-3 py-2.5 rounded-[14px] flex items-center gap-2.5 text-[13px] font-semibold cursor-pointer"
-                              style={{ color: 'var(--borv-ink-secondary)' }}
-                            >
-                              <LogOut size={15} />
-                              退出登录
-                            </button>
-                          </>
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -1884,6 +1386,31 @@ export default function App() {
           }}
         />
       </Suspense>
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        user={user}
+        syncStatus={store.syncStatus}
+        syncLabel={syncLabel}
+        syncColor={syncColor}
+        prefs={store.prefs}
+        isFullscreen={isFullscreen}
+        onUpdatePrefs={store.updatePrefs}
+        onToggleTheme={toggleTheme}
+        onToggleFullscreen={() => void toggleFullscreen()}
+        onForceSync={() => void store.forceSync()}
+        onOpenBlitz={() => setBlitzOpen(true)}
+        onOpenSmartDeck={() => setSmartDeckOpen(true)}
+        onOpenConceptGraph={() => setConceptGraphOpen(true)}
+        onOpenAudio={() => setAudioOpen(true)}
+        onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        onOpenAnalytics={() => setAnalyticsOpen(true)}
+        onOpenSchedule={() => setScheduleOpen(true)}
+        onOpenRedo={() => setRedoModalOpen(true)}
+        onOpenDataManager={() => setDataModalOpen(true)}
+        onLogout={handleLogout}
+      />
 
       <CheatSheetModal
         open={cheatSheetOpen}
