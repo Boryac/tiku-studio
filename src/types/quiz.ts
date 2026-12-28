@@ -15,6 +15,7 @@ export interface Question {
   explanation?: string;
   filled?: boolean;
   correctionNote?: string;
+  isKeyPoint?: boolean;
   mnemonic?: {
     rhyme: string;
     keywords: string[];

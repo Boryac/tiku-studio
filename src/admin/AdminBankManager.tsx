@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Save,
   Search,
+  Star,
   Trash2,
   Upload,
   X,
@@ -378,6 +379,14 @@ export function AdminBankManager({
                   <div className="flex flex-wrap items-center gap-2 text-[11px] mb-1" style={{ color: 'var(--borv-ink-muted)' }}>
                     <span className="font-mono-tab font-bold">#{q.id}</span>
                     <span>{KIND_LABELS[q.kind] || q.kind}</span>
+                    {q.isKeyPoint && (
+                      <span
+                        className="px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5 font-bold"
+                        style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                      >
+                        <Star size={10} fill="currentColor" /> 重点
+                      </span>
+                    )}
                     {q.mnemonic?.rhyme && (
                       <span className="px-1.5 py-0.5 rounded-full" style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}>
                         含口诀
@@ -444,14 +453,28 @@ export function AdminBankManager({
               <h3 className="text-[18px] font-bold m-0" style={{ color: 'var(--borv-ink)' }}>
                 {editing.isNew ? '新增题目' : `编辑题目 #${editing.q.id}`}
               </h3>
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-                style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink)' }}
-              >
-                <X size={15} />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing({ ...editing, q: { ...editing.q, isKeyPoint: !editing.q.isKeyPoint } })}
+                  className="px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  style={{
+                    background: editing.q.isKeyPoint ? 'var(--borv-amber-soft)' : 'var(--admin-subtle)',
+                    color: editing.q.isKeyPoint ? 'var(--borv-amber)' : 'var(--borv-ink-secondary)',
+                  }}
+                >
+                  <Star size={13} fill={editing.q.isKeyPoint ? 'currentColor' : 'none'} />
+                  {editing.q.isKeyPoint ? '已标重点' : '标为重点'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink)' }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

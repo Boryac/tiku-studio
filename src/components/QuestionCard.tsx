@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Scissors,
   Sparkles,
+  Star,
   Wrench,
   XCircle,
 } from 'lucide-react';
@@ -385,6 +386,15 @@ export function QuestionCard({
           >
             {index + 1} / {total}
           </span>
+          {question.isKeyPoint && (
+            <span
+              className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
+              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+              title="考前重点题"
+            >
+              <Star size={11} fill="currentColor" /> 重点
+            </span>
+          )}
           {question.module && (
             <span
               className="hidden sm:inline px-2.5 py-1 rounded-full text-[11px] font-medium"

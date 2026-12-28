@@ -74,6 +74,14 @@ function GridContent({
               style={{ background: bg, color }}
             >
               {idx + 1}
+              {q.isKeyPoint && (
+                <span
+                  className="absolute top-0.5 left-1 text-[9px] leading-none"
+                  style={{ color: isCurrent ? '#0B0D14' : 'var(--borv-amber)' }}
+                >
+                  ★
+                </span>
+              )}
               {isMarked && (
                 <span
                   className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
