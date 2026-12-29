@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Printer, X } from 'lucide-react';
-import type { AnswerRecord, Question, SubjectBank, SubjectProgress } from '../types/quiz';
+import { Check, Printer, Star, X } from 'lucide-react';
+import type { AnswerRecord, Question, QuestionKind, SubjectBank, SubjectProgress } from '../types/quiz';
 import { MathText } from './MathText';
 
 export interface CheatSheetModalProps {
@@ -12,20 +12,49 @@ export interface CheatSheetModalProps {
   getProgress: (id: string) => SubjectProgress;
 }
 
-type SectionKey = 'highRisk' | 'subjective' | 'bookmarks';
+type LayoutMode = 'compact' | 'normal';
+type Orientation = 'portrait' | 'landscape';
+type SourceFilter = 'all' | 'keyPoint' | 'highRisk' | 'bookmarks';
+type ColorMode = 'color' | 'bw';
 
-interface CheatSheetItem {
-  question: Question;
-  badge?: string;
-}
+const ALL_KINDS: Array<{ key: QuestionKind; label: string }> = [
+  { key: 'single', label: '单选' },
+  { key: 'multiple', label: '多选' },
+  { key: 'judge', label: '判断' },
+  { key: 'fill', label: '填空' },
+  { key: 'subjective', label: '简答/论述' },
+];
+
+const MARGIN_OPTIONS = [1.5, 2, 3, 4] as const;
+const COL_OPTIONS = [3, 4, 5] as const;
+const FONT_OPTIONS = [4, 4.5, 5, 5.5, 6] as const;
 
 function isGuessRecord(rec?: AnswerRecord): boolean {
   return (rec as { confidence?: string } | undefined)?.confidence === 'guess';
 }
 
-function formatAnswerLine(q: Question): string {
+function compactTextInline(s: string): string {
+  return s
+    .replace(/\r?\n+/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/([，。；：？！、（）【】]) /g, '$1')
+    .replace(/ ([，。；：？！、（）【】])/g, '$1')
+    .trim();
+}
+
+function formatAnswerLine(q: Question, compact: boolean): string {
   if (q.kind === 'subjective') {
-    return (q.answerText || q.answer || '').trim();
+    const raw = (q.answerText || q.answer || '').trim();
+    if (!compact) return raw;
+    const lines = raw
+      .split(/\r?\n/)
+      .map((ln) => ln.trim())
+      .filter(Boolean);
+    const joined = lines
+      .map((ln) => (/[。；：？！]$/.test(ln) ? ln : `${ln}；`))
+      .join('')
+      .replace(/；$/, '');
+    return compactTextInline(joined);
   }
   const raw = (q.answer || '').trim();
   if (q.options && raw) {
@@ -33,15 +62,24 @@ function formatAnswerLine(q: Question): string {
     const mapped = keys
       .map((k) => {
         const opt = q.options?.[k];
-        return opt ? `${k}. ${opt}` : k;
+        if (!opt) return k;
+        return compact ? opt : `${k}. ${opt}`;
       })
-      .join('；');
-    return mapped || raw;
+      .join(compact ? '/' : '；');
+    return compact ? compactTextInline(mapped || raw) : mapped || raw;
   }
   if (q.answerText && q.answerText.trim() !== raw) {
-    return `${raw}（${q.answerText.trim()}）`;
+    return compact ? compactTextInline(`${raw}(${q.answerText.trim()})`) : `${raw}（${q.answerText.trim()}）`;
   }
-  return raw;
+  return compact ? compactTextInline(raw) : raw;
+}
+
+interface FlatItem {
+  subjectShort: string;
+  subjectId: string;
+  localIndex: number;
+  question: Question;
+  badge?: string;
 }
 
 export function CheatSheetModal({
@@ -51,17 +89,28 @@ export function CheatSheetModal({
   activeSubjectId,
   getProgress,
 }: CheatSheetModalProps) {
-  const [selectedSubjectId, setSelectedSubjectId] = useState(activeSubjectId);
-  const [enabledSections, setEnabledSections] = useState<Record<SectionKey, boolean>>({
-    highRisk: true,
+  const [scope, setScope] = useState<string>(activeSubjectId);
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>('compact');
+  const [orientation, setOrientation] = useState<Orientation>('portrait');
+  const [marginMm, setMarginMm] = useState<number>(2);
+  const [cols, setCols] = useState<number>(4);
+  const [fontPt, setFontPt] = useState<number>(4.5);
+  const [colorMode, setColorMode] = useState<ColorMode>('color');
+
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [enabledKinds, setEnabledKinds] = useState<Record<QuestionKind, boolean>>({
+    single: true,
+    multiple: true,
+    judge: true,
+    fill: true,
     subjective: true,
-    bookmarks: true,
   });
+  const [includeMnemonic, setIncludeMnemonic] = useState(true);
+  const [includeExplanation, setIncludeExplanation] = useState(false);
+  const [pinKeyPoints, setPinKeyPoints] = useState(false);
 
   useEffect(() => {
-    if (open) {
-      setSelectedSubjectId(activeSubjectId);
-    }
+    if (open) setScope(activeSubjectId);
   }, [open, activeSubjectId]);
 
   useEffect(() => {
@@ -74,155 +123,243 @@ export function CheatSheetModal({
   }, [open, onClose]);
 
   useEffect(() => {
-    const onAfterPrint = () => {
+    const cleanup = () => {
       document.body.classList.remove('borv-printing');
+      const el = document.getElementById('borv-dynamic-page-style');
+      if (el) el.remove();
     };
-    window.addEventListener('afterprint', onAfterPrint);
+    window.addEventListener('afterprint', cleanup);
     return () => {
-      window.removeEventListener('afterprint', onAfterPrint);
-      document.body.classList.remove('borv-printing');
+      window.removeEventListener('afterprint', cleanup);
+      cleanup();
     };
   }, []);
 
-  const subject = useMemo(
-    () => subjects.find((s) => s.id === selectedSubjectId) ?? subjects[0],
-    [subjects, selectedSubjectId]
+  const targetSubjects = useMemo(() => {
+    if (scope === '__ALL__') return subjects;
+    const hit = subjects.find((s) => s.id === scope);
+    return hit ? [hit] : subjects.slice(0, 1);
+  }, [scope, subjects]);
+
+  const items = useMemo<FlatItem[]>(() => {
+    const seen = new Set<string>();
+    const out: FlatItem[] = [];
+    for (const sub of targetSubjects) {
+      const prog = getProgress(sub.id);
+      const bmSet = new Set(prog.bookmarks ?? []);
+      sub.questions.forEach((q, idx) => {
+        if (!enabledKinds[q.kind]) return;
+        const rec = prog.answers?.[q.uid];
+        const guessed = isGuessRecord(rec);
+        const isWrong = Boolean(rec?.inWrongBook || rec?.status === 'wrong' || rec?.status === 'fuzzy');
+        const isBm = bmSet.has(q.uid);
+        if (sourceFilter === 'keyPoint' && !q.isKeyPoint) return;
+        if (sourceFilter === 'highRisk' && !isWrong && !guessed) return;
+        if (sourceFilter === 'bookmarks' && !isBm) return;
+        if (seen.has(q.uid)) return;
+        seen.add(q.uid);
+        const badge = q.isKeyPoint
+          ? '重点'
+          : isWrong && guessed
+          ? '错·蒙'
+          : guessed
+          ? '蒙对'
+          : isWrong
+          ? '错题'
+          : isBm
+          ? '收藏'
+          : undefined;
+        out.push({
+          subjectShort: sub.shortName || sub.name,
+          subjectId: sub.id,
+          localIndex: idx + 1,
+          question: q,
+          badge,
+        });
+      });
+    }
+    if (pinKeyPoints) {
+      out.sort((a, b) => Number(Boolean(b.question.isKeyPoint)) - Number(Boolean(a.question.isKeyPoint)));
+    }
+    return out;
+  }, [targetSubjects, getProgress, enabledKinds, sourceFilter, pinKeyPoints]);
+
+  const estPages = useMemo(() => {
+    if (items.length === 0) return 0;
+    const totalChars = items.reduce((sum, it) => {
+      const ans = formatAnswerLine(it.question, layoutMode === 'compact');
+      const rhyme = includeMnemonic && it.question.mnemonic?.rhyme ? it.question.mnemonic.rhyme.length + 2 : 0;
+      const exp = includeExplanation && it.question.explanation ? it.question.explanation.length : 0;
+      return sum + it.question.question.length + ans.length + rhyme + exp + 6;
+    }, 0);
+    if (layoutMode === 'normal') {
+      return Math.max(1, Math.ceil(totalChars / 3800));
+    }
+    // Calibrated against exact 210x297mm sample (~25,000 chars @ 4.5pt, 2mm margin, 4 cols)
+    const usableW = (orientation === 'portrait' ? 210 : 297) - marginMm * 2;
+    const usableH = (orientation === 'portrait' ? 297 : 210) - marginMm * 2;
+    const areaRatio = (usableW * usableH) / (206 * 293);
+    const fontRatio = (4.5 / fontPt) ** 2;
+    const capacityPerPage = Math.max(4000, 25000 * areaRatio * fontRatio);
+    return Math.max(1, Math.ceil(totalChars / capacityPerPage));
+  }, [items, layoutMode, orientation, marginMm, fontPt, includeMnemonic, includeExplanation]);
+
+  const keyPointCount = useMemo(
+    () => items.filter((it) => it.question.isKeyPoint).length,
+    [items]
   );
 
-  const progress = useMemo(
-    () => (subject ? getProgress(subject.id) : { answers: {}, bookmarks: [], examHistory: [] }),
-    [subject, getProgress]
-  );
-
-  const sections = useMemo(() => {
-    if (!subject) {
-      return { highRisk: [] as CheatSheetItem[], subjective: [] as CheatSheetItem[], bookmarks: [] as CheatSheetItem[] };
-    }
-    const bookmarkSet = new Set(progress.bookmarks ?? []);
-    const highRisk: CheatSheetItem[] = [];
-    const subjective: CheatSheetItem[] = [];
-    const bookmarks: CheatSheetItem[] = [];
-
-    for (const q of subject.questions) {
-      const rec = progress.answers?.[q.uid];
-      const guessed = isGuessRecord(rec);
-      const isWrong = Boolean(rec?.inWrongBook || rec?.status === 'wrong' || rec?.status === 'fuzzy');
-      if (isWrong || guessed) {
-        const badge = isWrong && guessed ? '错题 · 蒙对' : guessed ? '蒙对' : rec?.status === 'fuzzy' ? '模糊' : '错题';
-        highRisk.push({ question: q, badge });
-      }
-      if (q.kind === 'subjective' || q.mnemonic?.rhyme) {
-        subjective.push({ question: q, badge: q.mnemonic?.rhyme ? '含口诀' : '主观题' });
-      }
-      if (bookmarkSet.has(q.uid)) {
-        bookmarks.push({ question: q, badge: '收藏' });
-      }
-    }
-
-    return { highRisk, subjective, bookmarks };
-  }, [subject, progress]);
-
-  const activeGroups = useMemo(() => {
-    const groups: Array<{ key: SectionKey; title: string; items: CheatSheetItem[] }> = [];
-    if (enabledSections.highRisk) {
-      groups.push({ key: 'highRisk', title: '高危错题与蒙对题', items: sections.highRisk });
-    }
-    if (enabledSections.subjective) {
-      groups.push({ key: 'subjective', title: '主观题速记口诀与采分点', items: sections.subjective });
-    }
-    if (enabledSections.bookmarks) {
-      groups.push({ key: 'bookmarks', title: '收藏题', items: sections.bookmarks });
-    }
-    return groups;
-  }, [enabledSections, sections]);
-
-  const totalItems = activeGroups.reduce((acc, g) => acc + g.items.length, 0);
-
-  const toggleSection = (key: SectionKey) => {
-    setEnabledSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleKind = (kind: QuestionKind) => {
+    setEnabledKinds((prev) => ({ ...prev, [kind]: !prev[kind] }));
   };
 
   const handlePrint = () => {
+    const existing = document.getElementById('borv-dynamic-page-style');
+    if (existing) existing.remove();
+    const styleEl = document.createElement('style');
+    styleEl.id = 'borv-dynamic-page-style';
+    const effMargin = layoutMode === 'compact' ? `${marginMm}mm` : '10mm';
+    const effOrient = layoutMode === 'compact' ? orientation : 'portrait';
+    styleEl.textContent = `@page { size: A4 ${effOrient}; margin: ${effMargin}; }`;
+    document.head.appendChild(styleEl);
+
     document.body.classList.add('borv-printing');
     window.setTimeout(() => {
       window.print();
       window.setTimeout(() => {
         document.body.classList.remove('borv-printing');
-      }, 800);
+        styleEl.remove();
+      }, 900);
     }, 60);
   };
 
-  if (!open || !subject) return null;
+  if (!open) return null;
 
+  const isCompact = layoutMode === 'compact';
+  const scopeTitle = scope === '__ALL__' ? '全部科目汇总' : targetSubjects[0]?.name || '题库';
   const printDate = new Date().toLocaleDateString('zh-CN');
 
-  const printPortal = createPortal(
-    <div className="borv-print-sheet" aria-hidden="true">
-      <div className="borv-print-header">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
-          <strong style={{ fontSize: '13pt' }}>{subject.name} · 考前急救单 (A4)</strong>
-          <span style={{ fontSize: '8.5pt' }}>
-            共 {totalItems} 条 · {printDate}
-          </span>
-        </div>
-      </div>
+  const compactStyle: React.CSSProperties = {
+    columnCount: cols,
+    columnGap: '1.2mm',
+    columnRule: colorMode === 'bw' ? '0.4pt solid #888' : '0.4pt solid #CBD5E1',
+    fontSize: `${fontPt}pt`,
+    lineHeight: 1.03,
+    letterSpacing: '-0.035em',
+  };
 
-      {activeGroups.map((group) =>
-        group.items.length > 0 ? (
-          <section key={group.key}>
-            <h2 className="borv-print-section-title">
-              {group.title}（{group.items.length}）
-            </h2>
-            {group.items.map(({ question: q, badge }, idx) => {
-              const ans = formatAnswerLine(q);
-              return (
-                <article key={`${group.key}-${q.uid}`} className="borv-print-item">
-                  <div style={{ fontWeight: 600 }}>
-                    <span>{idx + 1}. </span>
-                    <MathText text={q.question} highlightTraps />
-                    {badge && (
-                      <span
-                        style={{
-                          marginLeft: '4px',
-                          fontSize: '7.5pt',
-                          border: '0.75px solid #000',
-                          padding: '0 3px',
-                        }}
-                      >
-                        {badge}
-                      </span>
-                    )}
-                  </div>
-                  {q.mnemonic?.rhyme && (
-                    <div style={{ marginTop: '2px', fontSize: '8.5pt' }}>
-                      <strong>口诀：</strong>
-                      {q.mnemonic.rhyme}
-                    </div>
-                  )}
-                  {q.mnemonic?.keywords && q.mnemonic.keywords.length > 0 && (
-                    <div style={{ marginTop: '1px', fontSize: '8pt' }}>
-                      <strong>采分点：</strong>
-                      {q.mnemonic.keywords.join(' / ')}
-                    </div>
-                  )}
-                  {ans && (
-                    <div style={{ marginTop: '2px', fontSize: '8.5pt' }}>
-                      <strong>答案：</strong>
-                      <MathText text={ans} className="whitespace-pre-line" />
-                    </div>
-                  )}
-                  {q.explanation && (
-                    <div style={{ marginTop: '2px', fontSize: '8pt' }}>
-                      <strong>解析：</strong>
-                      <MathText text={q.explanation} className="whitespace-pre-line" />
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </section>
-        ) : null
+  const renderCompactStream = (list: FlatItem[]) => {
+    let lastSubId = '';
+    return list.map((it) => {
+      const showSub = it.subjectId !== lastSubId;
+      lastSubId = it.subjectId;
+      const q = it.question;
+      const stem = compactTextInline(q.question);
+      const ans = formatAnswerLine(q, true);
+      const rhyme = includeMnemonic && q.mnemonic?.rhyme ? compactTextInline(q.mnemonic.rhyme) : '';
+      const exp = includeExplanation && q.explanation ? compactTextInline(q.explanation) : '';
+      const isKey = Boolean(q.isKeyPoint);
+
+      const inner = (
+        <>
+          <span className={isKey ? 'bp-idx-star' : 'bp-idx'}>
+            {isKey ? `★${it.localIndex}` : it.localIndex}
+          </span>
+          <b className="bp-q">
+            <MathText text={stem} highlightTraps />
+          </b>
+          :<span className="bp-a"><MathText text={ans} /></span>
+          {rhyme && <span className="bp-rhyme">^{rhyme}</span>}
+          {exp && <span className="bp-a">({exp})</span>}
+        </>
+      );
+
+      return (
+        <span key={q.uid}>
+          {showSub && <span className="bp-sub">[{it.subjectShort}]</span>}
+          {isKey ? <span className="bp-key-hl">{inner}</span> : inner}
+        </span>
+      );
+    });
+  };
+
+  const renderNormalList = (list: FlatItem[]) =>
+    list.map((it, idx) => {
+      const q = it.question;
+      const ans = formatAnswerLine(q, false);
+      return (
+        <article key={q.uid} className="borv-print-item">
+          <div style={{ fontWeight: 600 }}>
+            <span>{idx + 1}. </span>
+            {q.isKeyPoint && (
+              <span
+                style={{
+                  marginRight: '4px',
+                  fontSize: '7.5pt',
+                  background: colorMode === 'bw' ? '#000' : '#DC2626',
+                  color: colorMode === 'bw' ? '#FFF' : '#FEF08A',
+                  padding: '0 4px',
+                  borderRadius: '3px',
+                }}
+              >
+                ★重点
+              </span>
+            )}
+            <MathText text={q.question} highlightTraps />
+            {it.badge && !q.isKeyPoint && (
+              <span
+                style={{
+                  marginLeft: '4px',
+                  fontSize: '7pt',
+                  border: '0.6px solid #475569',
+                  padding: '0 3px',
+                }}
+              >
+                {it.badge}
+              </span>
+            )}
+          </div>
+          {ans && (
+            <div style={{ marginTop: '2px', color: colorMode === 'bw' ? '#000' : '#1D4ED8' }}>
+              <strong>答：</strong>
+              <MathText text={ans} className="whitespace-pre-line" />
+            </div>
+          )}
+          {includeMnemonic && q.mnemonic?.rhyme && (
+            <div style={{ marginTop: '1px', color: colorMode === 'bw' ? '#000' : '#047857' }}>
+              <strong>口诀：</strong>
+              {q.mnemonic.rhyme}
+            </div>
+          )}
+          {includeExplanation && q.explanation && (
+            <div style={{ marginTop: '1px', fontSize: '7.8pt', color: '#334155' }}>
+              <strong>解析：</strong>
+              <MathText text={q.explanation} className="whitespace-pre-line" />
+            </div>
+          )}
+        </article>
+      );
+    });
+
+  const printPortal = createPortal(
+    <div
+      className={`borv-print-sheet ${isCompact ? 'borv-print-compact' : 'borv-print-normal'} ${
+        colorMode === 'bw' ? 'bp-bw' : ''
+      }`}
+      style={isCompact ? compactStyle : undefined}
+      aria-hidden="true"
+    >
+      {!isCompact && (
+        <div className="borv-print-header">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
+            <strong style={{ fontSize: '12pt' }}>{scopeTitle} · A4 考前速记单</strong>
+            <span style={{ fontSize: '8pt' }}>
+              共 {items.length} 题（重点 {keyPointCount}） · {printDate}
+            </span>
+          </div>
+        </div>
       )}
+      {isCompact ? renderCompactStream(items) : renderNormalList(items)}
     </div>,
     document.body
   );
@@ -230,212 +367,382 @@ export function CheatSheetModal({
   return (
     <>
       {printPortal}
-      <div className="borv-no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+      <div className="borv-no-print fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs backdrop-saturate-150"
+          className="fixed inset-0 bg-black/45 backdrop-blur-xs backdrop-saturate-150"
           onClick={onClose}
         />
         <div
-          className="relative z-10 w-full max-w-[960px] borv-glass overflow-hidden flex flex-col"
-          style={{ background: 'var(--borv-glass-strong)', borderRadius: '28px', maxHeight: '88vh' }}
+          className="relative z-10 w-full max-w-[1160px] borv-glass overflow-hidden flex flex-col"
+          style={{ background: 'var(--borv-glass-strong)', borderRadius: '26px', maxHeight: '92vh' }}
           role="dialog"
           aria-modal="true"
-          aria-label="考前急救单预览与打印"
+          aria-label="A4 考前打印预览与导出"
         >
           {/* Header */}
           <div
-            className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b"
+            className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b"
             style={{ borderColor: 'var(--borv-surface-hover)' }}
           >
-            <div>
-              <h2 className="text-[17px] font-bold tracking-tight" style={{ color: 'var(--borv-ink)' }}>
-                考前急救单 · A4 双栏速记
-              </h2>
-              <p className="text-[12px] mt-0.5" style={{ color: 'var(--borv-ink-muted)' }}>
-                自动汇总高危错题、蒙对题、主观题口诀与收藏，支持黑白高密度双栏打印 / 导出 PDF
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-[16px] font-bold tracking-tight m-0" style={{ color: 'var(--borv-ink)' }}>
+                  A4 考前速记打印 / 导出 PDF
+                </h2>
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tab font-semibold"
+                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                >
+                  {items.length} 题 · 预计 {estPages} 张 A4
+                </span>
+                {keyPointCount > 0 && (
+                  <span
+                    className="px-2 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1"
+                    style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                  >
+                    <Star size={10} fill="currentColor" /> {keyPointCount} 重点
+                  </span>
+                )}
+              </div>
+              <p className="text-[11.5px] m-0 mt-0.5" style={{ color: 'var(--borv-ink-muted)' }}>
+                打印弹窗请关闭「页眉和页脚」、勾选「背景图形」以保留彩色重点标注
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrint}
-                disabled={totalItems === 0}
-                className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full text-[13px] font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                style={{ background: '#0000FF', color: '#FFFFFF' }}
+                disabled={items.length === 0}
+                className="h-9 px-4 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 transition-transform active:scale-95"
+                style={{ background: 'var(--borv-lime)', color: '#0B0D14' }}
               >
-                <Printer size={15} />
-                打印 / 导出 PDF
+                <Printer size={15} /> 打印 / 导出 PDF
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭"
                 className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
-                style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }}
+                style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
+                aria-label="关闭"
               >
-                <X size={16} />
+                <X size={17} />
               </button>
             </div>
           </div>
 
-          {/* Controls */}
-          <div
-            className="px-5 py-3 border-b flex flex-col gap-2.5"
-            style={{ borderColor: 'var(--borv-surface-hover)' }}
-          >
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <span className="text-[11px] font-semibold shrink-0" style={{ color: 'var(--borv-ink-muted)' }}>
-                科目
-              </span>
-              {subjects.map((s) => {
-                const active = s.id === subject.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSelectedSubjectId(s.id)}
-                    className="px-3 py-1 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer"
-                    style={
-                      active
-                        ? { background: '#0000FF', color: '#FFFFFF' }
-                        : { background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }
-                    }
-                  >
-                    {s.shortName || s.name}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold shrink-0" style={{ color: 'var(--borv-ink-muted)' }}>
-                内容模块
-              </span>
-              {(
-                [
-                  { key: 'highRisk', label: '高危错题与蒙对题', count: sections.highRisk.length },
-                  { key: 'subjective', label: '主观题速记口诀与采分点', count: sections.subjective.length },
-                  { key: 'bookmarks', label: '收藏题', count: sections.bookmarks.length },
-                ] as const
-              ).map((opt) => {
-                const checked = enabledSections[opt.key];
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => toggleSection(opt.key)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer"
-                    style={
-                      checked
-                        ? { background: '#D8FF2B', color: '#0B0D14' }
-                        : { background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-muted)' }
-                    }
-                  >
-                    {checked && <Check size={12} strokeWidth={3} />}
-                    <span>{opt.label}</span>
-                    <span className="font-mono-tab opacity-75">{opt.count}</span>
-                  </button>
-                );
-              })}
-              <span className="ml-auto text-[12px] font-mono-tab" style={{ color: 'var(--borv-ink-secondary)' }}>
-                共 {totalItems} 条
-              </span>
-            </div>
-          </div>
-
-          {/* Live Dual-Column Preview */}
-          <div className="flex-1 overflow-y-auto borv-scroll p-4 sm:p-6">
-            {totalItems === 0 ? (
-              <div
-                className="rounded-[24px] py-16 text-center text-[13px]"
-                style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-muted)' }}
-              >
-                当前筛选下暂无条目，请切换科目或开启更多模块。
+          {/* Body: Left Controls + Right True-Scale A4 Preview */}
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+            {/* Left Controls */}
+            <aside
+              className="w-full lg:w-[300px] shrink-0 p-4 overflow-y-auto borv-scroll flex flex-col gap-3.5 border-b lg:border-b-0 lg:border-r"
+              style={{ borderColor: 'var(--borv-surface-hover)' }}
+            >
+              {/* Layout Mode */}
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>版面模式</div>
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-full" style={{ background: 'var(--borv-surface-subtle)' }}>
+                  {([
+                    ['compact', '极限紧凑版'],
+                    ['normal', '正常易读版'],
+                  ] as const).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setLayoutMode(key)}
+                      className="py-1.5 rounded-full text-[12px] font-bold cursor-pointer"
+                      style={{
+                        background: layoutMode === key ? 'var(--borv-klein)' : 'transparent',
+                        color: layoutMode === key ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            ) : (
-              <div
-                className="rounded-[24px] p-5 sm:p-6 border"
-                style={{
-                  background: '#F7F8FA',
-                  color: '#0B0D14',
-                  borderColor: 'rgba(11, 13, 20, 0.08)',
-                }}
-              >
-                <div
-                  className="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-4 border-b"
-                  style={{ borderColor: 'rgba(11, 13, 20, 0.16)' }}
-                >
-                  <div className="text-[15px] font-bold">{subject.name} · 考前急救单</div>
-                  <div className="text-[11px] font-mono-tab text-[#4B5263]">
-                    A4 双栏打印预览 · {totalItems} 条 · {printDate}
+
+              {/* Subject Scope */}
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>科目范围</div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setScope('__ALL__')}
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                    style={{
+                      background: scope === '__ALL__' ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                      color: scope === '__ALL__' ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                    }}
+                  >
+                    全部三科
+                  </button>
+                  {subjects.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setScope(s.id)}
+                      className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                      style={{
+                        background: scope === s.id ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                        color: scope === s.id ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      {s.shortName}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Source Filter */}
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>选题筛选</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {([
+                    ['all', '全部题目'],
+                    ['keyPoint', '仅 ★ 重点题'],
+                    ['highRisk', '错题/蒙对'],
+                    ['bookmarks', '收藏题'],
+                  ] as const).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSourceFilter(key)}
+                      className="px-2.5 py-1.5 rounded-[12px] text-[12px] font-semibold cursor-pointer"
+                      style={{
+                        background: sourceFilter === key ? 'var(--borv-lime)' : 'var(--borv-surface-subtle)',
+                        color: sourceFilter === key ? '#0B0D14' : 'var(--borv-ink-secondary)',
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Kind Filters */}
+              <div className="flex flex-col gap-1.5">
+                <div className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>题型多选</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ALL_KINDS.map(({ key, label }) => {
+                    const active = enabledKinds[key];
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => toggleKind(key)}
+                        className="px-2.5 py-1 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        style={{
+                          background: active ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
+                          color: active ? 'var(--borv-klein)' : 'var(--borv-ink-muted)',
+                        }}
+                      >
+                        {active && <Check size={11} />}
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Compact-Only Density Knobs */}
+              {isCompact && (
+                <div className="flex flex-col gap-2.5 pt-2 border-t" style={{ borderColor: 'var(--borv-surface-hover)' }}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>方向</span>
+                    <div className="flex gap-1">
+                      {([['portrait', '纵向'], ['landscape', '横向']] as const).map(([k, l]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => setOrientation(k)}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer"
+                          style={{
+                            background: orientation === k ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                            color: orientation === k ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                          }}
+                        >
+                          {l}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>边距</span>
+                    <div className="flex gap-1">
+                      {MARGIN_OPTIONS.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setMarginMm(m)}
+                          className="px-2 py-1 rounded-full text-[11px] font-mono-tab font-bold cursor-pointer"
+                          style={{
+                            background: marginMm === m ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                            color: marginMm === m ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                          }}
+                        >
+                          {m}mm
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>分栏</span>
+                    <div className="flex gap-1">
+                      {COL_OPTIONS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setCols(c)}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-mono-tab font-bold cursor-pointer"
+                          style={{
+                            background: cols === c ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                            color: cols === c ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                          }}
+                        >
+                          {c}栏
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-bold" style={{ color: 'var(--borv-ink-muted)' }}>字号</span>
+                    <div className="flex gap-1">
+                      {FONT_OPTIONS.map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => setFontPt(f)}
+                          className="px-1.5 py-1 rounded-full text-[10.5px] font-mono-tab font-bold cursor-pointer"
+                          style={{
+                            background: fontPt === f ? 'var(--borv-klein)' : 'var(--borv-surface-subtle)',
+                            color: fontPt === f ? '#FFFFFF' : 'var(--borv-ink-secondary)',
+                          }}
+                        >
+                          {f}pt
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
+              )}
 
-                <div className="columns-1 md:columns-2 gap-6">
-                  {activeGroups.map((group) =>
-                    group.items.length > 0 ? (
-                      <section key={group.key} className="mb-5">
-                        <h3
-                          className="text-[12px] font-bold pb-1 mb-2 border-b break-after-avoid"
-                          style={{ borderColor: 'rgba(11, 13, 20, 0.22)', color: '#0000FF' }}
-                        >
-                          {group.title} ({group.items.length})
-                        </h3>
-                        <div className="space-y-2.5">
-                          {group.items.map(({ question: q, badge }, idx) => {
-                            const ans = formatAnswerLine(q);
-                            return (
-                              <article
-                                key={`${group.key}-${q.uid}`}
-                                className="break-inside-avoid pb-2 border-b border-dashed text-[11.5px] leading-relaxed"
-                                style={{ borderColor: 'rgba(11, 13, 20, 0.14)' }}
-                              >
-                                <div className="font-semibold text-[#0B0D14]">
-                                  <span className="font-mono-tab mr-1">{idx + 1}.</span>
-                                  <MathText text={q.question} highlightTraps />
-                                  {badge && (
-                                    <span
-                                      className="ml-1.5 inline-block px-1.5 py-0 rounded-full text-[10px] font-semibold align-middle"
-                                      style={{ background: 'rgba(0, 0, 255, 0.08)', color: '#0000FF' }}
-                                    >
-                                      {badge}
-                                    </span>
-                                  )}
-                                </div>
-                                {q.mnemonic?.rhyme && (
-                                  <div className="mt-1 text-[11px] text-[#334155]">
-                                    <span className="font-semibold text-[#0B0D14]">口诀：</span>
-                                    {q.mnemonic.rhyme}
-                                  </div>
-                                )}
-                                {q.mnemonic?.keywords && q.mnemonic.keywords.length > 0 && (
-                                  <div className="mt-0.5 text-[10.5px] text-[#475569]">
-                                    <span className="font-semibold text-[#0B0D14]">采分点：</span>
-                                    {q.mnemonic.keywords.join(' / ')}
-                                  </div>
-                                )}
-                                {ans && (
-                                  <div className="mt-1 text-[11px] text-[#1E293B]">
-                                    <span className="font-semibold text-[#0B0D14]">答案：</span>
-                                    <MathText text={ans} className="whitespace-pre-line" />
-                                  </div>
-                                )}
-                                {q.explanation && (
-                                  <div className="mt-1 text-[10.5px] text-[#475569]">
-                                    <span className="font-semibold text-[#0B0D14]">解析：</span>
-                                    <MathText text={q.explanation} className="whitespace-pre-line" />
-                                  </div>
-                                )}
-                              </article>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    ) : null
-                  )}
+              {/* Color & Content Toggles */}
+              <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: 'var(--borv-surface-hover)' }}>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setColorMode((v) => (v === 'color' ? 'bw' : 'color'))}
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                    style={{
+                      background: colorMode === 'color' ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
+                      color: colorMode === 'color' ? 'var(--borv-klein)' : 'var(--borv-ink-secondary)',
+                    }}
+                  >
+                    {colorMode === 'color' ? '彩色区分' : '黑白省墨'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIncludeMnemonic((v) => !v)}
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                    style={{
+                      background: includeMnemonic ? 'var(--borv-emerald-soft)' : 'var(--borv-surface-subtle)',
+                      color: includeMnemonic ? 'var(--borv-emerald)' : 'var(--borv-ink-muted)',
+                    }}
+                  >
+                    口诀
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPinKeyPoints((v) => !v)}
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                    style={{
+                      background: pinKeyPoints ? 'var(--borv-amber-soft)' : 'var(--borv-surface-subtle)',
+                      color: pinKeyPoints ? 'var(--borv-amber)' : 'var(--borv-ink-muted)',
+                    }}
+                  >
+                    重点置顶
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIncludeExplanation((v) => !v)}
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
+                    style={{
+                      background: includeExplanation ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
+                      color: includeExplanation ? 'var(--borv-klein)' : 'var(--borv-ink-muted)',
+                    }}
+                  >
+                    含解析
+                  </button>
                 </div>
+
+                {/* Color Legend */}
+                {isCompact && colorMode === 'color' && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] pt-1" style={{ color: 'var(--borv-ink-muted)' }}>
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-xs bg-[#0F172A]" />题干</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-xs bg-[#1D4ED8]" />答案</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-xs bg-[#047857]" />口诀</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-xs bg-[#DC2626]" />★重点(黄底)</span>
+                  </div>
+                )}
               </div>
-            )}
+            </aside>
+
+            {/* Right True-Scale A4 Live Preview */}
+            <div className="flex-1 min-h-0 overflow-y-auto borv-scroll p-4 flex justify-center items-start bg-slate-200/60">
+              {items.length === 0 ? (
+                <div className="py-16 text-[13.5px]" style={{ color: 'var(--borv-ink-muted)' }}>
+                  当前筛选条件下没有题目，请调整选题范围或题型。
+                </div>
+              ) : (
+                <div
+                  className={`bg-white shadow-xl text-black ${
+                    isCompact ? 'borv-preview-compact' : ''
+                  } ${colorMode === 'bw' ? 'bp-bw' : ''}`}
+                  style={{
+                    width: isCompact && orientation === 'landscape' ? 'min(100%, 820px)' : 'min(100%, 640px)',
+                    minHeight: isCompact && orientation === 'landscape' ? '580px' : '905px',
+                    padding: isCompact ? `${marginMm * 2.4}px` : '22px',
+                    ...(isCompact
+                      ? {
+                          columnCount: cols,
+                          columnGap: '5px',
+                          columnRule: colorMode === 'bw' ? '0.5px solid #888' : '0.5px solid #CBD5E1',
+                          fontSize: `${fontPt * 1.45}px`,
+                          lineHeight: 1.04,
+                          letterSpacing: '-0.03em',
+                        }
+                      : {
+                          columnCount: 2,
+                          columnGap: '16px',
+                          columnRule: '0.5px solid #CBD5E1',
+                          fontSize: '11px',
+                          lineHeight: 1.4,
+                        }),
+                  }}
+                >
+                  {!isCompact && (
+                    <div
+                      style={{
+                        columnSpan: 'all',
+                        marginBottom: '10px',
+                        paddingBottom: '5px',
+                        borderBottom: '1.5px solid #000',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'baseline',
+                      }}
+                    >
+                      <strong style={{ fontSize: '13.5px' }}>{scopeTitle} · A4 速记单</strong>
+                      <span style={{ fontSize: '10px', color: '#475569' }}>共 {items.length} 题</span>
+                    </div>
+                  )}
+                  {isCompact ? renderCompactStream(items) : renderNormalList(items)}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

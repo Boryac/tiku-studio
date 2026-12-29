@@ -228,9 +228,144 @@ html[data-borv-fullscreen="true"] .borv-fullscreen-main {
   display: none;
 }
 
+/* Shared 4-color ultra-compact inline stream tokens (zero extra whitespace) */
+.borv-print-compact,
+.borv-preview-compact {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  color: #0F172A;
+  font-family: "Microsoft YaHei", "PingFang SC", "SimSun", sans-serif;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  text-align: justify;
+  word-break: break-all;
+}
+
+.borv-print-compact .bp-sub,
+.borv-preview-compact .bp-sub {
+  display: inline;
+  background: #1D4ED8;
+  color: #FFFFFF;
+  font-weight: 700;
+  padding: 0 2px;
+  margin-right: 1px;
+}
+
+.borv-print-compact .bp-idx,
+.borv-preview-compact .bp-idx {
+  display: inline;
+  background: #1E3A8A;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9em;
+  padding: 0 1.5px;
+  margin-left: 1px;
+  margin-right: 0.5px;
+}
+
+.borv-print-compact .bp-idx-star,
+.borv-preview-compact .bp-idx-star {
+  display: inline;
+  background: #DC2626;
+  color: #FEF08A;
+  font-weight: 700;
+  font-size: 0.92em;
+  padding: 0 1.5px;
+  margin-left: 1px;
+  margin-right: 0.5px;
+}
+
+.borv-print-compact .bp-key-hl,
+.borv-preview-compact .bp-key-hl {
+  background: #FEF3C7;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.borv-print-compact .bp-q,
+.borv-preview-compact .bp-q {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.borv-print-compact .bp-a,
+.borv-preview-compact .bp-a {
+  font-weight: 400;
+  color: #1D4ED8;
+}
+
+.borv-print-compact .bp-rhyme,
+.borv-preview-compact .bp-rhyme {
+  font-weight: 600;
+  color: #047857;
+}
+
+.borv-print-compact.bp-bw .bp-sub,
+.borv-preview-compact.bp-bw .bp-sub,
+.borv-print-compact.bp-bw .bp-idx,
+.borv-preview-compact.bp-bw .bp-idx {
+  background: #111111;
+  color: #FFFFFF;
+}
+
+.borv-print-compact.bp-bw .bp-idx-star,
+.borv-preview-compact.bp-bw .bp-idx-star {
+  background: #000000;
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.borv-print-compact.bp-bw .bp-key-hl,
+.borv-preview-compact.bp-bw .bp-key-hl {
+  background: #E5E7EB;
+}
+
+.borv-print-compact.bp-bw .bp-q,
+.borv-preview-compact.bp-bw .bp-q,
+.borv-print-compact.bp-bw .bp-a,
+.borv-preview-compact.bp-bw .bp-a,
+.borv-print-compact.bp-bw .bp-rhyme,
+.borv-preview-compact.bp-bw .bp-rhyme {
+  color: #000000;
+}
+
+.borv-print-compact .katex,
+.borv-preview-compact .katex {
+  font-size: 0.92em !important;
+  line-height: 1 !important;
+}
+
+.borv-print-compact .borv-math-block,
+.borv-preview-compact .borv-math-block {
+  display: inline !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.borv-print-compact .borv-math-block .katex-display,
+.borv-preview-compact .borv-math-block .katex-display {
+  display: inline !important;
+  margin: 0 !important;
+}
+
+.borv-print-compact .borv-trap-word,
+.borv-preview-compact .borv-trap-word {
+  background: transparent !important;
+  border-bottom: 0.6px solid #DC2626 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.borv-print-compact.bp-bw .borv-trap-word,
+.borv-preview-compact.bp-bw .borv-trap-word {
+  border-bottom-color: #000000 !important;
+}
+
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 10mm;
 }
 
 @media print {
@@ -242,6 +377,8 @@ html[data-borv-fullscreen="true"] .borv-fullscreen-main {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
   .borv-no-print {
@@ -254,53 +391,51 @@ html[data-borv-fullscreen="true"] .borv-fullscreen-main {
 
   .borv-print-sheet {
     display: block !important;
-    column-count: 2;
-    column-gap: 18px;
-    background: transparent !important;
-    color: #000 !important;
-    font-size: 9pt;
-    line-height: 1.42;
     width: 100%;
+    background: transparent !important;
   }
 
-  .borv-print-sheet .borv-print-header {
+  .borv-print-sheet.borv-print-normal {
+    column-count: 2;
+    column-gap: 5mm;
+    column-rule: 0.4pt solid #CBD5E1;
+    color: #000 !important;
+    font-size: 8.5pt;
+    line-height: 1.38;
+  }
+
+  .borv-print-sheet.borv-print-normal .borv-print-header {
     column-span: all;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
     border-bottom: 1.5px solid #000;
   }
 
-  .borv-print-sheet .borv-print-section-title {
-    break-after: avoid;
-    page-break-after: avoid;
-    margin: 10px 0 4px;
-    padding-bottom: 2px;
-    border-bottom: 1px solid #000;
-    font-size: 10pt;
-    font-weight: 700;
-  }
-
-  .borv-print-sheet .borv-print-item {
+  .borv-print-sheet.borv-print-normal .borv-print-item {
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-bottom: 7px;
-    padding-bottom: 5px;
-    border-bottom: 0.5px dashed #888;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 0.5px dashed #94A3B8;
   }
 
-  .borv-trap-word {
+  .borv-print-sheet.borv-print-compact {
+    column-fill: auto;
+  }
+
+  .borv-print-sheet.borv-print-normal .borv-trap-word {
     background: transparent !important;
     border-bottom: 1px solid #000 !important;
     border-radius: 0;
     padding: 0;
   }
 
-  .borv-math-block {
+  .borv-print-sheet.borv-print-normal .borv-math-block {
     background: transparent !important;
     border: 0.75px solid #000 !important;
     border-radius: 6px;
-    padding: 5px 8px;
-    margin: 4px 0;
+    padding: 4px 6px;
+    margin: 3px 0;
     overflow: visible !important;
     break-inside: avoid;
     page-break-inside: avoid;
