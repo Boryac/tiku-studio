@@ -224,7 +224,7 @@ npm run build
   - `/bi/assets/` 建议配置 `try_files $uri =404;` 与 `Cache-Control: public, max-age=31536000, immutable`；
   - `/bi/`、`/bi/index.html`、`/bi/sw.js`、`/bi/registerSW.js`、`/bi/manifest.webmanifest` 建议配置 `Cache-Control: no-cache, no-store, must-revalidate`，避免发版后旧 Service Worker 请求已删除哈希资源导致白屏。
 - **数据安全**：SQLite 开启 WAL 模式，配合在线 `Connection.backup()` 一键快照导出与每日定时备份。
-- **私有仓库**：本项目为私有仓库，不含任何真实域名、服务器地址或个人隐私数据。
+- **开源与隐私**：仓库已脱敏，不含任何真实域名、服务器地址、个人课表或明文凭据；生产部署可通过环境变量 `TIKU_ALLOWED_HOST` 配置同源白名单域名。
 
 ---
 

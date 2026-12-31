@@ -25,7 +25,7 @@ COOKIE_NAME = "tiku_session"
 SESSION_TTL = 30 * 24 * 3600
 MAX_BODY_BYTES = 10 * 1024 * 1024
 LARGE_PAYLOAD_BYTES = 1024 * 1024
-ALLOWED_PROD_HOST = "fzpkt.boryac.me"
+ALLOWED_PROD_HOST = os.environ.get("TIKU_ALLOWED_HOST", "").strip().lower()
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 USERNAME_RE = re.compile(r"^[\w\-\u4e00-\u9fa5]{2,32}$")
 TZ_CN = timezone(timedelta(hours=8))
@@ -878,7 +878,7 @@ def is_allowed_origin(origin: str | None, referer: str | None) -> bool:
         port = parsed.port
     except ValueError:
         return False
-    if scheme == "https" and hostname == ALLOWED_PROD_HOST and port in (None, 443):
+    if ALLOWED_PROD_HOST and scheme == "https" and hostname == ALLOWED_PROD_HOST and port in (None, 443):
         return True
     if scheme == "http" and hostname in LOCAL_HOSTS:
         return True
