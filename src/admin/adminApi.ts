@@ -2,6 +2,7 @@ import type { PresenceState, PublicAnnouncement } from '../utils/api';
 import type { SubjectBank } from '../types/quiz';
 
 export interface AdminUserRow extends PresenceState {
+  adminNote?: string;
   id: number;
   username: string;
   realName: string;
@@ -106,6 +107,7 @@ export interface AdminUserDetailData {
   ok: boolean;
   serverTime: number;
   user: PresenceState & {
+    adminNote?: string;
     id: number;
     username: string;
     realName: string;
@@ -307,6 +309,10 @@ export const adminApi = {
     adminReq<{ ok: boolean; user: { id: number; username: string; role: string } }>('/admin/users', {
       method: 'POST',
       body: JSON.stringify({ username, password, role }),
+    }),
+  saveNote: (id: number, note: string, previous: string) =>
+    adminReq<{ adminNote: string }>(`/admin/users/${id}/note`, {
+      method: 'PUT', body: JSON.stringify({ note, previous }),
     }),
   userDetail: (id: number) => adminReq<AdminUserDetailData>(`/admin/users/${id}/detail`),
   banUser: (id: number, banned: boolean) =>

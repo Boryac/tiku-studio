@@ -1,3 +1,4 @@
+import { containsEmoji, EMOJI_VALIDATION_MESSAGE } from '../utils/emoji';
 import { currentPresence, formatPresenceDuration, type AdminPresenceSample } from './adminApi';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -40,6 +41,8 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
   const [pwTarget, setPwTarget] = useState<AdminUserRow | null>(null);
   const [newPw, setNewPw] = useState('');
 
+  const [note, setNote] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
   const [detailData, setDetailData] = useState<AdminUserDetailData | null>(null);
 
   const [filter, setFilter] = useState('all');
@@ -144,9 +147,27 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
   const handleOpenDetail = async (u: AdminUserRow) => {
     try {
       const res = await adminApi.userDetail(u.id);
+      setNote(res.user.adminNote ?? '');
       setDetailData(res);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '加载详情失败');
+    }
+  };
+
+  const saveNote = async () => {
+    if (!detailData || savingNote) return;
+    if (containsEmoji(note)) return toast.error(EMOJI_VALIDATION_MESSAGE);
+    const { id, adminNote = '' } = detailData.user;
+    setSavingNote(true);
+    try {
+      const saved = await adminApi.saveNote(id, note, adminNote);
+      setUsers(rows => rows.map(u => u.id === id ? { ...u, ...saved } : u));
+      setDetailData(data => data?.user.id === id ? { ...data, user: { ...data.user, ...saved } } : data);
+      toast.success(saved.adminNote ? '备注已保存' : '备注已清空');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '保存失败');
+    } finally {
+      setSavingNote(false);
     }
   };
 
@@ -259,6 +280,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                     <tr key={u.id} style={{ borderBottom: '1px solid var(--admin-border)' }} className="text-[13px]">
                       <td className="py-3 px-2 font-semibold" style={{ color: 'var(--borv-ink)' }}>
                         {u.username}
+                        {u.adminNote && <span className="block max-w-40 truncate text-xs font-normal" style={{ color: 'var(--borv-ink-muted)' }}>{u.adminNote}</span>}
                         {isSelf && <span className="ml-1.5 text-[11px]" style={{ color: '#1D5BFF' }}>（我）</span>}
                       </td>
                       <td className="py-3 px-2">
@@ -483,6 +505,22 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
               >
                 <X size={15} />
               </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="admin-note" className="text-sm font-semibold">内部备注</label>
+              <textarea id="admin-note" value={note} maxLength={500} rows={3} disabled={savingNote}
+                onChange={e => setNote(e.target.value)} placeholder="仅管理员可见"
+                className="w-full rounded-xl p-3 text-sm resize-y"
+                style={{ background: 'var(--admin-subtle)', color: 'var(--borv-ink)' }} />
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span>{note.length} / 500</span>
+                <button type="button" onClick={saveNote}
+                  disabled={savingNote || note.trim() === (detailData.user.adminNote ?? '')}
+                  className="rounded-full bg-blue-600 text-white font-semibold px-4 py-2 disabled:opacity-50">
+                  {savingNote ? '保存中…' : note.trim() ? '保存备注' : '清空备注'}
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">

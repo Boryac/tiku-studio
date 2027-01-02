@@ -894,6 +894,7 @@ def init_db() -> None:
         _ensure_column(conn, "users", "role", "TEXT NOT NULL DEFAULT 'user'")
         _ensure_column(conn, "users", "is_banned", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(conn, "users", "last_login_at", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(conn, "users", "admin_note", "TEXT NOT NULL DEFAULT ''")
         _ensure_column(conn, "users", "real_name", "TEXT NOT NULL DEFAULT ''")
         _ensure_column(conn, "user_state", "account_reset_at", "INTEGER NOT NULL DEFAULT 0")
 
@@ -1712,7 +1713,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             with _db_lock, get_conn() as conn:
                 rows = conn.execute(
                     """
-                    SELECT u.id, u.username, u.real_name, u.role, u.is_banned, u.created_at, u.last_login_at,
+                    SELECT u.id, u.username, u.real_name, u.admin_note, u.role, u.is_banned, u.created_at, u.last_login_at,
                            us.progress_json, us.updated_at AS last_sync_at,
                            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at >= ?) AS active_sessions
                     FROM users u
@@ -1761,6 +1762,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                         "id": int(r["id"]),
                         "username": username,
                         "realName": str(r["real_name"] or ""),
+                        "adminNote": r["admin_note"],
                         "role": role,
                         "isBanned": is_banned,
                         "createdAt": int(r["created_at"] or 0),
@@ -1783,7 +1785,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             with _db_lock, get_conn() as conn:
                 r = conn.execute(
                     """
-                    SELECT u.id, u.username, u.real_name, u.role, u.is_banned, u.created_at, u.last_login_at,
+                    SELECT u.id, u.username, u.real_name, u.admin_note, u.role, u.is_banned, u.created_at, u.last_login_at,
                            us.progress_json, us.updated_at AS last_sync_at
                     FROM users u
                     LEFT JOIN user_state us ON us.user_id = u.id
@@ -1858,6 +1860,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                         "id": int(r["id"]),
                         "username": str(r["username"]),
                         "realName": str(r["real_name"] or ""),
+                        "adminNote": r["admin_note"],
                         "role": str(r["role"] or "user"),
                         "isBanned": bool(r["is_banned"]),
                         "createdAt": int(r["created_at"] or 0),
@@ -2255,6 +2258,33 @@ class TikuHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_put(self, path: str) -> None:
+        note_route = re.fullmatch(r"/api/admin/users/([0-9]{1,18})/note", path)
+        if note_route:
+            admin = self._require_admin()
+            if not admin:
+                return
+            target = int(note_route.group(1))
+            data, err = self._read_json()
+            if err or data is None or not isinstance(data.get("note"), str) or not isinstance(data.get("previous"), str):
+                return self._send_json(400, {"error": "备注参数无效"})
+            note = data["note"].strip()
+            if len(note) > 500 or has_emoji(note) or any(
+                ch != "\n" and unicodedata.category(ch) in ("Cc", "Cs") for ch in note
+            ):
+                return self._send_json(400, {"error": "备注限 500 字，请移除表情和特殊控制字符"})
+            with _db_lock, get_conn() as conn:
+                row = conn.execute("SELECT username FROM users WHERE id = ?", (target,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "用户不存在"})
+                updated = conn.execute(
+                    "UPDATE users SET admin_note = ? WHERE id = ? AND admin_note = ?",
+                    (note, target, data["previous"]),
+                )
+                if not updated.rowcount:
+                    return self._send_json(409, {"error": "备注已被更新，请重新打开用户详情后编辑"})
+            write_audit_log(admin, "user_note_update", row["username"], {"userId": target})
+            return self._send_json(200, {"adminNote": note})
+
         if path == "/api/auth/profile":
             user = self._get_current_user()
             if not user:
