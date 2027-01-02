@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateAccountProfile, type AuthUser } from '../utils/api';
 import { soundSynth } from '../utils/soundSynth';
+import { containsEmoji, EMOJI_VALIDATION_MESSAGE, stripEmoji } from '../utils/emoji';
 
 export function AccountProfileForm({ user, onUpdated }: {
   user: AuthUser;
@@ -17,6 +18,7 @@ export function AccountProfileForm({ user, onUpdated }: {
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!changed || saving) return;
+    if (containsEmoji(realName)) { setError(EMOJI_VALIDATION_MESSAGE); return; }
     setSaving(true);
     setError('');
     soundSynth.click();
@@ -45,9 +47,13 @@ export function AccountProfileForm({ user, onUpdated }: {
           type="text"
           autoComplete="name"
           maxLength={64}
-          value={realName}
+          value={stripEmoji(realName)}
           disabled={saving}
-          onChange={(event) => { setRealName(event.target.value); setError(''); }}
+          onChange={(event) => {
+            if (containsEmoji(event.target.value)) { setError(EMOJI_VALIDATION_MESSAGE); return; }
+            setRealName(event.target.value);
+            setError('');
+          }}
           placeholder="请输入真实姓名"
           aria-invalid={!!error}
           aria-describedby={`${inputId}-hint`}

@@ -16,8 +16,9 @@ import {
 import rawSubjects from '../data/subjects.json';
 import type { SubjectBank } from '../types/quiz';
 import { fetchMe, logoutAccount, type AuthUser } from '../utils/api';
+import { usePresence } from '../hooks/usePresence';
 import { BrandLogo } from '../components/BrandLogo';
-import { adminApi, type AdminOverviewData, type AdminWrongRankData } from './adminApi';
+import { adminApi, type AdminOverviewData, type AdminPresenceSample, type AdminWrongRankData } from './adminApi';
 import { AdminLogin } from './AdminLogin';
 import { AdminOverview } from './AdminOverview';
 import { AdminWrongRank } from './AdminWrongRank';
@@ -39,10 +40,12 @@ export default function AdminApp() {
   const [authChecked, setAuthChecked] = useState(false);
   const [adminUser, setAdminUser] = useState<AuthUser | null>(null);
   const [nonAdminUser, setNonAdminUser] = useState<AuthUser | null>(null);
+  usePresence(adminUser?.id ?? nonAdminUser?.id ?? null);
   const [tab, setTab] = useState<AdminTab>('overview');
   const [dark, setDark] = useState(() => localStorage.getItem('tiku_admin_theme') === 'dark');
 
   const [overview, setOverview] = useState<AdminOverviewData | null>(null);
+  const [presence, setPresence] = useState<AdminPresenceSample | null>(null);
   const [wrongData, setWrongData] = useState<AdminWrongRankData | null>(null);
   const [subjects, setSubjects] = useState<SubjectBank[]>(() => rawSubjects as SubjectBank[]);
   const [bankVersion, setBankVersion] = useState(0);
@@ -110,6 +113,33 @@ export default function AdminApp() {
       void refreshData();
     }
   }, [adminUser, refreshData]);
+
+  useEffect(() => {
+    setPresence(null);
+    if (!adminUser) return;
+    let alive = true;
+    let inFlight = false;
+    const updatePresence = async () => {
+      if (inFlight || document.visibilityState !== 'visible') return;
+      inFlight = true;
+      try {
+        const data = await adminApi.presence();
+        if (alive) setPresence({ ...data, receivedAt: performance.now() });
+      } catch {
+        // The next refresh retries without interrupting the administrator's work.
+      } finally {
+        inFlight = false;
+      }
+    };
+    void updatePresence();
+    const timer = window.setInterval(() => void updatePresence(), 15_000);
+    document.addEventListener('visibilitychange', updatePresence);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', updatePresence);
+    };
+  }, [adminUser]);
 
   const handleEditQuestion = (subjectId: string, uid: string) => {
     setInitialEdit({ subjectId, uid });
@@ -314,7 +344,15 @@ export default function AdminApp() {
             <>
               {tab === 'overview' && overview && (
                 <AdminOverview
-                  data={overview}
+                  data={presence ? {
+                    ...overview,
+                    kpis: {
+                      ...overview.kpis,
+                      onlineUsers: presence.onlineUsers,
+                      awayUsers: presence.awayUsers,
+                      offlineUsers: presence.offlineUsers,
+                    },
+                  } : overview}
                   subjects={subjects}
                   topWrongItems={wrongData?.items || []}
                   dark={dark}
@@ -350,6 +388,7 @@ export default function AdminApp() {
                 <AdminUserManager
                   currentAdminId={adminUser.id}
                   subjects={subjects}
+                  presence={presence}
                   onDataChanged={() => void refreshData()}
                 />
               )}

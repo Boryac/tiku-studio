@@ -1,3 +1,4 @@
+import { containsEmojiInContent, EMOJI_VALIDATION_MESSAGE } from '../utils/emoji';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -170,6 +171,7 @@ export function AdminBankManager({
   const handleSaveCloud = async () => {
     setSaving(true);
     try {
+      if (containsEmojiInContent(draft)) throw new Error(EMOJI_VALIDATION_MESSAGE);
       const res = await adminApi.saveBank(draft);
       setDirty(false);
       onSaved(draft, res.version, true);

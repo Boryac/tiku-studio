@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { stripEmoji } from '../utils/emoji';
 import { Headphones, Pause, Play, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
 import type { Question, SubjectBank, SubjectProgress } from '../types/quiz';
 import { MathText } from './MathText';
@@ -168,7 +169,7 @@ export function AudioFlashcardModal({
 
       const speakText = (text: string, onEnd: () => void) => {
         if (sessionRef.current !== mySession) return;
-        const cleaned = text.trim();
+        const cleaned = stripEmoji(text).trim();
         if (!cleaned) {
           onEnd();
           return;
@@ -312,8 +313,8 @@ export function AudioFlashcardModal({
     try {
       if (current && typeof MediaMetadata !== 'undefined') {
         ms.metadata = new MediaMetadata({
-          title: stripLatexForSpeech(current.question).slice(0, 60) || '语音闪卡',
-          artist: subject.name,
+          title: stripEmoji(stripLatexForSpeech(current.question)).slice(0, 60) || '语音闪卡',
+          artist: stripEmoji(subject.name),
           album: `题库听背 · ${index + 1}/${queue.length}`,
         });
       }

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import katex from 'katex';
+import { stripEmoji } from '../utils/emoji';
 
 interface MathTextProps {
   text: string;
@@ -75,7 +76,8 @@ function renderTextChunk(raw: string, highlightTraps: boolean): string {
   return out;
 }
 
-export function MathText({ text, className, highlightTraps = false }: MathTextProps) {
+export function MathText({ text: sourceText, className, highlightTraps = false }: MathTextProps) {
+  const text = useMemo(() => stripEmoji(sourceText ?? ''), [sourceText]);
   const rendered = useMemo(() => {
     if (!text) return { html: '', hasDisplayBlock: false, plain: false };
     const mayHaveMath =

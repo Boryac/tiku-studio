@@ -332,7 +332,7 @@ export function AdminOverview({
                     boxShadow: 'var(--admin-shadow)',
                   }}
                 >
-                  <BookOpen size={11} strokeWidth={1.6} /> 在线 {kpis.activeSessions} 会话
+                  <BookOpen size={11} strokeWidth={1.6} /> 在线 {kpis.onlineUsers ?? 0} 人 · 暂离 {kpis.awayUsers ?? 0}
                 </div>
               </div>
               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#22C55E' }} />
@@ -463,7 +463,7 @@ export function AdminOverview({
               {[
                 { ok: true, title: 'SQLite WAL 模式', desc: `实时写入 · ${formatBytes(kpis.dbSizeBytes)}` },
                 { ok: health.allowRegistration, title: '新用户注册通道', desc: health.allowRegistration ? '开放注册中' : '已暂停注册' },
-                { ok: true, title: '前台公告与权限', desc: `${health.announcementEnabled ? '公告展示中' : '公告未开启'} · 在线 ${kpis.activeSessions}` },
+                { ok: true, title: '前台公告与权限', desc: `${health.announcementEnabled ? '公告展示中' : '公告未开启'} · 离线 ${kpis.offlineUsers ?? 0} 人` },
               ].map((item) => (
                 <div key={item.title} className="flex items-start gap-2.5">
                   <span

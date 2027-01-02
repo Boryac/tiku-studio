@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Flame, Layers, Play, Plus, Trash2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { containsEmoji, EMOJI_VALIDATION_MESSAGE } from '../utils/emoji';
 import type { Question, QuestionKind, SmartDeckFilter, SubjectBank, SubjectProgress } from '../types/quiz';
 import { buildSmartDeckQuestions, PRESET_SMART_DECKS } from '../utils/smartDeck';
 
@@ -105,6 +107,7 @@ export function SmartDeckModal({
   };
 
   const handleSave = () => {
+    if (containsEmoji(name)) { toast.error(EMOJI_VALIDATION_MESSAGE); return; }
     const saved: SmartDeckFilter = {
       ...customFilter,
       id: `deck-${Date.now()}`,
@@ -288,7 +291,10 @@ export function SmartDeckModal({
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  if (containsEmoji(e.target.value)) { toast.error(EMOJI_VALIDATION_MESSAGE); return; }
+                  setName(e.target.value);
+                }}
                 placeholder="卡组名称（如：考前公式突击）"
                 className="h-9 px-3.5 rounded-full text-[13px] border outline-none"
                 style={{

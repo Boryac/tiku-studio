@@ -1,9 +1,10 @@
-import type { PublicAnnouncement } from '../utils/api';
+import type { PresenceState, PublicAnnouncement } from '../utils/api';
 import type { SubjectBank } from '../types/quiz';
 
-export interface AdminUserRow {
+export interface AdminUserRow extends PresenceState {
   id: number;
   username: string;
+  realName: string;
   role: 'admin' | 'user';
   isBanned: boolean;
   createdAt: number;
@@ -24,6 +25,9 @@ export interface AdminOverviewData {
     bannedUsers: number;
     adminUsers: number;
     activeSessions: number;
+    onlineUsers: number;
+    awayUsers: number;
+    offlineUsers: number;
     totalAnswers: number;
     todayAnswers: number;
     overallAccuracyPct: number;
@@ -100,9 +104,11 @@ export interface AdminWrongRankData {
 
 export interface AdminUserDetailData {
   ok: boolean;
-  user: {
+  serverTime: number;
+  user: PresenceState & {
     id: number;
     username: string;
+    realName: string;
     role: 'admin' | 'user';
     isBanned: boolean;
     createdAt: number;
@@ -129,6 +135,44 @@ export interface AdminUserDetailData {
     durationSec: number;
     finishedAt: number;
   }>;
+}
+
+export interface AdminPresenceData {
+  ok: boolean;
+  serverTime: number;
+  users: Record<string, PresenceState>;
+  onlineUsers: number;
+  awayUsers: number;
+  offlineUsers: number;
+}
+
+export interface AdminPresenceSample extends AdminPresenceData {
+  receivedAt: number;
+}
+
+export function formatPresenceDuration(seconds: number) {
+  const elapsed = Math.max(0, Math.floor(seconds));
+  return [Math.floor(elapsed / 3600), Math.floor(elapsed / 60) % 60, elapsed % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
+}
+
+export function currentPresence(state: PresenceState, serverTime: number): PresenceState {
+  if (!state.heartbeatExpiresAt || state.heartbeatExpiresAt <= serverTime) {
+    return {
+      ...state,
+      presence: 'offline',
+      onlineDurationSec: 0,
+      onlineSince: 0,
+      lastOnlineDurationSec: state.onlineSince
+        ? Math.max(0, state.lastOnlineAt - state.onlineSince)
+        : state.lastOnlineDurationSec,
+    };
+  }
+  return {
+    ...state,
+    presence: state.activityExpiresAt > serverTime ? 'online' : 'away',
+    onlineDurationSec: Math.max(0, serverTime - state.onlineSince),
+  };
 }
 
 export interface AdminBankData {
@@ -250,12 +294,13 @@ export function formatUptime(sec: number): string {
 
 export const adminApi = {
   overview: () => adminReq<AdminOverviewData>('/admin/overview'),
+  presence: () => adminReq<AdminPresenceData>('/admin/presence'),
   wrongRank: (subjectId = '', limit = 150) =>
     adminReq<AdminWrongRankData>(
       `/admin/wrong-rank?subjectId=${encodeURIComponent(subjectId)}&limit=${limit}`
     ),
   users: (q = '', status = 'all') =>
-    adminReq<{ ok: boolean; users: AdminUserRow[] }>(
+    adminReq<{ ok: boolean; users: AdminUserRow[]; serverTime: number }>(
       `/admin/users?q=${encodeURIComponent(q)}&status=${encodeURIComponent(status)}`
     ),
   createUser: (username: string, password: string, role: 'user' | 'admin') =>

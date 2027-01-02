@@ -133,7 +133,13 @@ export interface RoundArchive {
   finishedAt: number;
 }
 
+export interface BrowseProgress {
+  seen: string[];
+  targets: Record<string, string>;
+}
+
 export interface SubjectProgress {
+  browse?: BrowseProgress;
   answers: Record<string, AnswerRecord>;
   bookmarks: string[];
   bookmarksUpdatedAt?: number;

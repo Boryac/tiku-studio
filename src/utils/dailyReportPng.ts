@@ -1,3 +1,5 @@
+import { stripEmoji } from './emoji';
+
 export interface DailyReportStats {
   totalQ: number;
   totalAnswered: number;
@@ -377,7 +379,7 @@ export function exportDailyReportPng(stats: DailyReportStats): void {
     ctx.font = `700 22px ${MONO_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(lbl.slice(0, 4), lx, ly);
+    ctx.fillText(stripEmoji(lbl).slice(0, 4), lx, ly);
   });
   ctx.restore();
 

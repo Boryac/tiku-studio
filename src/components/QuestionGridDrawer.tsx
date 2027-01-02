@@ -1,8 +1,9 @@
 import { Drawer } from 'vaul';
-import { X } from 'lucide-react';
+import { Star, X } from 'lucide-react';
 import type { AnswerRecord, Question } from '../types/quiz';
 
 interface QuestionGridContentProps {
+  resume?: React.ReactNode;
   questions: Question[];
   currentIndex: number;
   answers: Record<string, AnswerRecord>;
@@ -79,7 +80,7 @@ function GridContent({
                   className="absolute top-0.5 left-1 text-[9px] leading-none"
                   style={{ color: isCurrent ? '#0B0D14' : 'var(--borv-amber)' }}
                 >
-                  ★
+                  <Star size={8} fill="currentColor" />
                 </span>
               )}
               {isMarked && (
@@ -101,6 +102,7 @@ export function DesktopQuestionGrid(props: QuestionGridContentProps) {
     <aside className="hidden xl:flex flex-col gap-3 w-[256px] shrink-0 h-[calc(100vh-32px)] sticky top-4 borv-glass p-4 overflow-y-auto borv-scroll">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-bold">答题卡</span>
+        {props.resume}
         <span className="text-[11px] font-mono-tab" style={{ color: 'var(--borv-ink-muted)' }}>
           共 {props.questions.length} 题
         </span>

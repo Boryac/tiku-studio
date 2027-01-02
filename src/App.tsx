@@ -40,12 +40,16 @@ import type {
   SubjectProgress,
 } from './types/quiz';
 import { fetchCrowdWrong, fetchMe, fetchPublicConfig, logoutAccount, type AuthUser, type PublicAnnouncement } from './utils/api';
+import { usePresence } from './hooks/usePresence';
 import { mountFluidBackdrop } from './utils/fluidBackdrop';
 import { isCardHiddenFromQueue, isDueForReview } from './utils/fsrsScheduler';
 import { soundSynth } from './utils/soundSynth';
 import { gradeFill, gradeObjective } from './utils/grading';
 import { bindTempUndo } from './utils/shortcutManager';
 import { getLogicalDayNumber } from './utils/studyClock';
+import {
+  advanceBrowse, browseScope, resolveBrowseIndex, saveBrowseStop, type BrowsePath,
+} from './utils/browseProgress';
 import { AuthGate } from './components/AuthGate';
 import { SubjectSidebar } from './components/SubjectSidebar';
 import { QuestionCard } from './components/QuestionCard';
@@ -135,6 +139,7 @@ const MOBILE_MODES: Array<{ id: StudyMode; label: string; icon: typeof ListOrder
 export default function App() {
   const [authState, setAuthState] = useState<'checking' | 'unauthenticated' | 'authenticated'>('checking');
   const [user, setUser] = useState<AuthUser | null>(null);
+  usePresence(user?.id ?? null);
 
   useEffect(() => {
     let active = true;
@@ -159,6 +164,18 @@ export default function App() {
     };
   }, []);
 
+  // Account changes must discard the old user's in-memory queues and pending navigation.
+  return <SessionApp key={user?.id ?? 'guest'} {...{ user, authState, setUser, setAuthState }} />;
+}
+
+interface SessionProps {
+  user: AuthUser | null;
+  authState: 'checking' | 'unauthenticated' | 'authenticated';
+  setUser: React.Dispatch<React.SetStateAction<AuthUser | null>>;
+  setAuthState: React.Dispatch<React.SetStateAction<SessionProps['authState']>>;
+}
+
+function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
   const store = useQuizStore(user?.id ?? null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<'iridescent' | 'dark'>(store.prefs.theme);
@@ -182,6 +199,7 @@ export default function App() {
     return bestId;
   });
 
+  const browsePath = useRef<BrowsePath | undefined>(undefined);
   const [mode, setMode] = useState<StudyMode>('sequence');
   const [sectionFilter, setSectionFilter] = useState<string>('all');
   const [onlyUnanswered, setOnlyUnanswered] = useState(false);
@@ -377,9 +395,33 @@ export default function App() {
     setSectionFilter('all');
     setOnlyUnanswered(false);
     setBrowseOverlay(false);
+    const saved = user && sessionStorage.getItem('browse-session:' + user.id);
+    if (saved && user) {
+      try {
+        const [subjectId, section] = JSON.parse(saved);
+        const subject = store.subjects.find(s => s.id === subjectId);
+        if (subject && (section === 'all' || subject.questions.some(q => q.section === section))) {
+          setActiveSubjectId(subject.id);
+          setSectionFilter(section);
+          enterMode('browse', subject, section);
+          return;
+        }
+      } catch { /* Ignore malformed tab state. */ }
+    }
     setMode('sequence');
     setCurrentIndex(resolveSequenceIndex(targetSub, store.getProgress(targetSub.id)));
   }, [authState, store.hydratedVersion, store.prefs.lastSubjectId, store.subjects, store.getProgress]);
+
+  useEffect(() => {
+    if (!user || !store.hydratedVersion) return;
+    const key = 'browse-session:' + user.id;
+    if (mode === 'browse') {
+      sessionStorage.setItem(key, JSON.stringify([activeSubject.id, sectionFilter]));
+    } else {
+      sessionStorage.removeItem(key);
+      browsePath.current = undefined;
+    }
+  }, [mode, activeSubject.id, sectionFilter, user, store.hydratedVersion]);
 
   const activeList = useMemo<Question[]>(() => {
     if (mode === 'exam') {
@@ -426,6 +468,7 @@ export default function App() {
       return;
     }
     const prog = store.getProgress(sub.id);
+    browsePath.current = undefined;
     setMode(nextMode);
     if (isSessionModeKind(nextMode)) {
       const queue = buildSessionQueue(nextMode, sub, prog, sec);
@@ -434,7 +477,9 @@ export default function App() {
       setCurrentIndex(0);
     } else if (nextMode === 'sequence' || nextMode === 'browse') {
       const list = sec === 'all' ? sub.questions : sub.questions.filter((q) => q.section === sec);
-      setCurrentIndex(resolveSequenceIndex(sub, prog, list));
+      setCurrentIndex(nextMode === 'browse' && user
+        ? resolveBrowseIndex(user.id, sub.id, sec, prog, list)
+        : resolveSequenceIndex(sub, prog, list));
     } else {
       setCurrentIndex(0);
     }
@@ -451,6 +496,7 @@ export default function App() {
     setOnlyUnanswered(false);
     setBrowseOverlay(false);
     setExamSubmitted(false);
+    if (mode === 'browse') return enterMode('browse', sub, 'all');
     setMode('sequence');
     setCurrentIndex(resolveSequenceIndex(sub, store.getProgress(id)));
   };
@@ -463,6 +509,7 @@ export default function App() {
   const handleSelectSection = (sec: string) => {
     clearAutoNextTimer();
     setSectionFilter(sec);
+    if (mode === 'browse') return enterMode('browse', activeSubject, sec);
     if (isSessionModeKind(mode)) {
       const q = buildSessionQueue(mode, activeSubject, activeProgress, sec);
       setSessionQueue(q);
@@ -957,15 +1004,36 @@ export default function App() {
       ? 'var(--borv-klein)'
       : 'var(--borv-emerald)';
 
-  const navigateTo = (targetIdx: number) => {
+  const browseTarget = mode === 'browse'
+    ? activeList.findIndex(q => q.uid === activeProgress.browse?.targets[browseScope(sectionFilter)])
+    : -1;
+  const navigateTo = (targetIdx: number, forward = false) => {
     clearAutoNextTimer();
     const clamped = Math.max(0, Math.min(activeList.length - 1, targetIdx));
+    if (mode === 'browse' && activeList[clamped]) {
+      if (forward && clamped === currentIndex + 1 && activeList[currentIndex]) {
+        const step = advanceBrowse(activeList, currentIndex, browseTarget, browsePath.current);
+        browsePath.current = step.path;
+        if (step.confirmed) store.recordBrowse(activeSubject, sectionFilter, step.confirmed);
+      } else {
+        browsePath.current = undefined;
+      }
+      saveBrowseStop(user.id, activeSubject.id, sectionFilter, activeProgress, activeList, clamped);
+    }
     setSlideDir(clamped >= currentIndex ? 1 : -1);
     setCurrentIndex(clamped);
     if (mode === 'sequence' && !onlyUnanswered && activeList[clamped]) {
       store.setSequenceCursor(activeSubject.id, activeList[clamped].uid);
     }
   };
+
+  const resumeButton = browseTarget >= 0 && browseTarget !== currentIndex ? (
+    <button type="button" onClick={() => navigateTo(browseTarget)}
+      className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
+      style={{ color: 'var(--borv-klein)', background: 'var(--borv-klein-soft)' }}>
+      回到 {browseTarget + 1}
+    </button>
+  ) : null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -1464,6 +1532,7 @@ export default function App() {
             </div>
           ) : currentQuestion ? (
             <QuestionCard
+              resume={resumeButton && <span className={isFullscreen ? undefined : "xl:hidden"}>{resumeButton}</span>}
               shortcutsBlocked={shortcutsBlocked}
               cancelAutoNext={clearAutoNextTimer}
               question={currentQuestion}
@@ -1574,7 +1643,7 @@ export default function App() {
               }}
               onRateFsrs={(rating) => store.rateFsrs(activeSubject.id, currentQuestion.uid, rating)}
               onPrev={() => navigateTo(currentIndex - 1)}
-              onNext={() => navigateTo(currentIndex + 1)}
+              onNext={() => navigateTo(currentIndex + 1, true)}
               examAnswer={examAnswers[currentQuestion.uid]}
               onExamSelect={(val) =>
                 setExamAnswers((prev) => ({ ...prev, [currentQuestion.uid]: val }))
@@ -1622,6 +1691,7 @@ export default function App() {
 
         <div className="borv-fullscreen-hide">
           <DesktopQuestionGrid
+            resume={resumeButton}
             questions={activeList}
             currentIndex={currentIndex}
             answers={inSession ? sessionAnswers : activeProgress.answers}
@@ -1643,7 +1713,7 @@ export default function App() {
           total={activeList.length}
           isFullscreen={isFullscreen}
           onPrev={() => navigateTo(currentIndex - 1)}
-          onNext={() => navigateTo(currentIndex + 1)}
+          onNext={() => navigateTo(currentIndex + 1, true)}
           onOpenGrid={() => setGridDrawerOpen(true)}
           onToggleFullscreen={() => void toggleFullscreen()}
         />

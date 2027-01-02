@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
+import { stripEmoji } from '../utils/emoji';
 import { GitBranch, Minus, Play, Plus, X } from 'lucide-react';
 import type { Question, SubjectBank, SubjectProgress } from '../types/quiz';
 import { buildConceptGraph, getNeighborhoodNodeIds } from '../utils/smartDeck';
@@ -123,6 +124,7 @@ export function ConceptGraphModal({
         },
         label: {
           show: inFocus,
+          formatter: () => stripEmoji(n.name),
           color: isDark ? '#F4F6FB' : '#0B0D14',
           fontSize: isCenter ? 12 : 10.5,
           fontWeight: isCenter ? 700 : 500,
@@ -154,7 +156,7 @@ export function ConceptGraphModal({
         formatter: (params: { dataType?: string; name?: string; value?: number; data?: { symbolSize?: number } }) => {
           if (params.dataType === 'node' && params.name) {
             const node = graph.nodes.find((n) => n.id === params.name);
-            return `${params.name}<br/>题目数：${node?.count ?? 0}<br/>掌握度：${node?.mastery ?? 0}%`;
+            return `${stripEmoji(params.name)}<br/>题目数：${node?.count ?? 0}<br/>掌握度：${node?.mastery ?? 0}%`;
           }
           return '';
         },

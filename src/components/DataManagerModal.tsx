@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { containsEmoji, containsEmojiInContent, EMOJI_VALIDATION_MESSAGE } from '../utils/emoji';
 import { motion, AnimatePresence } from 'motion/react';
 import { Download, FileText, RotateCcw, Upload, X, FilePlus2, Trash2 } from 'lucide-react';
 import type { SubjectBank } from '../types/quiz';
@@ -118,7 +119,10 @@ export function DataManagerModal({
                 <input
                   type="text"
                   value={mdTitle}
-                  onChange={(e) => setMdTitle(e.target.value)}
+                  onChange={(e) => {
+                    if (containsEmoji(e.target.value)) { setNotice({ ok: false, msg: EMOJI_VALIDATION_MESSAGE }); return; }
+                    setMdTitle(e.target.value);
+                  }}
                   placeholder="新科目名称（如：操作系统笔记）"
                   className="h-9 px-3.5 rounded-full text-[13px] border outline-none"
                   style={{
@@ -130,7 +134,10 @@ export function DataManagerModal({
                 <textarea
                   rows={7}
                   value={mdContent}
-                  onChange={(e) => setMdContent(e.target.value)}
+                  onChange={(e) => {
+                    if (containsEmoji(e.target.value)) { setNotice({ ok: false, msg: EMOJI_VALIDATION_MESSAGE }); return; }
+                    setMdContent(e.target.value);
+                  }}
                   placeholder={'# 第一章\n- 什么是自注意力？ #card\n  通过 $$Q,K,V$$ 计算权重...\n- {{cloze 残差连接 \\\\ 缓解梯度消失}}'}
                   className="w-full p-3 rounded-[18px] text-[12.5px] font-mono-tab border outline-none resize-y"
                   style={{
@@ -205,7 +212,15 @@ export function DataManagerModal({
                 className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) readFile(f, (text) => setNotice(onImportSubject(text, f.name)));
+                  if (f) readFile(f, (text) => {
+                    try {
+                      if (containsEmoji(f.name) || containsEmojiInContent(JSON.parse(text))) {
+                        setNotice({ ok: false, msg: EMOJI_VALIDATION_MESSAGE });
+                        return;
+                      }
+                    } catch { /* The import handler reports invalid JSON. */ }
+                    setNotice(onImportSubject(text, f.name));
+                  });
                   e.target.value = '';
                 }}
               />

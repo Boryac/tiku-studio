@@ -1,3 +1,4 @@
+import { currentPresence, formatPresenceDuration, type AdminPresenceSample } from './adminApi';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -21,12 +22,13 @@ import {
 } from './adminApi';
 
 interface AdminUserManagerProps {
+  presence: AdminPresenceSample | null;
   currentAdminId: number;
   subjects: SubjectBank[];
   onDataChanged: () => void;
 }
 
-export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: AdminUserManagerProps) {
+export function AdminUserManager({ presence, currentAdminId, subjects, onDataChanged }: AdminUserManagerProps) {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -40,6 +42,20 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
 
   const [detailData, setDetailData] = useState<AdminUserDetailData | null>(null);
 
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState(0);
+  const [tick, setTick] = useState(performance.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick(performance.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const labels = { online: '在线', away: '暂离', offline: '离线' };
+  const live = (row: AdminUserRow | AdminUserDetailData['user']) => presence?.users[row.id]
+    ? currentPresence(presence.users[row.id], presence.serverTime + Math.max(0, Math.floor((tick - presence.receivedAt) / 1000)))
+    : row;
+  const rows = users.map(u => ({ ...u, ...live(u) })).filter(u => filter === 'all' || u.presence === filter);
+  if (sort) rows.sort((a,b) => sort * (a.onlineDurationSec - b.onlineDurationSec));
+  const detail = detailData && live(detailData.user);
   const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
@@ -194,6 +210,10 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
                 style={{ background: 'var(--admin-subtle)', border: '1px solid var(--admin-border)', color: 'var(--borv-ink)' }}
               />
             </div>
+            <select aria-label="在线状态" value={filter} onChange={e => setFilter(e.target.value)} className="text-xs rounded-lg p-2">
+              <option value="all">全部在线状态</option>
+              {Object.entries(labels).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
@@ -206,15 +226,15 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
         </div>
 
         <div className="overflow-x-auto borv-scroll">
-          <table className="w-full border-collapse text-left min-w-[820px]">
+          <table className="w-full border-collapse text-left min-w-[980px]">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--admin-border)', color: 'var(--borv-ink-muted)' }} className="text-[12px]">
                 <th className="py-2.5 px-2">账号</th>
                 <th className="py-2.5 px-2 w-24">身份</th>
                 <th className="py-2.5 px-2 w-24">状态</th>
                 <th className="py-2.5 px-2 w-32">答题 / 正确率</th>
-                <th className="py-2.5 px-2 w-20">在线设备</th>
-                <th className="py-2.5 px-2 w-32">最近登录</th>
+                <th className="py-2.5 px-2 w-36"><button onClick={() => setSort(sort === -1 ? 1 : -1)}>连续在线 {sort === -1 ? "↓" : sort ? "↑" : ""}</button></th>
+                <th className="py-2.5 px-2 w-32">最近在线</th>
                 <th className="py-2.5 px-2 w-32">注册时间</th>
                 <th className="py-2.5 px-2 w-56 text-right">管理操作</th>
               </tr>
@@ -226,14 +246,14 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
                     正在加载用户列表…
                   </td>
                 </tr>
-              ) : users.length === 0 ? (
+              ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-[13px]" style={{ color: 'var(--borv-ink-muted)' }}>
                     没有匹配的账号
                   </td>
                 </tr>
               ) : (
-                users.map((u) => {
+                rows.map((u) => {
                   const isSelf = u.id === currentAdminId;
                   return (
                     <tr key={u.id} style={{ borderBottom: '1px solid var(--admin-border)' }} className="text-[13px]">
@@ -267,10 +287,11 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
                         {u.totalAnswers} 题 · {u.accuracyPct}%
                       </td>
                       <td className="py-3 px-2 font-mono-tab text-[12.5px]" style={{ color: 'var(--borv-ink-secondary)' }}>
-                        {u.activeSessions}
+                        <span style={{ color: u.presence === 'online' ? '#16865c' : u.presence === 'away' ? '#a36a14' : undefined }}>{labels[u.presence]}</span>
+                        {u.presence !== 'offline' && ' ' + formatPresenceDuration(u.onlineDurationSec)}
                       </td>
                       <td className="py-3 px-2 font-mono-tab text-[12px]" style={{ color: 'var(--borv-ink-muted)' }}>
-                        {formatTimeShort(u.lastLoginAt)}
+                        {formatTimeShort(u.lastOnlineAt)}
                       </td>
                       <td className="py-3 px-2 font-mono-tab text-[12px]" style={{ color: 'var(--borv-ink-muted)' }}>
                         {formatTimeShort(u.createdAt)}
@@ -450,6 +471,7 @@ export function AdminUserManager({ currentAdminId, subjects, onDataChanged }: Ad
                   {detailData.user.username} 的学习档案
                 </h3>
                 <div className="text-[12px] mt-0.5" style={{ color: 'var(--borv-ink-muted)' }}>
+                   {detail && <span className="block">{labels[detail.presence]} · 最近在线 {formatTimeShort(detail.lastOnlineAt)} · {detail.onlineSince ? '上线于 ' + formatTimeShort(detail.onlineSince) + ' · ' + formatPresenceDuration(detail.onlineDurationSec) : '上次时长 ' + formatPresenceDuration(detail.lastOnlineDurationSec)}</span>}
                   最近登录：{formatTimeShort(detailData.user.lastLoginAt)} · 最近同步：{formatTimeShort(detailData.user.lastSyncAt)}
                 </div>
               </div>

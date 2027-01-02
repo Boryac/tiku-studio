@@ -12,7 +12,8 @@ import type {
   SubjectProgress,
   UserPrefs,
 } from '../types/quiz';
-import { fetchCloudBank, pullCloudState, pushCloudState } from '../utils/api';
+import { fetchCloudBank, pullCloudState, pushCloudState, type CloudSyncPayload } from '../utils/api';
+import { confirmBrowse, mergeSubjectBrowse } from '../utils/browseProgress';
 import {
   getDueCount,
   isLeechTriggered,
@@ -51,7 +52,6 @@ export interface ExamDraft {
 const STORAGE_PROGRESS_KEY = 'tiku_studio_progress_v1';
 const STORAGE_CUSTOM_KEY = 'tiku_studio_custom_subjects_v1';
 const STORAGE_PREFS_KEY = 'tiku_studio_prefs_v2';
-const STORAGE_PREFS_LEGACY_KEY = 'tiku_studio_prefs_v1';
 const STORAGE_EXAM_DRAFT_PREFIX = 'tiku_studio_exam_draft_';
 const MAX_REVLOG_PER_SUBJECT = 5000;
 const MAX_UNDO_STACK = 30;
@@ -167,9 +167,12 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 }
 
 export function useQuizStore(userId: number | null) {
+  const progressKey = STORAGE_PROGRESS_KEY + ':' + userId;
+  const customKey = STORAGE_CUSTOM_KEY + ':' + userId;
+  const prefsKey = STORAGE_PREFS_KEY + ':' + userId;
   const [baseSubjects, setBaseSubjects] = useState<SubjectBank[]>(() => rawSubjects as SubjectBank[]);
   const [customSubjects, setCustomSubjects] = useState<SubjectBank[]>(() =>
-    safeParse<SubjectBank[]>(localStorage.getItem(STORAGE_CUSTOM_KEY), [])
+    safeParse<SubjectBank[]>(localStorage.getItem(customKey), [])
   );
 
   const subjects = useMemo<SubjectBank[]>(
@@ -178,45 +181,23 @@ export function useQuizStore(userId: number | null) {
   );
 
   const [progressMap, setProgressMap] = useState<Record<string, SubjectProgress>>(() => {
-    const raw = safeParse<Record<string, SubjectProgress>>(localStorage.getItem(STORAGE_PROGRESS_KEY), {});
-    return migrateProgressMap(rawSubjects as SubjectBank[], raw).migrated;
+    return safeParse<Record<string, SubjectProgress>>(localStorage.getItem(progressKey), {});
   });
 
-  useEffect(() => {
-    let alive = true;
-    fetchCloudBank()
-      .then((res) => {
-        if (!alive || !res.hasOverride || !Array.isArray(res.subjects) || res.subjects.length === 0) return;
-        setBaseSubjects(res.subjects);
-        setProgressMap((prev) => migrateProgressMap([...res.subjects!, ...stateRef.current.customSubjects], prev).migrated);
-      })
-      .catch(() => {
-        // Keep bundled subjects when offline
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const [prefs, setPrefs] = useState<UserPrefs>(() => {
-    const v2 = safeParse<Partial<UserPrefs>>(localStorage.getItem(STORAGE_PREFS_KEY), {});
-    if (localStorage.getItem(STORAGE_PREFS_KEY)) {
-      return { ...DEFAULT_PREFS, ...v2 };
-    }
-    const legacy = safeParse<Partial<UserPrefs>>(localStorage.getItem(STORAGE_PREFS_LEGACY_KEY), {});
-    return {
-      ...DEFAULT_PREFS,
-      theme: legacy.theme ?? DEFAULT_PREFS.theme,
-      muted: legacy.muted ?? DEFAULT_PREFS.muted,
-      autoNext: true,
-    };
+    const saved = safeParse<Partial<UserPrefs>>(localStorage.getItem(prefsKey), {});
+    const legacy = safeParse<Partial<UserPrefs>>(localStorage.getItem(STORAGE_PREFS_KEY), {});
+    return { ...DEFAULT_PREFS, theme: legacy.theme ?? DEFAULT_PREFS.theme, ...saved };
   });
 
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [hydratedVersion, setHydratedVersion] = useState(0);
   const hydratedUserIdRef = useRef<number | null>(null);
-  const suppressPushRef = useRef(false);
+  const appliedRef = useRef<{ progressMap: typeof progressMap; prefs: UserPrefs; customSubjects: SubjectBank[] } | null>(null);
+  const mounted = useRef(false);
+  const syncRound = useRef(0);
   const pushTimerRef = useRef<number | null>(null);
   const retryTimerRef = useRef<number | null>(null);
   const retryAttemptRef = useRef(0);
@@ -233,41 +214,53 @@ export function useQuizStore(userId: number | null) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(progressMap));
-  }, [progressMap]);
+    if (userId !== null) localStorage.setItem(progressKey, JSON.stringify(progressMap));
+  }, [progressMap, progressKey, userId]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(customSubjects));
-  }, [customSubjects]);
+    if (userId !== null) localStorage.setItem(customKey, JSON.stringify(customSubjects));
+  }, [customSubjects, customKey, userId]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+    if (userId !== null) localStorage.setItem(prefsKey, JSON.stringify(prefs));
     document.documentElement.setAttribute('data-borv-theme', prefs.theme);
     soundSynth.setMuted(prefs.muted);
-  }, [prefs]);
+  }, [prefs, prefsKey, userId]);
 
-  const applyMergedState = useCallback(
-    (incoming: {
-      progressMap?: Record<string, SubjectProgress>;
-      prefs?: Partial<UserPrefs> | null;
-      customSubjects?: SubjectBank[];
-    }) => {
-      suppressPushRef.current = true;
-      const mergedCustom = Array.isArray(incoming.customSubjects)
-        ? incoming.customSubjects
-        : stateRef.current.customSubjects;
-      const allSubs = [...baseSubjects, ...mergedCustom];
-      if (Array.isArray(incoming.customSubjects)) setCustomSubjects(mergedCustom);
-      if (incoming.progressMap) {
-        setProgressMap(migrateProgressMap(allSubs, incoming.progressMap).migrated);
+  const applyMergedState = useCallback((
+    incoming: Omit<CloudSyncPayload, 'updatedAt'>,
+    banks: SubjectBank[],
+    preferLocal = false,
+  ) => {
+    const local = stateRef.current;
+    const custom = preferLocal ? local.customSubjects : incoming.customSubjects ?? local.customSubjects;
+    const nextPrefs = preferLocal || !incoming.prefs ? local.prefs : { ...local.prefs, ...incoming.prefs };
+    const allSubs = [...banks, ...custom];
+    const remote = migrateProgressMap(allSubs, incoming.progressMap ?? {});
+    const next = { ...(preferLocal ? { ...remote.migrated, ...local.progressMap } : remote.migrated) };
+    let pending = preferLocal || remote.changed;
+    for (const sub of allSubs) {
+      const a = local.progressMap[sub.id];
+      const b = remote.migrated[sub.id];
+      if (!a) continue;
+      if ((a.hardResetAt ?? 0) > (b?.hardResetAt ?? 0)) {
+        next[sub.id] = a;
+        pending = true;
+      } else if (b && (a.hardResetAt ?? 0) < (b.hardResetAt ?? 0)) {
+        next[sub.id] = b;
+      } else if (a.browse) {
+        const browse = mergeSubjectBrowse(sub, a, b);
+        next[sub.id] = { ...(next[sub.id] ?? emptyProgress()), browse };
+        if (JSON.stringify(browse) !== JSON.stringify(b?.browse)) pending = true;
       }
-      if (incoming.prefs) setPrefs((prev) => ({ ...prev, ...incoming.prefs }));
-      window.setTimeout(() => {
-        suppressPushRef.current = false;
-      }, 150);
-    },
-    [baseSubjects]
-  );
+    }
+    const migrated = migrateProgressMap(allSubs, next).migrated;
+    // Skip only the exact applied snapshot. Navigation immediately after a sync must still be saved.
+    appliedRef.current = pending ? null : { progressMap: migrated, prefs: nextPrefs, customSubjects: custom };
+    setProgressMap(migrated);
+    setCustomSubjects(custom);
+    setPrefs(nextPrefs);
+  }, []);
 
   const clearRetryTimer = useCallback(() => {
     if (retryTimerRef.current !== null) {
@@ -277,162 +270,130 @@ export function useQuizStore(userId: number | null) {
   }, []);
 
   const forceSync = useCallback(async () => {
-    if (userId === null) return;
+    if (userId === null || !mounted.current || hydratedUserIdRef.current !== userId) return;
     clearRetryTimer();
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      await markDirty(userId);
+    const round = ++syncRound.current;
+    if (!navigator.onLine) {
       setSyncStatus('offline');
+      await markDirty(userId);
       return;
     }
     setSyncStatus('syncing');
+    const snapshot = stateRef.current;
     try {
-      const { progressMap: pm, prefs: pf, customSubjects: cs } = stateRef.current;
-      const res = await pushCloudState({ progressMap: pm, prefs: pf, customSubjects: cs });
-      if (res.state) applyMergedState(res.state);
-      await clearDirty(userId);
+      const res = await pushCloudState({
+        userId, progressMap: snapshot.progressMap, prefs: snapshot.prefs, customSubjects: snapshot.customSubjects,
+      });
+      if (!mounted.current || round !== syncRound.current) return;
+      if (res.state?.userId != null && res.state.userId !== userId) throw new Error('Account changed');
+      const current = stateRef.current;
+      if (snapshot.progressMap !== current.progressMap || snapshot.prefs !== current.prefs ||
+          snapshot.customSubjects !== current.customSubjects) return;
+      if (res.state) applyMergedState(res.state, baseSubjects);
       retryAttemptRef.current = 0;
       setLastSyncedAt(res.updatedAt);
       setSyncStatus('synced');
+      await clearDirty(userId);
     } catch {
-      await markDirty(userId);
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        setSyncStatus('offline');
-        return;
-      }
-      setSyncStatus('error');
-      const attempt = retryAttemptRef.current;
-      if (attempt < 4) {
-        retryAttemptRef.current = attempt + 1;
-        const delay = getRetryDelayMs(attempt);
+      if (!mounted.current || round !== syncRound.current) return;
+      setSyncStatus(navigator.onLine ? 'error' : 'offline');
+      if (navigator.onLine && retryAttemptRef.current < 4) {
         retryTimerRef.current = window.setTimeout(() => {
           retryTimerRef.current = null;
           void forceSync();
-        }, delay);
+        }, getRetryDelayMs(retryAttemptRef.current++));
       }
+      await markDirty(userId);
     }
-  }, [userId, applyMergedState, clearRetryTimer]);
-
-  useEffect(() => {
-    if (userId === null) {
-      hydratedUserIdRef.current = null;
-      setSyncStatus('idle');
-      return;
-    }
-    if (hydratedUserIdRef.current === userId) return;
-    let cancelled = false;
-    setSyncStatus('syncing');
-
-    pullCloudState()
-      .then(async (cloud) => {
-        if (cancelled) return;
-        const allSubs = [...(rawSubjects as SubjectBank[]), ...(cloud.customSubjects || stateRef.current.customSubjects)];
-        const localMigrated = migrateProgressMap(allSubs, stateRef.current.progressMap).migrated;
-        const cloudMigrated = migrateProgressMap(allSubs, cloud.progressMap || {});
-
-        const cloudHasProgress = Object.values(cloudMigrated.migrated).some(
-          (sp) => Object.keys(sp?.answers ?? {}).length > 0 || (sp?.round ?? 1) > 1
-        );
-        const localHasProgress = Object.values(localMigrated).some(
-          (sp) => Object.keys(sp?.answers ?? {}).length > 0
-        );
-
-        suppressPushRef.current = true;
-        if (cloudHasProgress || !localHasProgress) {
-          setProgressMap(cloudMigrated.migrated);
-          if (cloud.prefs) setPrefs((prev) => ({ ...prev, ...cloud.prefs }));
-          if (Array.isArray(cloud.customSubjects)) setCustomSubjects(cloud.customSubjects);
-          hydratedUserIdRef.current = userId;
-          if (cloudMigrated.changed) {
-            const res = await pushCloudState({
-              progressMap: cloudMigrated.migrated,
-              prefs: cloud.prefs || stateRef.current.prefs,
-              customSubjects: cloud.customSubjects || stateRef.current.customSubjects,
-            });
-            if (!cancelled) setLastSyncedAt(res.updatedAt);
-          } else {
-            setLastSyncedAt(cloud.updatedAt || Date.now());
-          }
-          if (!cancelled) {
-            setSyncStatus('synced');
-            setHydratedVersion((v) => v + 1);
-          }
-        } else {
-          hydratedUserIdRef.current = userId;
-          const res = await pushCloudState({
-            progressMap: localMigrated,
-            prefs: stateRef.current.prefs,
-            customSubjects: stateRef.current.customSubjects,
-          });
-          if (!cancelled) {
-            if (res.state) applyMergedState(res.state);
-            setLastSyncedAt(res.updatedAt);
-            setSyncStatus('synced');
-            setHydratedVersion((v) => v + 1);
-          }
-        }
-        window.setTimeout(() => {
-          suppressPushRef.current = false;
-        }, 150);
-      })
-      .catch(() => {
-        if (!cancelled) setSyncStatus('error');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, applyMergedState]);
+  }, [userId, applyMergedState, clearRetryTimer, baseSubjects]);
 
   useEffect(() => {
     if (userId === null) return;
-    const flushIfOnline = () => {
-      if (hydratedUserIdRef.current !== userId) return;
-      retryAttemptRef.current = 0;
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        setSyncStatus('offline');
-        return;
+    mounted.current = true;
+    let cancelled = false;
+    setSyncStatus('syncing');
+    const initial = stateRef.current;
+    const hydrate = async () => {
+      const [bank, cloud, dirty] = await Promise.all([
+        fetchCloudBank().catch(() => null), pullCloudState().catch(() => null), isDirty(userId),
+      ]);
+      if (cancelled) return;
+      const banks = bank?.hasOverride && bank.subjects?.length ? bank.subjects : rawSubjects as SubjectBank[];
+      setBaseSubjects(banks);
+      const local = stateRef.current;
+      const changed = local.progressMap !== initial.progressMap || local.prefs !== initial.prefs ||
+        local.customSubjects !== initial.customSubjects;
+      if (cloud && (cloud.userId == null || cloud.userId === userId)) {
+        applyMergedState(cloud, banks, dirty || changed);
+        setLastSyncedAt(cloud.updatedAt || null);
+        setSyncStatus('synced');
+      } else {
+        const migrated = migrateProgressMap([...banks, ...local.customSubjects], local.progressMap);
+        if (!dirty && !changed) appliedRef.current = { ...local, progressMap: migrated.migrated };
+        setProgressMap(migrated.migrated);
+        setSyncStatus(navigator.onLine ? 'error' : 'offline');
       }
-      void isDirty(userId).then((dirty) => {
-        if (dirty) void forceSync();
-      });
+      hydratedUserIdRef.current = userId;
+      setHydratedVersion(v => v + 1);
     };
-    const onResume = () => {
-      if (document.visibilityState === 'visible') flushIfOnline();
+    void hydrate();
+    return () => {
+      cancelled = true;
+      mounted.current = false;
+      syncRound.current++;
+      clearRetryTimer();
     };
-    const onOnline = () => flushIfOnline();
-    const onOffline = () => {
+  }, [userId, applyMergedState, clearRetryTimer]);
+
+  useEffect(() => {
+    if (userId === null) return;
+    const refresh = async () => {
+      if (document.hidden || !navigator.onLine || hydratedUserIdRef.current !== userId) return;
+      retryAttemptRef.current = 0;
+      if (await isDirty(userId)) return forceSync();
+      if (!mounted.current) return;
+      const round = syncRound.current;
+      const snapshot = stateRef.current;
+      try {
+        const cloud = await pullCloudState();
+        if (!mounted.current || syncRound.current !== round ||
+            snapshot.progressMap !== stateRef.current.progressMap || snapshot.prefs !== stateRef.current.prefs ||
+            snapshot.customSubjects !== stateRef.current.customSubjects) return;
+        if (cloud.userId != null && cloud.userId !== userId) throw new Error('Account changed');
+        applyMergedState(cloud, baseSubjects);
+        setLastSyncedAt(cloud.updatedAt || null);
+        setSyncStatus('synced');
+      } catch {
+        if (mounted.current) setSyncStatus('error');
+      }
+    };
+    const offline = () => {
       clearRetryTimer();
       setSyncStatus('offline');
     };
-    document.addEventListener('visibilitychange', onResume);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', offline);
     return () => {
-      document.removeEventListener('visibilitychange', onResume);
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', offline);
     };
-  }, [userId, forceSync, clearRetryTimer]);
+  }, [userId, forceSync, clearRetryTimer, applyMergedState, baseSubjects]);
 
   useEffect(() => {
-    if (userId === null || hydratedUserIdRef.current !== userId || suppressPushRef.current) return;
+    if (userId === null || !hydratedVersion || hydratedUserIdRef.current !== userId) return;
+    const applied = appliedRef.current;
+    if (applied?.progressMap === progressMap && applied.prefs === prefs && applied.customSubjects === customSubjects) return;
     void markDirty(userId);
-    if (pushTimerRef.current !== null) window.clearTimeout(pushTimerRef.current);
     pushTimerRef.current = window.setTimeout(() => {
       pushTimerRef.current = null;
       void forceSync();
     }, 600);
     return () => {
-      if (pushTimerRef.current !== null) {
-        window.clearTimeout(pushTimerRef.current);
-        pushTimerRef.current = null;
-      }
+      if (pushTimerRef.current !== null) window.clearTimeout(pushTimerRef.current);
     };
-  }, [progressMap, prefs, customSubjects, userId, forceSync]);
-
-  useEffect(() => {
-    return () => clearRetryTimer();
-  }, [clearRetryTimer]);
+  }, [progressMap, prefs, customSubjects, userId, forceSync, hydratedVersion]);
 
   const getProgress = useCallback(
     (subjectId: string): SubjectProgress => progressMap[subjectId] ?? emptyProgress(),
@@ -627,6 +588,15 @@ export function useQuizStore(userId: number | null) {
           revlog: appendRevlog(cur.revlog, revEntry),
         },
       };
+    });
+  }, []);
+
+  const recordBrowse = useCallback((subject: SubjectBank, section: string, confirmed: string[]) => {
+    setProgressMap(previous => {
+      const current = previous[subject.id] ?? emptyProgress();
+      const browse = confirmBrowse(subject, current.browse, section, confirmed);
+      if (JSON.stringify(browse) === JSON.stringify(current.browse)) return previous;
+      return { ...previous, [subject.id]: { ...current, browse } };
     });
   }, []);
 
@@ -1068,6 +1038,7 @@ export function useQuizStore(userId: number | null) {
     recordAnswer,
     patchAnswerMeta,
     rateFsrs,
+    recordBrowse,
     setSequenceCursor,
     removeFromWrongBook,
     suspendQuestion,

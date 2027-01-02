@@ -28,6 +28,7 @@ import { PostAnswerBar } from './PostAnswerBar';
 import { SubjectiveCloze } from './SubjectiveCloze';
 
 interface QuestionCardProps {
+  resume?: React.ReactNode;
   shortcutsBlocked: boolean;
   cancelAutoNext: () => void;
   question: Question;
@@ -83,6 +84,7 @@ const CROWD_ERROR_TAG_LABELS: Record<'concept' | 'formula' | 'misread' | 'carele
 };
 
 export function QuestionCard({
+  resume,
   shortcutsBlocked,
   cancelAutoNext,
   question,
@@ -410,6 +412,7 @@ export function QuestionCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
+          {resume}
           <span
             className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide text-white"
             style={{ background: 'var(--borv-klein)' }}

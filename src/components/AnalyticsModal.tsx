@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as echarts from 'echarts';
+import { stripEmoji } from '../utils/emoji';
 import { X, Flame, Target, CheckCircle2, Clock, Download, AlertTriangle, ArrowRight } from 'lucide-react';
 import type { RevlogEntry, SubjectBank, SubjectProgress } from '../types/quiz';
 import {
@@ -164,7 +165,7 @@ export function AnalyticsModal({
       }
 
       return {
-        name: sub.shortName,
+        name: stripEmoji(sub.shortName),
         pct: sub.questions.length > 0 ? Math.round((ans / sub.questions.length) * 100) : 0,
         acc: ans > 0 ? Math.round((cor / ans) * 100) : 0,
       };

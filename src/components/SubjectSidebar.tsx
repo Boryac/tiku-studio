@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Bookmark,
   Brain,
+  Check,
   Eye,
   GraduationCap,
   ListOrdered,
@@ -211,7 +212,7 @@ export function SubjectSidebar({
                   color: onlyUnanswered ? '#FFFFFF' : 'var(--borv-ink-secondary)',
                 }}
               >
-                {onlyUnanswered ? '未做 ✓' : '仅未做'}
+                {onlyUnanswered ? <span className="inline-flex items-center gap-1">未做 <Check size={10} /></span> : '仅未做'}
               </button>
             )}
           </div>

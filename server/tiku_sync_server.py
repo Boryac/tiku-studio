@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from functools import lru_cache
 import hashlib
 import hmac
 import json
@@ -23,6 +24,9 @@ PORT = int(os.environ.get("TIKU_PORT", "4310"))
 DB_PATH = os.environ.get("TIKU_DB_PATH", "/var/lib/tiku-sync/tiku.db")
 COOKIE_NAME = "tiku_session"
 SESSION_TTL = 30 * 24 * 3600
+PRESENCE_TIMEOUT = 90
+PRESENCE_IDLE = 300
+PRESENCE_MIN_INTERVAL = 5
 MAX_BODY_BYTES = 10 * 1024 * 1024
 LARGE_PAYLOAD_BYTES = 1024 * 1024
 ALLOWED_PROD_HOST = os.environ.get("TIKU_ALLOWED_HOST", "").strip().lower()
@@ -182,6 +186,63 @@ def get_cloud_bank_payload(include_subjects: bool = True) -> dict:
     }
 
 
+# Unicode Emoji_Presentation ranges, plus explicit emoji variants and keycaps.
+EMOJI_PATTERN = re.compile(
+    r"[#*0-9]\ufe0f?\u20e3|[\U00000023\U0000002a\U00000030-\U00000039\U000000a9\U000000ae\U0000203c"
+    r"\U00002049\U00002122\U00002139\U00002194-\U00002199\U000021a9-\U000021aa\U0000231a-\U0000231b"
+    r"\U00002328\U000023cf\U000023e9-\U000023f3\U000023f8-\U000023fa\U000024c2\U000025aa-\U000025ab"
+    r"\U000025b6\U000025c0\U000025fb-\U000025fe\U00002600-\U00002604\U0000260e\U00002611\U00002614-"
+    r"\U00002615\U00002618\U0000261d\U00002620\U00002622-\U00002623\U00002626\U0000262a\U0000262e-"
+    r"\U0000262f\U00002638-\U0000263a\U00002640\U00002642\U00002648-\U00002653\U0000265f-\U00002660"
+    r"\U00002663\U00002665-\U00002666\U00002668\U0000267b\U0000267e-\U0000267f\U00002692-\U00002697"
+    r"\U00002699\U0000269b-\U0000269c\U000026a0-\U000026a1\U000026a7\U000026aa-\U000026ab\U000026b0-"
+    r"\U000026b1\U000026bd-\U000026be\U000026c4-\U000026c5\U000026c8\U000026ce-\U000026cf\U000026d1"
+    r"\U000026d3-\U000026d4\U000026e9-\U000026ea\U000026f0-\U000026f5\U000026f7-\U000026fa\U000026fd"
+    r"\U00002702\U00002705\U00002708-\U0000270d\U0000270f\U00002712\U00002714\U00002716\U0000271d"
+    r"\U00002721\U00002728\U00002733-\U00002734\U00002744\U00002747\U0000274c\U0000274e\U00002753-"
+    r"\U00002755\U00002757\U00002763-\U00002764\U00002795-\U00002797\U000027a1\U000027b0\U000027bf"
+    r"\U00002934-\U00002935\U00002b05-\U00002b07\U00002b1b-\U00002b1c\U00002b50\U00002b55\U00003030"
+    r"\U0000303d\U00003297\U00003299\U0001f004\U0001f0cf\U0001f170-\U0001f171\U0001f17e-\U0001f17f"
+    r"\U0001f18e\U0001f191-\U0001f19a\U0001f1e6-\U0001f1ff\U0001f201-\U0001f202\U0001f21a\U0001f22f"
+    r"\U0001f232-\U0001f23a\U0001f250-\U0001f251\U0001f300-\U0001f321\U0001f324-\U0001f393\U0001f396-"
+    r"\U0001f397\U0001f399-\U0001f39b\U0001f39e-\U0001f3f0\U0001f3f3-\U0001f3f5\U0001f3f7-\U0001f4fd"
+    r"\U0001f4ff-\U0001f53d\U0001f549-\U0001f54e\U0001f550-\U0001f567\U0001f56f-\U0001f570\U0001f573-"
+    r"\U0001f57a\U0001f587\U0001f58a-\U0001f58d\U0001f590\U0001f595-\U0001f596\U0001f5a4-\U0001f5a5"
+    r"\U0001f5a8\U0001f5b1-\U0001f5b2\U0001f5bc\U0001f5c2-\U0001f5c4\U0001f5d1-\U0001f5d3\U0001f5dc-"
+    r"\U0001f5de\U0001f5e1\U0001f5e3\U0001f5e8\U0001f5ef\U0001f5f3\U0001f5fa-\U0001f64f\U0001f680-"
+    r"\U0001f6c5\U0001f6cb-\U0001f6d2\U0001f6d5-\U0001f6d8\U0001f6dc-\U0001f6e5\U0001f6e9\U0001f6eb-"
+    r"\U0001f6ec\U0001f6f0\U0001f6f3-\U0001f6fc\U0001f7e0-\U0001f7eb\U0001f7f0\U0001f90c-\U0001f93a"
+    r"\U0001f93c-\U0001f945\U0001f947-\U0001f9ff\U0001fa70-\U0001fa7c\U0001fa80-\U0001fa8a\U0001fa8e-"
+    r"\U0001fac6\U0001fac8\U0001facd-\U0001fadc\U0001fadf-\U0001faea\U0001faef-\U0001faf8]\ufe0f|["
+    r"\U0000231a-\U0000231b\U000023e9-\U000023ec\U000023f0\U000023f3\U000025fd-\U000025fe\U00002614-"
+    r"\U00002615\U00002648-\U00002653\U0000267f\U00002693\U000026a1\U000026aa-\U000026ab\U000026bd-"
+    r"\U000026be\U000026c4-\U000026c5\U000026ce\U000026d4\U000026ea\U000026f2-\U000026f3\U000026f5"
+    r"\U000026fa\U000026fd\U00002705\U0000270a-\U0000270b\U00002728\U0000274c\U0000274e\U00002753-"
+    r"\U00002755\U00002757\U00002795-\U00002797\U000027b0\U000027bf\U00002b1b-\U00002b1c\U00002b50"
+    r"\U00002b55\U0001f004\U0001f0cf\U0001f18e\U0001f191-\U0001f19a\U0001f1e6-\U0001f1ff\U0001f201"
+    r"\U0001f21a\U0001f22f\U0001f232-\U0001f236\U0001f238-\U0001f23a\U0001f250-\U0001f251\U0001f300-"
+    r"\U0001f320\U0001f32d-\U0001f335\U0001f337-\U0001f37c\U0001f37e-\U0001f393\U0001f3a0-\U0001f3ca"
+    r"\U0001f3cf-\U0001f3d3\U0001f3e0-\U0001f3f0\U0001f3f4\U0001f3f8-\U0001f43e\U0001f440\U0001f442-"
+    r"\U0001f4fc\U0001f4ff-\U0001f53d\U0001f54b-\U0001f54e\U0001f550-\U0001f567\U0001f57a\U0001f595-"
+    r"\U0001f596\U0001f5a4\U0001f5fb-\U0001f64f\U0001f680-\U0001f6c5\U0001f6cc\U0001f6d0-\U0001f6d2"
+    r"\U0001f6d5-\U0001f6d8\U0001f6dc-\U0001f6df\U0001f6eb-\U0001f6ec\U0001f6f4-\U0001f6fc\U0001f7e0-"
+    r"\U0001f7eb\U0001f7f0\U0001f90c-\U0001f93a\U0001f93c-\U0001f945\U0001f947-\U0001f9ff\U0001fa70-"
+    r"\U0001fa7c\U0001fa80-\U0001fa8a\U0001fa8e-\U0001fac6\U0001fac8\U0001facd-\U0001fadc\U0001fadf-"
+    r"\U0001faea\U0001faef-\U0001faf8](?!\ufe0e)"
+)
+
+
+def has_emoji(value: object) -> bool:
+    if isinstance(value, str):
+        return bool(EMOJI_PATTERN.search(value))
+    if isinstance(value, list):
+        return any(has_emoji(item) for item in value)
+    if isinstance(value, dict):
+        return any(has_emoji(item) for key, item in value.items()
+                   if key not in ("id", "uid", "legacyUid", "subjectId"))
+    return False
+
+
 def validate_bank_subjects(subjects: object) -> tuple[list[dict] | None, str | None]:
     if not isinstance(subjects, list) or len(subjects) == 0:
         return None, "题库科目列表不能为空"
@@ -233,8 +294,11 @@ def compute_admin_overview() -> dict:
     global _admin_overview_cache
     now_mono = time.monotonic()
     with _admin_cache_lock:
-        if _admin_overview_cache and (now_mono - _admin_overview_cache[0]) < ADMIN_CACHE_TTL:
-            return _admin_overview_cache[1]
+        cached = _admin_overview_cache[1] if _admin_overview_cache and (now_mono - _admin_overview_cache[0]) < ADMIN_CACHE_TTL else None
+    if cached is not None:
+        with _db_lock, get_conn() as conn:
+            counts = Counter(item["presence"] for item in presence_snapshot(conn, int(time.time())).values())
+        return {**cached, "kpis": {**cached["kpis"], "onlineUsers": counts["online"], "awayUsers": counts["away"], "offlineUsers": counts["offline"]}}
 
     now_sec = int(time.time())
     now_cn = datetime.now(TZ_CN)
@@ -255,6 +319,7 @@ def compute_admin_overview() -> dict:
         active_sessions = int(
             conn.execute("SELECT COUNT(*) AS c FROM sessions WHERE expires_at >= ?", (now_sec,)).fetchone()["c"]
         )
+        presence_counts = Counter(item["presence"] for item in presence_snapshot(conn, now_sec).values())
         state_rows = conn.execute(
             "SELECT user_id, progress_json, updated_at FROM user_state"
         ).fetchall()
@@ -465,6 +530,9 @@ def compute_admin_overview() -> dict:
             "bannedUsers": banned_users,
             "adminUsers": admin_users,
             "activeSessions": active_sessions,
+            "onlineUsers": presence_counts["online"],
+            "awayUsers": presence_counts["away"],
+            "offlineUsers": presence_counts["offline"],
             "totalAnswers": total_answers,
             "todayAnswers": today_answers,
             "overallAccuracyPct": round((total_correct / total_answers) * 100) if total_answers > 0 else 0,
@@ -777,6 +845,21 @@ def init_db() -> None:
                 created_at INTEGER NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
+            CREATE TABLE IF NOT EXISTS presence_sessions (
+                token_hash TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                last_seen_at INTEGER NOT NULL,
+                last_activity_at INTEGER NOT NULL,
+                FOREIGN KEY (token_hash) REFERENCES sessions(token_hash) ON DELETE CASCADE,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS presence_sessions_user ON presence_sessions(user_id, last_seen_at);
+            CREATE TABLE IF NOT EXISTS presence_users (
+                user_id INTEGER PRIMARY KEY,
+                started_at INTEGER NOT NULL,
+                last_seen_at INTEGER NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
             CREATE TABLE IF NOT EXISTS user_state (
                 user_id INTEGER PRIMARY KEY,
                 progress_json TEXT NOT NULL,
@@ -812,6 +895,7 @@ def init_db() -> None:
         _ensure_column(conn, "users", "is_banned", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(conn, "users", "last_login_at", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(conn, "users", "real_name", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(conn, "user_state", "account_reset_at", "INTEGER NOT NULL DEFAULT 0")
 
         # Optional env-based admin bootstrap (never hardcode plaintext passwords in source).
         admin_user = os.environ.get("TIKU_ADMIN_USER", "").strip()
@@ -839,6 +923,104 @@ def init_db() -> None:
                 """,
                 (uid, now),
             )
+
+
+def presence_snapshot(conn: sqlite3.Connection, now: int, user_id: int | None = None) -> dict[int, dict]:
+    params = (now - PRESENCE_TIMEOUT, now) if user_id is None else (now - PRESENCE_TIMEOUT, now, user_id, user_id)
+    live_filter = "" if user_id is None else " AND p.user_id = ?"
+    user_filter = "" if user_id is None else "WHERE u.id = ?"
+    rows = conn.execute(
+        f"""
+        WITH live AS (
+            SELECT p.user_id, MAX(p.last_seen_at) AS seen, MAX(p.last_activity_at) AS activity
+            FROM presence_sessions p
+            JOIN sessions s ON s.token_hash = p.token_hash
+            WHERE p.last_seen_at > ? AND s.expires_at >= ? {live_filter}
+            GROUP BY p.user_id
+        )
+        SELECT u.id, u.is_banned, p.started_at, p.last_seen_at, live.seen, live.activity
+        FROM users u
+        LEFT JOIN presence_users p ON p.user_id = u.id
+        LEFT JOIN live ON live.user_id = u.id
+        {user_filter}
+        """,
+        params,
+    ).fetchall()
+    result = {}
+    for row in rows:
+        started = int(row["started_at"] or 0)
+        seen = int(row["last_seen_at"] or 0)
+        active = not row["is_banned"] and row["seen"] is not None
+        status = "offline"
+        if active:
+            status = "online" if int(row["activity"] or 0) > now - PRESENCE_IDLE else "away"
+        result[int(row["id"])] = {
+            "presence": status,
+            "onlineSince": started if active else 0,
+            "lastOnlineAt": seen,
+            "lastOnlineDurationSec": max(0, seen - started) if started else 0,
+            "onlineDurationSec": max(0, now - started) if active and started else 0,
+            "heartbeatExpiresAt": int(row["seen"] or 0) + PRESENCE_TIMEOUT if active else 0,
+            "activityExpiresAt": int(row["activity"] or 0) + PRESENCE_IDLE if active else 0,
+        }
+    return result
+
+
+def record_presence(conn: sqlite3.Connection, token_hash: str, user_id: int, active: bool, now: int) -> dict | None:
+    session = conn.execute(
+        """
+        SELECT s.user_id FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.token_hash = ? AND s.expires_at >= ? AND u.is_banned = 0
+        """, (token_hash, now),
+    ).fetchone()
+    if not session or int(session["user_id"]) != user_id:
+        return None
+    prior = conn.execute(
+        "SELECT last_seen_at, last_activity_at FROM presence_sessions WHERE token_hash = ?",
+        (token_hash,),
+    ).fetchone()
+    if prior and int(prior["last_seen_at"]) > now - PRESENCE_MIN_INTERVAL and (
+        not active or int(prior["last_activity_at"]) > now - PRESENCE_MIN_INTERVAL
+    ):
+        return presence_snapshot(conn, now, user_id)[user_id]
+    existing = presence_snapshot(conn, now, user_id)[user_id]
+    started = existing["onlineSince"] or now
+    activity = now if active else int(prior["last_activity_at"] or 0) if prior else 0
+    conn.execute(
+        """
+        INSERT INTO presence_sessions(token_hash, user_id, last_seen_at, last_activity_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(token_hash) DO UPDATE SET
+            last_seen_at = excluded.last_seen_at, last_activity_at = excluded.last_activity_at
+        """, (token_hash, user_id, now, activity),
+    )
+    conn.execute(
+        """
+        INSERT INTO presence_users(user_id, started_at, last_seen_at) VALUES (?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            started_at = excluded.started_at, last_seen_at = excluded.last_seen_at
+        """, (user_id, started, now),
+    )
+    return presence_snapshot(conn, now, user_id)[user_id]
+
+
+def revoke_sessions(conn: sqlite3.Connection, now: int, *, token_hash: str | None = None,
+                    user_id: int | None = None) -> None:
+    if token_hash is not None:
+        row = conn.execute("SELECT user_id FROM sessions WHERE token_hash = ?", (token_hash,)).fetchone()
+        if not row:
+            return
+        user_id = int(row["user_id"])
+    if user_id is None:
+        return
+    before = presence_snapshot(conn, now, user_id).get(user_id, {})
+    if token_hash is not None:
+        conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+    else:
+        conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+    after = presence_snapshot(conn, now, user_id).get(user_id, {})
+    if before.get("onlineSince") and not after.get("onlineSince"):
+        conn.execute("UPDATE presence_users SET last_seen_at = ? WHERE user_id = ?", (now, user_id))
 
 
 def hash_password(password: str) -> str:
@@ -920,7 +1102,101 @@ def check_rate_limit(ip: str, limit: int = 25, window_sec: int = 300) -> bool:
         return True
 
 
-def merge_subject_progress(srv: dict, cli: dict) -> dict:
+@lru_cache(maxsize=1)
+def read_local_bank(path: str, modified_ns: int) -> list:
+    with open(path, encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def load_browse_bank(conn: sqlite3.Connection) -> list:
+    row = conn.execute("SELECT subjects_json FROM bank_overrides WHERE id = 1").fetchone()
+    if row:
+        try:
+            bank = json.loads(row["subjects_json"])
+            if isinstance(bank, list):
+                return bank
+        except (TypeError, ValueError):
+            pass
+    directory = os.path.dirname(os.path.abspath(__file__))
+    paths = [os.path.join(directory, "subjects.json"), os.path.join(directory, "..", "src", "data", "subjects.json")]
+    for path in paths:
+        try:
+            bank = read_local_bank(path, os.stat(path).st_mtime_ns)
+            if isinstance(bank, list):
+                return bank
+        except (OSError, ValueError):
+            continue
+    return []
+
+
+def merge_browse_progress(srv: dict, cli: dict, questions: list | None = None) -> dict | None:
+    reset_at = max(int(srv.get("hardResetAt") or 0), int(cli.get("hardResetAt") or 0))
+    seen: set[str] = set()
+    candidates: dict[str, set[str]] = defaultdict(set)
+    old_paths: list[list[str]] = []
+    for source in (srv, cli):
+        if int(source.get("hardResetAt") or 0) != reset_at:
+            continue
+        browse = source.get("browse")
+        if not isinstance(browse, dict):
+            continue
+        raw_seen = browse.get("seen")
+        if not isinstance(raw_seen, list) or len(raw_seen) > 20000:
+            continue
+        path = list(dict.fromkeys(uid for uid in raw_seen if isinstance(uid, str) and 0 < len(uid) <= 256))
+        old_paths.append(path)
+        seen.update(path)
+        targets = browse.get("targets")
+        if not isinstance(targets, dict) or len(targets) > 2000:
+            continue
+        local_seen = set(path)
+        for scope, uid in targets.items():
+            if (isinstance(scope, str) and (scope == "all" or scope.startswith("section:"))
+                    and len(scope) <= 512 and isinstance(uid, str) and uid in local_seen):
+                candidates[scope].add(uid)
+    if not seen:
+        return None
+    if questions is None:
+        # Without a matching bank, preserve validated UIDs until a bank is available.
+        return {"seen": sorted(seen), "targets": {scope: max(uids) for scope, uids in sorted(candidates.items())}}
+
+    ordered = [q["uid"] for q in questions if isinstance(q, dict) and isinstance(q.get("uid"), str)]
+    aliases = {q["legacyUid"]: q["uid"] for q in questions if isinstance(q, dict)
+               and isinstance(q.get("legacyUid"), str) and isinstance(q.get("uid"), str)}
+    seen = {aliases.get(uid, uid) for uid in seen}.intersection(ordered)
+    if not seen:
+        return None
+    scopes: dict[str, list[str]] = {"all": ordered}
+    for q in questions:
+        if isinstance(q, dict) and isinstance(q.get("uid"), str) and isinstance(q.get("section"), str):
+            scopes.setdefault("section:" + q["section"], []).append(q["uid"])
+
+    merged_targets: dict[str, str] = {}
+    for scope, uids in scopes.items():
+        positions = {uid: i for i, uid in enumerate(uids)}
+        target_index = -1
+        for candidate in candidates.get(scope, set()):
+            mapped = aliases.get(candidate, candidate)
+            if mapped in positions and mapped in seen:
+                target_index = max(target_index, positions[mapped])
+                continue
+            # Deleted targets fall back to the nearest surviving, previously seen UID.
+            for path in old_paths:
+                if candidate not in path:
+                    continue
+                for old_uid in reversed(path[:path.index(candidate)]):
+                    uid = aliases.get(old_uid, old_uid)
+                    if uid in positions and uid in seen:
+                        target_index = max(target_index, positions[uid])
+                        break
+        while target_index + 1 < len(uids) and uids[target_index + 1] in seen:
+            target_index += 1
+        if target_index >= 0:
+            merged_targets[scope] = uids[target_index]
+    return {"seen": [uid for uid in ordered if uid in seen], "targets": merged_targets}
+
+
+def merge_subject_progress(srv: dict, cli: dict, questions: list | None = None) -> dict:
     """Field-level LWW-v4 merge with tombstones, revlog append-only merge, smartDecks, sequenceUid isolation, and round archiving."""
     srv_hard = int(srv.get("hardResetAt") or 0)
     cli_hard = int(cli.get("hardResetAt") or 0)
@@ -1089,6 +1365,9 @@ def merge_subject_progress(srv: dict, cli: dict) -> dict:
         out["clearedAt"] = cleared_at
     if hard_reset_at > 0:
         out["hardResetAt"] = hard_reset_at
+    browse = merge_browse_progress(srv, cli, questions)
+    if browse:
+        out["browse"] = browse
     return out
 
 
@@ -1099,22 +1378,30 @@ def merge_user_state(
     cli_progress: dict,
     cli_prefs: dict | None,
     cli_custom: list,
+    base_bank: list | None = None,
+    account_reset_at: int = 0,
 ) -> tuple[dict, dict | None, list]:
-    merged_progress: dict[str, dict] = {}
-    for sid in set(srv_progress.keys()) | set(cli_progress.keys()):
-        s_val = srv_progress.get(sid) if isinstance(srv_progress.get(sid), dict) else {}
-        c_val = cli_progress.get(sid) if isinstance(cli_progress.get(sid), dict) else {}
-        merged_progress[sid] = merge_subject_progress(s_val, c_val)
-
-    merged_prefs = None
-    if isinstance(srv_prefs, dict) or isinstance(cli_prefs, dict):
-        merged_prefs = {**(srv_prefs or {}), **(cli_prefs or {})}
-
     custom_by_id: dict[str, dict] = {}
     for item in (srv_custom or []) + (cli_custom or []):
         if isinstance(item, dict) and item.get("id"):
             custom_by_id[str(item["id"])] = item
     merged_custom = list(custom_by_id.values())
+    questions_by_id = {
+        str(item["id"]): item["questions"] for item in (base_bank or []) + merged_custom
+        if isinstance(item, dict) and item.get("id") and isinstance(item.get("questions"), list)
+    }
+    merged_progress: dict[str, dict] = {}
+    for sid in set(srv_progress.keys()) | set(cli_progress.keys()):
+        s_val = srv_progress.get(sid) if isinstance(srv_progress.get(sid), dict) else {}
+        c_val = cli_progress.get(sid) if isinstance(cli_progress.get(sid), dict) else {}
+        if account_reset_at > int(s_val.get("hardResetAt") or 0):
+            s_val = {"hardResetAt": account_reset_at, "clearedAt": account_reset_at,
+                     "bookmarksUpdatedAt": account_reset_at}
+        merged_progress[sid] = merge_subject_progress(s_val, c_val, questions_by_id.get(sid))
+
+    merged_prefs = None
+    if isinstance(srv_prefs, dict) or isinstance(cli_prefs, dict):
+        merged_prefs = {**(srv_prefs or {}), **(cli_prefs or {})}
 
     return merged_progress, merged_prefs, merged_custom
 
@@ -1403,6 +1690,18 @@ class TikuHandler(BaseHTTPRequestHandler):
                     pass
             return
 
+        if path == "/api/admin/presence":
+            if not self._require_admin():
+                return
+            now_sec = int(time.time())
+            with _db_lock, get_conn() as conn:
+                rows = presence_snapshot(conn, now_sec)
+            counts = Counter(item["presence"] for item in rows.values())
+            return self._send_json(200, {
+                "ok": True, "serverTime": now_sec, "users": rows,
+                "onlineUsers": counts["online"], "awayUsers": counts["away"], "offlineUsers": counts["offline"],
+            })
+
         if path == "/api/admin/users":
             if not self._require_admin():
                 return
@@ -1413,7 +1712,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             with _db_lock, get_conn() as conn:
                 rows = conn.execute(
                     """
-                    SELECT u.id, u.username, u.role, u.is_banned, u.created_at, u.last_login_at,
+                    SELECT u.id, u.username, u.real_name, u.role, u.is_banned, u.created_at, u.last_login_at,
                            us.progress_json, us.updated_at AS last_sync_at,
                            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at >= ?) AS active_sessions
                     FROM users u
@@ -1422,12 +1721,13 @@ class TikuHandler(BaseHTTPRequestHandler):
                     """,
                     (now_sec,),
                 ).fetchall()
+                presence = presence_snapshot(conn, now_sec)
             users_out = []
             for r in rows:
                 username = str(r["username"])
                 role = str(r["role"] or "user")
                 is_banned = bool(r["is_banned"])
-                if q and q not in username.lower():
+                if q and q not in username.lower() and q not in str(r["real_name"] or "").lower():
                     continue
                 if status_f == "banned" and not is_banned:
                     continue
@@ -1460,6 +1760,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                     {
                         "id": int(r["id"]),
                         "username": username,
+                        "realName": str(r["real_name"] or ""),
                         "role": role,
                         "isBanned": is_banned,
                         "createdAt": int(r["created_at"] or 0),
@@ -1469,9 +1770,10 @@ class TikuHandler(BaseHTTPRequestHandler):
                         "wrongCount": total_wrg,
                         "accuracyPct": round((total_cor / total_ans) * 100) if total_ans > 0 else 0,
                         "activeSessions": int(r["active_sessions"] or 0),
+                        **presence[int(r["id"])],
                     }
                 )
-            return self._send_json(200, {"ok": True, "users": users_out})
+            return self._send_json(200, {"ok": True, "users": users_out, "serverTime": now_sec})
 
         m_detail = re.match(r"^/api/admin/users/(\d+)/detail$", path)
         if m_detail:
@@ -1481,7 +1783,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             with _db_lock, get_conn() as conn:
                 r = conn.execute(
                     """
-                    SELECT u.id, u.username, u.role, u.is_banned, u.created_at, u.last_login_at,
+                    SELECT u.id, u.username, u.real_name, u.role, u.is_banned, u.created_at, u.last_login_at,
                            us.progress_json, us.updated_at AS last_sync_at
                     FROM users u
                     LEFT JOIN user_state us ON us.user_id = u.id
@@ -1489,6 +1791,8 @@ class TikuHandler(BaseHTTPRequestHandler):
                     """,
                     (target_id,),
                 ).fetchone()
+                now_sec = int(time.time())
+                presence = presence_snapshot(conn, now_sec, target_id)
             if not r:
                 return self._send_json(404, {"error": "用户不存在"})
             try:
@@ -1553,12 +1857,15 @@ class TikuHandler(BaseHTTPRequestHandler):
                     "user": {
                         "id": int(r["id"]),
                         "username": str(r["username"]),
+                        "realName": str(r["real_name"] or ""),
                         "role": str(r["role"] or "user"),
                         "isBanned": bool(r["is_banned"]),
                         "createdAt": int(r["created_at"] or 0),
                         "lastLoginAt": int(r["last_login_at"] or 0),
                         "lastSyncAt": int(r["last_sync_at"] or 0),
+                        **presence[target_id],
                     },
+                    "serverTime": now_sec,
                     "subjects": subjects_detail,
                     "recentExams": recent_exams[:10],
                 },
@@ -1592,7 +1899,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             if not row:
                 return self._send_json(
                     200,
-                    {"progressMap": {}, "prefs": None, "customSubjects": [], "updatedAt": 0},
+                    {"progressMap": {}, "prefs": None, "customSubjects": [], "updatedAt": 0, "userId": user["id"]},
                 )
             return self._send_json(
                 200,
@@ -1601,6 +1908,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                     "prefs": json.loads(row["prefs_json"]),
                     "customSubjects": json.loads(row["custom_subjects_json"]),
                     "updatedAt": int(row["updated_at"]),
+                    "userId": user["id"],
                 },
             )
 
@@ -1624,6 +1932,23 @@ class TikuHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_post(self, path: str) -> None:
+        if path == "/api/presence/heartbeat":
+            token = self._get_session_token()
+            if not token:
+                return self._send_json(401, {"error": "未登录"})
+            user = self._get_current_user()
+            if not user:
+                return self._send_json(401, {"error": "未登录"})
+            data, err = self._read_json()
+            if err or data is None or type(data.get("active")) is not bool or data.get("userId") != user["id"]:
+                return self._send_json(400, {"error": "无效的在线状态"})
+            now = int(time.time())
+            with _db_lock, get_conn() as conn:
+                state = record_presence(conn, hash_token(token), user["id"], data["active"], now)
+            if state is None:
+                return self._send_json(401, {"error": "未登录"})
+            return self._send_json(200, {"ok": True, "serverTime": now, **state})
+
         if path == "/api/auth/register":
             if not check_rate_limit(self._client_ip()):
                 return self._send_json(429, {"error": "请求过于频繁，请稍后再试"})
@@ -1700,7 +2025,7 @@ class TikuHandler(BaseHTTPRequestHandler):
             token = self._get_session_token()
             if token:
                 with _db_lock, get_conn() as conn:
-                    conn.execute("DELETE FROM sessions WHERE token_hash = ?", (hash_token(token),))
+                    revoke_sessions(conn, int(time.time()), token_hash=hash_token(token))
             return self._send_json(200, {"ok": True}, [self._make_session_cookie("", max_age=0)])
 
         if path == "/api/admin/users":
@@ -1757,9 +2082,9 @@ class TikuHandler(BaseHTTPRequestHandler):
                 row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
                 if not row:
                     return self._send_json(404, {"error": "用户不存在"})
-                conn.execute("UPDATE users SET is_banned = ? WHERE id = ?", (banned, target_id))
                 if banned == 1:
-                    conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_id,))
+                    revoke_sessions(conn, int(time.time()), user_id=target_id)
+                conn.execute("UPDATE users SET is_banned = ? WHERE id = ?", (banned, target_id))
             write_audit_log(admin, "user_ban" if banned else "user_unban", str(row["username"]), {"userId": target_id})
             invalidate_admin_caches()
             return self._send_json(200, {"ok": True, "isBanned": bool(banned)})
@@ -1783,7 +2108,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                     return self._send_json(404, {"error": "用户不存在"})
                 conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (pw_hash, target_id))
                 if target_id != int(admin["id"]):
-                    conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_id,))
+                    revoke_sessions(conn, int(time.time()), user_id=target_id)
             write_audit_log(admin, "password_reset", str(row["username"]), {"userId": target_id})
             return self._send_json(200, {"ok": True})
 
@@ -1825,7 +2150,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                 u_row = conn.execute("SELECT username FROM users WHERE id = ?", (target_id,)).fetchone()
                 if not u_row:
                     return self._send_json(404, {"error": "用户不存在"})
-                s_row = conn.execute("SELECT progress_json FROM user_state WHERE user_id = ?", (target_id,)).fetchone()
+                s_row = conn.execute("SELECT progress_json, custom_subjects_json, account_reset_at FROM user_state WHERE user_id = ?", (target_id,)).fetchone()
                 try:
                     pmap = json.loads(s_row["progress_json"]) if s_row else {}
                 except Exception:
@@ -1843,19 +2168,25 @@ class TikuHandler(BaseHTTPRequestHandler):
                     "hardResetAt": now_ms,
                 }
                 if subject_id == "all":
-                    for sid in list(pmap.keys()):
+                    custom = json.loads(s_row["custom_subjects_json"]) if s_row else []
+                    subject_ids = set(pmap.keys())
+                    subject_ids.update(str(s["id"]) for s in load_browse_bank(conn) + custom
+                                       if isinstance(s, dict) and s.get("id"))
+                    for sid in subject_ids:
                         pmap[sid] = dict(empty_prog)
                 else:
                     pmap[subject_id] = dict(empty_prog)
+                account_reset_at = now_ms if subject_id == "all" else int(s_row["account_reset_at"] if s_row else 0)
                 conn.execute(
                     """
-                    INSERT INTO user_state(user_id, progress_json, prefs_json, custom_subjects_json, updated_at)
-                    VALUES (?, ?, 'null', '[]', ?)
+                    INSERT INTO user_state(user_id, progress_json, prefs_json, custom_subjects_json, updated_at, account_reset_at)
+                    VALUES (?, ?, 'null', '[]', ?, ?)
                     ON CONFLICT(user_id) DO UPDATE SET
                         progress_json = excluded.progress_json,
-                        updated_at = excluded.updated_at
+                        updated_at = excluded.updated_at,
+                        account_reset_at = excluded.account_reset_at
                     """,
-                    (target_id, json.dumps(pmap, ensure_ascii=False), now_ms),
+                    (target_id, json.dumps(pmap, ensure_ascii=False), now_ms, account_reset_at),
                 )
             write_audit_log(admin, "progress_reset", str(u_row["username"]), {"userId": target_id, "subjectId": subject_id})
             invalidate_admin_caches()
@@ -1934,6 +2265,8 @@ class TikuHandler(BaseHTTPRequestHandler):
             raw_name = data.get("realName")
             if not isinstance(raw_name, str):
                 return self._send_json(400, {"error": "请输入有效的真实姓名"})
+            if has_emoji(raw_name):
+                return self._send_json(400, {"error": "姓名不能包含表情符号"})
             real_name = raw_name.strip()
             if len(real_name) > 64 or any(unicodedata.category(ch) in ("Cc", "Cs") for ch in raw_name):
                 return self._send_json(400, {"error": "姓名最多 64 个字符，且不能包含控制字符"})
@@ -1950,6 +2283,8 @@ class TikuHandler(BaseHTTPRequestHandler):
             if err or data is None:
                 return self._send_json(400, {"error": err or "参数错误"})
 
+            if "userId" in data and (type(data["userId"]) is not int or data["userId"] != user["id"]):
+                return self._send_json(409, {"error": "账号已切换，请重新登录"})
             cli_progress = data.get("progressMap") if isinstance(data.get("progressMap"), dict) else {}
             cli_prefs = data.get("prefs") if isinstance(data.get("prefs"), dict) else None
             cli_custom = data.get("customSubjects") if isinstance(data.get("customSubjects"), list) else []
@@ -1957,7 +2292,7 @@ class TikuHandler(BaseHTTPRequestHandler):
 
             with _db_lock, get_conn() as conn:
                 row = conn.execute(
-                    "SELECT progress_json, prefs_json, custom_subjects_json FROM user_state WHERE user_id = ?",
+                    "SELECT progress_json, prefs_json, custom_subjects_json, account_reset_at FROM user_state WHERE user_id = ?",
                     (user["id"],),
                 ).fetchone()
                 srv_progress = json.loads(row["progress_json"]) if row else {}
@@ -1967,6 +2302,11 @@ class TikuHandler(BaseHTTPRequestHandler):
                 merged_progress, merged_prefs, merged_custom = merge_user_state(
                     srv_progress, srv_prefs, srv_custom,
                     cli_progress, cli_prefs, cli_custom,
+                    base_bank=load_browse_bank(conn) if any(
+                        isinstance(prog, dict) and prog.get("browse")
+                        for progress in (srv_progress, cli_progress) for prog in progress.values()
+                    ) else None,
+                    account_reset_at=int(row["account_reset_at"]) if row else 0,
                 )
 
                 conn.execute(
@@ -1997,6 +2337,7 @@ class TikuHandler(BaseHTTPRequestHandler):
                         "progressMap": merged_progress,
                         "prefs": merged_prefs,
                         "customSubjects": merged_custom,
+                        "userId": user["id"],
                     },
                 },
             )
@@ -2008,6 +2349,8 @@ class TikuHandler(BaseHTTPRequestHandler):
             data, err = self._read_json()
             if err or data is None:
                 return self._send_json(400, {"error": err or "参数错误"})
+            if has_emoji(data.get("subjects")):
+                return self._send_json(400, {"error": "题库不能包含表情符号"})
             subjects, v_err = validate_bank_subjects(data.get("subjects"))
             if v_err or subjects is None:
                 return self._send_json(400, {"error": v_err or "题库校验失败"})
@@ -2043,6 +2386,8 @@ class TikuHandler(BaseHTTPRequestHandler):
             if err or data is None:
                 return self._send_json(400, {"error": err or "参数错误"})
             changes = {}
+            if has_emoji(data.get("announcement")):
+                return self._send_json(400, {"error": "公告不能包含表情符号"})
             if "allowRegistration" in data:
                 val = bool(data.get("allowRegistration"))
                 set_system_config("allowRegistration", val)

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { containsEmoji, EMOJI_VALIDATION_MESSAGE, stripEmoji } from '../utils/emoji';
 import {
   CheckCircle2,
   Database,
@@ -54,6 +55,10 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
   }, [loadAll]);
 
   const handleSave = async () => {
+    if (containsEmoji(annText) && annText !== sys?.announcement.text) {
+      toast.error(EMOJI_VALIDATION_MESSAGE);
+      return;
+    }
     setSaving(true);
     try {
       await adminApi.updateSystem({
@@ -178,8 +183,11 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
 
             <textarea
               rows={3}
-              value={annText}
-              onChange={(e) => setAnnText(e.target.value)}
+              value={stripEmoji(annText)}
+              onChange={(e) => {
+                if (containsEmoji(e.target.value)) { toast.error(EMOJI_VALIDATION_MESSAGE); return; }
+                setAnnText(e.target.value);
+              }}
               placeholder="例如：距离期末考试还有 5 天，建议优先刷一遍「大家易错」和模拟考试！"
               className="px-4 py-3 rounded-[16px] text-[13.5px] outline-none resize-y"
               style={{ background: 'var(--admin-subtle)', border: '1px solid var(--admin-border)', color: 'var(--borv-ink)' }}

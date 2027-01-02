@@ -1,4 +1,5 @@
 import type { AnswerRecord, SubjectBank, SubjectProgress } from '../types/quiz';
+import { mergeBrowse } from './browseProgress';
 
 export function normalizeStem(text: string): string {
   return text
@@ -97,6 +98,7 @@ export function migrateSubjectProgress(
           stemSnapshot: normalizeStem(targetQ.question).slice(0, 80),
         };
         delete nextAnswers[oKey];
+        legacyToNew.set(oKey, bestUid);
         changed = true;
       }
     }
@@ -123,10 +125,13 @@ export function migrateSubjectProgress(
     changed = true;
   }
 
+  const browse = mergeBrowse(subject, [progress.browse], legacyToNew);
+  if (JSON.stringify(browse) !== JSON.stringify(progress.browse)) changed = true;
   if (!changed) return { migrated: progress, changed: false };
   return {
     migrated: {
       ...progress,
+      browse,
       answers: nextAnswers,
       bookmarks: nextBookmarks,
       lastUid: nextLastUid,

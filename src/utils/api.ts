@@ -30,6 +30,7 @@ export interface CloudBankResponse {
 }
 
 export interface CloudSyncPayload {
+  userId?: number;
   progressMap: Record<string, SubjectProgress>;
   prefs: Partial<UserPrefs> | null;
   customSubjects: SubjectBank[];
@@ -99,6 +100,24 @@ export async function registerAccount(username: string, password: string): Promi
 
 export async function logoutAccount(): Promise<void> {
   await request<{ ok: boolean }>('/auth/logout', { method: 'POST' });
+}
+
+export interface PresenceState {
+  presence: 'online' | 'away' | 'offline';
+  onlineSince: number;
+  lastOnlineAt: number;
+  onlineDurationSec: number;
+  lastOnlineDurationSec: number;
+  heartbeatExpiresAt: number;
+  activityExpiresAt: number;
+}
+
+export function sendPresenceHeartbeat(userId: number, active: boolean, signal: AbortSignal) {
+  return request<PresenceState & { ok: boolean; serverTime: number }>('/presence/heartbeat', {
+    method: 'POST',
+    body: JSON.stringify({ userId, active }),
+    signal,
+  });
 }
 
 export async function updateAccountProfile(realName: string): Promise<AuthUser> {

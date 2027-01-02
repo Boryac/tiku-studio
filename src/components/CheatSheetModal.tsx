@@ -258,7 +258,7 @@ export function CheatSheetModal({
       ...subjectGroups,
       {
         key: '__emergency__',
-        title: '★ 重点与错题急救区',
+        title: '重点与错题急救区',
         color: '#DC2626',
         items: emergencyItems,
       },
@@ -404,7 +404,7 @@ export function CheatSheetModal({
       const inner = (
         <>
           <span className={isKey ? 'bp-idx-star' : 'bp-idx'}>
-            {isKey ? `★${it.localIndex}` : it.localIndex}
+            {isKey && <Star size="0.8em" className="inline-block" fill="currentColor" />}{it.localIndex}
           </span>
           <b className="bp-q">
             <MathText text={stem} highlightTraps />
@@ -492,7 +492,7 @@ export function CheatSheetModal({
                   borderRadius: '3px',
                 }}
               >
-                ★重点
+                重点
               </span>
             )}
             <MathText text={q.question} highlightTraps />
@@ -755,7 +755,7 @@ export function CheatSheetModal({
                 <div className="grid grid-cols-2 gap-1.5">
                   {([
                     ['all', '全部题目'],
-                    ['keyPoint', '仅 ★ 重点题'],
+                    ['keyPoint', '仅重点题'],
                     ['highRisk', '错题/蒙对'],
                     ['bookmarks', '收藏题'],
                   ] as const).map(([key, label]) => (
