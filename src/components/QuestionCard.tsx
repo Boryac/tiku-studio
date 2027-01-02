@@ -20,7 +20,7 @@ import type { AnswerRecord, AnswerStatus, CrowdWrongItem, Question, StudyMode } 
 import { previewIntervals, Rating, type Grade } from '../utils/fsrsScheduler';
 import { gradeFill, gradeFillDetailed, gradeObjective } from '../utils/grading';
 import { shuffleQuestionOptions } from '../utils/optionShuffle';
-import { isImeComposing } from '../utils/shortcutManager';
+import { isEditableTarget, isImeComposing } from '../utils/shortcutManager';
 import { soundSynth } from '../utils/soundSynth';
 import { useStudyClock } from '../utils/studyClock';
 import { MathText } from './MathText';
@@ -28,6 +28,8 @@ import { PostAnswerBar } from './PostAnswerBar';
 import { SubjectiveCloze } from './SubjectiveCloze';
 
 interface QuestionCardProps {
+  shortcutsBlocked: boolean;
+  cancelAutoNext: () => void;
   question: Question;
   index: number;
   total: number;
@@ -81,6 +83,8 @@ const CROWD_ERROR_TAG_LABELS: Record<'concept' | 'formula' | 'misread' | 'carele
 };
 
 export function QuestionCard({
+  shortcutsBlocked,
+  cancelAutoNext,
   question,
   index,
   total,
@@ -121,7 +125,9 @@ export function QuestionCard({
   const isReview = mode === 'review';
   const isWrong = mode === 'wrong';
 
-  const [selectedMulti, setSelectedMulti] = useState<string[]>([]);
+  const [practiceMulti, setSelectedMulti] = useState<string[]>([]);
+  const selectedMulti = isExam ? Array.from(examAnswer ?? '') : practiceMulti;
+  const rated = useRef(false);
   const [fillInput, setFillInput] = useState('');
   const [scratchpad, setScratchpad] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
@@ -138,9 +144,10 @@ export function QuestionCard({
   const swipeLocked = useRef<'h' | 'v' | null>(null);
 
   useEffect(() => {
+    rated.current = false;
     setSelectedMulti([]);
     setFillInput(isExam ? examAnswer ?? '' : '');
-    setScratchpad('');
+    setScratchpad(isExam && question.kind === 'subjective' ? examAnswer ?? '' : '');
     setShowAnswer(isBrowse || Boolean(examSubmitted));
     setShowMnemonic(false);
     setShowCloze(false);
@@ -212,18 +219,16 @@ export function QuestionCard({
     if (isBrowse || examSubmitted) return;
     studyClock.markInteraction();
     soundSynth.click();
-    setSelectedMulti((prev) => {
-      const next = prev.includes(origKey) ? prev.filter((k) => k !== origKey) : [...prev, origKey].sort();
-      if (isExam && onExamSelect) {
-        onExamSelect(next.join(''));
-      }
-      return next;
-    });
+    const next = selectedMulti.includes(origKey)
+      ? selectedMulti.filter((k) => k !== origKey)
+      : [...selectedMulti, origKey].sort();
+    if (isExam) onExamSelect?.(next.join(''));
+    else setSelectedMulti(next);
   };
 
   const submitMulti = () => {
-    if (selectedMulti.length === 0) return;
-    const ans = selectedMulti.sort().join('');
+    if (selectedMulti.length === 0 || isRevealed) return;
+    const ans = selectedMulti.join('');
     const ok = gradeObjective(question, ans);
     ok ? soundSynth.correct() : soundSynth.wrong();
     setLocalRedo(false);
@@ -232,7 +237,7 @@ export function QuestionCard({
   };
 
   const submitFill = () => {
-    if (!fillInput.trim()) return;
+    if (!fillInput.trim() || effectiveRecord?.status === 'correct') return;
     studyClock.markInteraction();
     if (isExam && onExamSelect) {
       onExamSelect(fillInput.trim());
@@ -281,38 +286,64 @@ export function QuestionCard({
     );
   };
 
+  const rateReview = (grade: Grade) => {
+    if (rated.current || !onRateFsrs) return;
+    rated.current = true;
+    soundSynth.click();
+    onRateFsrs(grade);
+    onNext();
+  };
+
   useEffect(() => {
+    if (shortcutsBlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isImeComposing(e)) return;
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') {
-        if (e.key === 'Enter' && tag === 'INPUT' && question.kind === 'fill' && !isExam) {
-          e.preventDefault();
-          submitFill();
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isImeComposing(e) ||
+          isEditableTarget(e.target) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      const key = e.key.toUpperCase();
+      if (e.shiftKey && !/^[A-Z]$/.test(key)) return;
+      if ((key === 'ENTER' || key === ' ') && e.target instanceof Element &&
+          e.target.closest('button, a, [role="button"], summary')) return;
+
+      const landscape = window.matchMedia('(orientation: landscape)').matches;
+      const run = (action: () => void) => {
+        e.preventDefault();
+        if (!e.repeat) action();
+      };
+      if (key === 'ARROWLEFT' || key === 'ARROWRIGHT') {
+        const back = key === 'ARROWLEFT';
+        run(() => {
+          cancelAutoNext();
+          if (back ? index > 0 : index < total - 1) {
+            soundSynth.swipe();
+            (back ? onPrev : onNext)();
+          }
+        });
+        return;
+      }
+      if (isBrowse || examSubmitted) return;
+      if (isRevealed) {
+        if (landscape && isReview && fsrsIntervals && onRateFsrs && /^[1-4]$/.test(key)) {
+          const grade = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy] as const;
+          run(() => rateReview(grade[Number(key) - 1]));
+        } else if (key === ' ' && !isExam && effectiveRecord?.status === 'correct') {
+          run(onNext);
         }
         return;
       }
-      if (e.key === 'ArrowLeft') {
-        soundSynth.swipe();
-        onPrev();
-      } else if (e.key === 'ArrowRight') {
-        soundSynth.swipe();
-        onNext();
-      } else if (e.key === ' ') {
-        if (!isExam && !isBrowse && effectiveRecord?.status === 'correct' && isRevealed) {
-          e.preventDefault();
-          soundSynth.swipe();
-          onNext();
-        } else if (question.kind === 'subjective') {
-          e.preventDefault();
-          setShowAnswer((v) => !v);
+      if (question.kind === 'subjective' && key === ' ' && !isExam) {
+        run(() => setShowAnswer(true));
+      } else if (question.kind === 'judge') {
+        if (key === '1' || (landscape && key === 'T')) run(() => handleSingleOrJudge('对'));
+        if (key === '2' || (landscape && key === 'F')) run(() => handleSingleOrJudge('错'));
+      } else if (question.kind === 'single' || (landscape && question.kind === 'multiple')) {
+        if (key === 'ENTER' && question.kind === 'multiple' && !isExam && selectedMulti.length) {
+          run(submitMulti);
+          return;
         }
-      } else if (question.kind === 'single' && ['1', '2', '3', '4'].includes(e.key)) {
-        const displayKey = ['A', 'B', 'C', 'D'][Number(e.key) - 1];
-        const origKey = shuffled.displayToOrig[displayKey] ?? displayKey;
-        if (question.options?.[origKey]) handleSingleOrJudge(origKey);
-      } else if (question.kind === 'judge' && (e.key === '1' || e.key === '2')) {
-        handleSingleOrJudge(e.key === '1' ? '对' : '错');
+        if (!landscape && !/^[1-4]$/.test(key)) return;
+        const position = /^[1-9]$/.test(key) ? Number(key) - 1 : displayKeys.indexOf(key);
+        const original = shuffled.orderedKeys[position];
+        if (original) run(() => question.kind === 'multiple' ? toggleMultiOption(original) : handleSingleOrJudge(original));
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -366,6 +397,11 @@ export function QuestionCard({
           ? { duration: 0 }
           : { duration: 0.13, ease: [0.2, 0.9, 0.3, 1] }
       }
+      onKeyDownCapture={(e) => {
+        if (e.repeat && e.key === 'Enter' && e.target instanceof HTMLButtonElement) e.preventDefault();
+      }}
+      onPointerDownCapture={cancelAutoNext}
+      onClickCapture={cancelAutoNext}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -646,7 +682,8 @@ export function QuestionCard({
                 }}
                 onKeyDown={(e) => {
                   if (isImeComposing(e)) return;
-                  if (e.key === 'Enter' && !isExam) {
+                  if (e.key === 'Enter' && !isExam && !shortcutsBlocked && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+                    if (e.repeat || effectiveRecord?.status === 'correct') return;
                     e.preventDefault();
                     submitFill();
                   }
@@ -696,9 +733,11 @@ export function QuestionCard({
             <textarea
               rows={3}
               value={scratchpad}
+              readOnly={Boolean(examSubmitted)}
               onChange={(e) => {
                 studyClock.markInteraction();
                 setScratchpad(e.target.value);
+                if (isExam) onExamSelect?.(e.target.value);
               }}
               placeholder="写下要点…"
               className="w-full px-4 py-3 rounded-[18px] text-[14px] leading-relaxed outline-none resize-y"
@@ -1049,11 +1088,7 @@ export function QuestionCard({
                 ] as const).map((item) => (
                   <button
                     key={item.r}
-                    onClick={() => {
-                      soundSynth.click();
-                      onRateFsrs(item.r);
-                      onNext();
-                    }}
+                    onClick={() => rateReview(item.r)}
                     className="py-2 px-1 rounded-[14px] flex flex-col items-center gap-0.5 cursor-pointer transition-transform active:scale-95"
                     style={{ background: item.bg, color: item.color }}
                   >

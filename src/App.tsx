@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import {
@@ -287,8 +287,6 @@ export default function App() {
       autoNextTimerRef.current = null;
     }
   };
-
-  useEffect(() => () => clearAutoNextTimer(), []);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -902,6 +900,15 @@ export default function App() {
     };
   }, [authState, mode, wrongSource, activeSubject.id, sectionFilter, crowdOnlyUnmastered]);
 
+  const shortcutsBlocked = gridDrawerOpen || dataModalOpen || redoModalOpen || searchOpen ||
+    analyticsOpen || scheduleOpen || cheatSheetOpen || audioOpen || blitzOpen || smartDeckOpen ||
+    conceptGraphOpen || settingsOpen || examConfigOpen || examResultOpen;
+
+  useLayoutEffect(() => clearAutoNextTimer, [
+    authState, activeSubject.id, activeStats.round, activeList[currentIndex]?.uid, currentIndex,
+    mode, browseOverlay, shortcutsBlocked, store.prefs.autoNext, wrongSplitView, onlyUnanswered,
+  ]);
+
   if (authState === 'checking') {
     return (
       <div className="relative min-h-[100dvh] w-full flex items-center justify-center">
@@ -1457,6 +1464,8 @@ export default function App() {
             </div>
           ) : currentQuestion ? (
             <QuestionCard
+              shortcutsBlocked={shortcutsBlocked}
+              cancelAutoNext={clearAutoNextTimer}
               question={currentQuestion}
               index={currentIndex}
               total={activeList.length}
@@ -1525,6 +1534,7 @@ export default function App() {
                 );
                 if (
                   store.prefs.autoNext &&
+                  !shortcutsBlocked &&
                   status === 'correct' &&
                   mode !== 'exam' &&
                   mode !== 'browse' &&
@@ -1541,6 +1551,7 @@ export default function App() {
                 }
               }}
               onPatchMeta={(patch) => {
+                clearAutoNextTimer();
                 const uid = currentQuestion.uid;
                 store.patchAnswerMeta(activeSubject.id, uid, patch);
                 if (inSession) {
