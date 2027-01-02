@@ -112,7 +112,7 @@ export function PostAnswerBar({ record, askConfidence = true, onPatchMeta }: Pos
           {isHiddenWrong && (
             <span
               className="px-2 py-0.5 rounded-full text-[10.5px] font-bold inline-flex items-center gap-1"
-              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
             >
               <AlertTriangle size={11} /> 隐性错题
             </span>

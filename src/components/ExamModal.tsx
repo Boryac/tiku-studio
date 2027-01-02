@@ -122,7 +122,7 @@ export function ExamConfigModal({
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between text-[13px] font-semibold">
                   <span>抽题数量</span>
-                  <span className="font-mono-tab" style={{ color: 'var(--borv-klein)' }}>{count} 题</span>
+                  <span className="font-mono-tab" style={{ color: 'var(--borv-klein-text)' }}>{count} 题</span>
                 </div>
                 <input
                   type="range"
@@ -139,7 +139,7 @@ export function ExamConfigModal({
             <div className="flex flex-col gap-2">
               <div className="flex justify-between text-[13px] font-semibold">
                 <span>考试时长</span>
-                <span className="font-mono-tab" style={{ color: 'var(--borv-klein)' }}>{minutes} 分钟</span>
+                <span className="font-mono-tab" style={{ color: 'var(--borv-klein-text)' }}>{minutes} 分钟</span>
               </div>
               <input
                 type="range"
@@ -208,7 +208,7 @@ export function ExamConfigModal({
                           {isPending && (
                             <span
                               className="px-1.5 py-0.5 rounded-full text-[10px] font-sans font-bold shrink-0"
-                              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
                             >
                               待自评
                             </span>
@@ -218,7 +218,7 @@ export function ExamConfigModal({
                           <span>{rec.correct}/{rec.total}</span>
                           <span
                             className="font-bold"
-                            style={{ color: isPending ? 'var(--borv-amber)' : displayScore >= 60 ? 'var(--borv-emerald)' : 'var(--borv-coral)' }}
+                            style={{ color: isPending ? 'var(--borv-amber-text)' : displayScore >= 60 ? 'var(--borv-emerald-text)' : 'var(--borv-coral-text)' }}
                           >
                             {displayScore} 分
                           </span>
@@ -227,7 +227,7 @@ export function ExamConfigModal({
                               type="button"
                               onClick={() => onOpenReview(rec)}
                               className="px-2 py-0.5 rounded-full text-[10.5px] font-sans font-bold cursor-pointer"
-                              style={{ background: isPending ? 'var(--borv-lime)' : 'var(--borv-klein-soft)', color: isPending ? '#0B0D14' : 'var(--borv-klein)' }}
+                              style={{ background: isPending ? 'var(--borv-lime)' : 'var(--borv-klein-soft)', color: isPending ? '#0B0D14' : 'var(--borv-klein-text)' }}
                             >
                               {isPending ? '自评' : '快照'}
                             </button>
@@ -265,7 +265,7 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
 
   useEffect(() => {
     if (!open || !radarRef.current || byKindEntries.length === 0) return;
-    const isDark = document.documentElement.classList.contains('dark');
+    const isDark = document.documentElement.dataset.borvTheme === 'dark';
     const ink = isDark ? '#F4F6FB' : '#0B0D14';
     const splitLine = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(11,13,20,0.12)';
     const chart = echarts.init(radarRef.current);
@@ -290,7 +290,7 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
                 v.maxScore > 0 ? Math.round((v.score / v.maxScore) * 100) : Math.round((v.correct / v.total) * 100)
               ),
               name: '得分率 %',
-              lineStyle: { color: '#0000FF', width: 2 },
+              lineStyle: { color: isDark ? '#ADCaff' : '#0000FF', width: 2 },
               itemStyle: { color: '#D8FF2B', borderColor: '#0B0D14', borderWidth: 1.5 },
               areaStyle: { color: 'rgba(0,0,255,0.22)' },
             },
@@ -342,7 +342,7 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
                   ? '仿真期末全卷完成'
                   : '模拟考试完成'}
               </div>
-              <div className="font-mono-tab text-[46px] font-bold leading-none mt-1" style={{ color: 'var(--borv-klein)' }}>
+              <div className="font-mono-tab text-[46px] font-bold leading-none mt-1" style={{ color: 'var(--borv-klein-text)' }}>
                 {record.userScore ?? record.score}
                 <span className="text-[18px] ml-1" style={{ color: 'var(--borv-ink-muted)' }}>分</span>
               </div>
@@ -368,11 +368,11 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
 
             <div className="w-full grid grid-cols-3 gap-2">
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-emerald-soft)' }}>
-                <div className="font-mono-tab text-[18px] font-bold" style={{ color: 'var(--borv-emerald)' }}>{record.correct}</div>
+                <div className="font-mono-tab text-[18px] font-bold" style={{ color: 'var(--borv-emerald-text)' }}>{record.correct}</div>
                 <div className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>答对</div>
               </div>
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-coral-soft)' }}>
-                <div className="font-mono-tab text-[18px] font-bold" style={{ color: 'var(--borv-coral)' }}>{record.wrong}</div>
+                <div className="font-mono-tab text-[18px] font-bold" style={{ color: 'var(--borv-coral-text)' }}>{record.wrong}</div>
                 <div className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>答错</div>
               </div>
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-surface-subtle)' }}>
@@ -390,7 +390,7 @@ export function ExamResultModal({ open, record, onClose, onReviewWrong, onRetake
                   className="flex-1 py-3 rounded-full text-[13px] font-bold cursor-pointer"
                   style={{
                     background: record.status === 'pending_review' ? 'var(--borv-lime)' : 'var(--borv-klein-soft)',
-                    color: record.status === 'pending_review' ? '#0B0D14' : 'var(--borv-klein)',
+                    color: record.status === 'pending_review' ? '#0B0D14' : 'var(--borv-klein-text)',
                   }}
                 >
                   {record.status === 'pending_review' ? '补评主观题' : '查看快照'}

@@ -428,7 +428,7 @@ export function QuestionCard({
           {question.isKeyPoint && (
             <span
               className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
-              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
               title="考前重点题"
             >
               <Star size={11} fill="currentColor" /> 重点
@@ -445,7 +445,7 @@ export function QuestionCard({
           {isWrong && wrongRemoveThreshold === 2 && (record?.wrongCorrectStreak ?? 0) > 0 && (
             <span
               className="px-2.5 py-1 rounded-full text-[11px] font-mono-tab font-bold"
-              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}
+              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}
             >
               连对 {record?.wrongCorrectStreak}/2
             </span>
@@ -453,7 +453,7 @@ export function QuestionCard({
           {record?.isLeech && (
             <span
               className="px-2.5 py-1 rounded-full text-[11px] font-bold"
-              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
             >
               顽固
             </span>
@@ -514,7 +514,7 @@ export function QuestionCard({
               aria-label="斩题"
               title="移出错题本"
               className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}
+              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}
             >
               <Scissors size={15} />
             </button>
@@ -556,7 +556,7 @@ export function QuestionCard({
       </div>
 
       <h2 className="text-[17px] sm:text-[19px] font-semibold leading-relaxed tracking-tight m-0">
-        <span className="font-mono-tab mr-2" style={{ color: 'var(--borv-klein)' }}>
+        <span className="font-mono-tab mr-2" style={{ color: 'var(--borv-klein-text)' }}>
           {question.id}.
         </span>
         <MathText text={question.question} highlightTraps={highlightTraps} />
@@ -584,18 +584,18 @@ export function QuestionCard({
             if (isRevealed) {
               if (isCorrectOption) {
                 bg = 'var(--borv-emerald-soft)';
-                border = '1.5px solid var(--borv-emerald)';
+                border = '1.5px solid var(--borv-emerald-text)';
                 badgeBg = 'var(--borv-emerald)';
                 badgeColor = '#FFFFFF';
               } else if (isPicked && !isCorrectOption) {
                 bg = 'var(--borv-coral-soft)';
-                border = '1.5px solid var(--borv-coral)';
+                border = '1.5px solid var(--borv-coral-text)';
                 badgeBg = 'var(--borv-coral)';
                 badgeColor = '#FFFFFF';
               }
             } else if (isPicked) {
               bg = 'var(--borv-klein-soft)';
-              border = '1.5px solid var(--borv-klein)';
+              border = '1.5px solid var(--borv-klein-text)';
               badgeBg = 'var(--borv-klein)';
               badgeColor = '#FFFFFF';
             }
@@ -642,17 +642,17 @@ export function QuestionCard({
             if (isRevealed) {
               if (isRight) {
                 bg = 'var(--borv-emerald-soft)';
-                border = '1.5px solid var(--borv-emerald)';
-                color = 'var(--borv-emerald)';
+                border = '1.5px solid var(--borv-emerald-text)';
+                color = 'var(--borv-emerald-text)';
               } else if (isPicked && !isRight) {
                 bg = 'var(--borv-coral-soft)';
-                border = '1.5px solid var(--borv-coral)';
-                color = 'var(--borv-coral)';
+                border = '1.5px solid var(--borv-coral-text)';
+                color = 'var(--borv-coral-text)';
               }
             } else if (isPicked) {
               bg = 'var(--borv-klein-soft)';
-              border = '1.5px solid var(--borv-klein)';
-              color = 'var(--borv-klein)';
+              border = '1.5px solid var(--borv-klein-text)';
+              color = 'var(--borv-klein-text)';
             }
 
             return (
@@ -713,7 +713,7 @@ export function QuestionCard({
           {fillPartialChip && !isExam && (
             <span
               className="self-start px-2.5 py-0.5 rounded-full text-[11.5px] font-mono-tab font-bold"
-              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+              style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
             >
               {fillPartialChip}
             </span>
@@ -774,7 +774,7 @@ export function QuestionCard({
                   className="px-5 py-3 rounded-full text-[13.5px] font-bold cursor-pointer inline-flex items-center gap-1.5 transition-transform active:scale-95"
                   style={{
                     background: showCloze ? 'var(--borv-klein)' : 'var(--borv-klein-soft)',
-                    color: showCloze ? '#FFFFFF' : 'var(--borv-klein)',
+                    color: showCloze ? '#FFFFFF' : 'var(--borv-klein-text)',
                   }}
                 >
                   挖空
@@ -921,7 +921,7 @@ export function QuestionCard({
                     onSubmitAnswer('correct', fillInput.trim() || question.answer);
                   }}
                   className="px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer"
-                  style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}
+                  style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}
                 >
                   判我答对
                 </button>
@@ -931,7 +931,7 @@ export function QuestionCard({
                     onSubmitAnswer('wrong', fillInput.trim() || '未掌握');
                   }}
                   className="px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer"
-                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                 >
                   判我答错
                 </button>
@@ -973,7 +973,7 @@ export function QuestionCard({
             >
               <span
                 className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-tab font-bold"
-                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
               >
                 易错 #{crowdStat.rank}
               </span>
@@ -983,7 +983,7 @@ export function QuestionCard({
               {crowdStat.topWrongOption && (
                 <span
                   className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-tab font-bold"
-                  style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                  style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
                 >
                   最易误选{' '}
                   {shuffled.isShuffled && (question.kind === 'single' || question.kind === 'multiple')
@@ -999,7 +999,7 @@ export function QuestionCard({
               {crowdStat.topErrorTag && (
                 <span
                   className="px-2 py-0.5 rounded-full text-[10.5px] font-bold"
-                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                 >
                   高频错因：{CROWD_ERROR_TAG_LABELS[crowdStat.topErrorTag]}
                 </span>
@@ -1014,7 +1014,7 @@ export function QuestionCard({
                 className="flex-1 min-w-[84px] py-2.5 px-3 rounded-full text-[13px] font-bold cursor-pointer transition-transform active:scale-95"
                 style={{
                   background: record?.status === 'correct' ? 'var(--borv-emerald)' : 'var(--borv-emerald-soft)',
-                  color: record?.status === 'correct' ? '#FFFFFF' : 'var(--borv-emerald)',
+                  color: record?.status === 'correct' ? '#FFFFFF' : 'var(--borv-emerald-text)',
                 }}
               >
                 掌握
@@ -1024,7 +1024,7 @@ export function QuestionCard({
                 className="flex-1 min-w-[84px] py-2.5 px-3 rounded-full text-[13px] font-bold cursor-pointer transition-transform active:scale-95"
                 style={{
                   background: record?.status === 'fuzzy' ? 'var(--borv-amber)' : 'var(--borv-amber-soft)',
-                  color: record?.status === 'fuzzy' ? '#0B0D14' : 'var(--borv-amber)',
+                  color: record?.status === 'fuzzy' ? '#0B0D14' : 'var(--borv-amber-text)',
                 }}
               >
                 模糊
@@ -1034,7 +1034,7 @@ export function QuestionCard({
                 className="flex-1 min-w-[84px] py-2.5 px-3 rounded-full text-[13px] font-bold cursor-pointer transition-transform active:scale-95"
                 style={{
                   background: record?.status === 'wrong' ? 'var(--borv-coral)' : 'var(--borv-coral-soft)',
-                  color: record?.status === 'wrong' ? '#FFFFFF' : 'var(--borv-coral)',
+                  color: record?.status === 'wrong' ? '#FFFFFF' : 'var(--borv-coral-text)',
                 }}
               >
                 不会
@@ -1052,7 +1052,7 @@ export function QuestionCard({
             >
               <div className="flex items-center justify-between text-[12.5px] font-bold">
                 <span>自评得分</span>
-                <span className="font-mono-tab text-[15px]" style={{ color: 'var(--borv-klein)' }}>
+                <span className="font-mono-tab text-[15px]" style={{ color: 'var(--borv-klein-text)' }}>
                   {examSubjectiveScore ?? 0} / {examMaxScore} 分
                 </span>
               </div>
@@ -1084,10 +1084,10 @@ export function QuestionCard({
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {([
-                  { r: Rating.Again, label: '重来', bg: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' },
-                  { r: Rating.Hard, label: '困难', bg: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' },
-                  { r: Rating.Good, label: '良好', bg: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' },
-                  { r: Rating.Easy, label: '简单', bg: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' },
+                  { r: Rating.Again, label: '重来', bg: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' },
+                  { r: Rating.Hard, label: '困难', bg: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' },
+                  { r: Rating.Good, label: '良好', bg: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' },
+                  { r: Rating.Easy, label: '简单', bg: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' },
                 ] as const).map((item) => (
                   <button
                     key={item.r}

@@ -62,8 +62,8 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
     return list;
   }, [data.items, lookupMap, subjectFilter, kindFilter, sortBy, keyword]);
 
-  const inkMuted = dark ? 'rgba(244,246,251,0.58)' : '#64748B';
-  const gridLine = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+  const inkMuted = dark ? '#B3C3D9' : '#64748B';
+  const gridLine = dark ? '#3B485B' : 'rgba(15,23,42,0.06)';
 
   const subjectChartOption = useMemo<echarts.EChartsOption>(() => {
     const rows = data.subjectErrorSummary;
@@ -351,7 +351,7 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
                       {row.topWrongOption ? (
                         <span
                           className="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono-tab"
-                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                         >
                           选 {row.topWrongOption} ({row.topWrongOptionPct}%)
                         </span>
@@ -385,7 +385,7 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
                         type="button"
                         onClick={() => onEditQuestion(row.subjectId, row.uid)}
                         className="px-2.5 py-1 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                        style={{ background: 'rgba(29,91,255,0.12)', color: '#1D5BFF' }}
+                        style={{ background: 'rgba(29,91,255,0.12)', color: 'var(--admin-link, #1D5BFF)' }}
                       >
                         <Pencil size={12} /> 改题
                       </button>
@@ -417,7 +417,7 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-full text-[11.5px] font-bold" style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}>
+                <span className="px-2.5 py-1 rounded-full text-[11.5px] font-bold" style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}>
                   错误率 {previewItem.errorRate}%
                 </span>
                 <span className="text-[12.5px]" style={{ color: 'var(--borv-ink-muted)' }}>
@@ -449,7 +449,7 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
                           className="px-3.5 py-2.5 rounded-[14px] text-[13.5px] flex items-start gap-2"
                           style={{
                             background: isAns ? 'var(--borv-emerald-soft)' : 'var(--admin-subtle)',
-                            color: isAns ? 'var(--borv-emerald)' : 'var(--borv-ink)',
+                            color: isAns ? 'var(--borv-emerald-text)' : 'var(--borv-ink)',
                           }}
                         >
                           <strong className="font-mono-tab shrink-0">{k}.</strong>
@@ -461,7 +461,7 @@ export function AdminWrongRank({ data, subjects, dark, onEditQuestion }: AdminWr
                 )}
                 <div className="p-4 rounded-[16px] flex flex-col gap-2" style={{ background: 'var(--admin-subtle)' }}>
                   <div className="text-[12.5px] font-bold" style={{ color: 'var(--borv-ink)' }}>
-                    标准答案：<span style={{ color: 'var(--borv-emerald)' }}><MathText text={previewHit.question.answer} /></span>
+                    标准答案：<span style={{ color: 'var(--borv-emerald-text)' }}><MathText text={previewHit.question.answer} /></span>
                   </div>
                   {previewHit.question.explanation && (
                     <div className="text-[13px] leading-relaxed" style={{ color: 'var(--borv-ink-secondary)' }}>

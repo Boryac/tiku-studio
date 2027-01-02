@@ -589,14 +589,14 @@ export function CheatSheetModal({
                 </h2>
                 <span
                   className="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tab font-semibold"
-                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                 >
                   {flatItems.length} 题 · 预计 {estPages} 张 A4
                 </span>
                 {keyPointCount > 0 && (
                   <span
                     className="px-2 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1"
-                    style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                    style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
                   >
                     <Star size={10} fill="currentColor" /> {keyPointCount} 重点
                   </span>
@@ -612,7 +612,7 @@ export function CheatSheetModal({
                   type="button"
                   onClick={handleAutoFitOnePage}
                   className="h-9 px-3 rounded-full text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                  style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                 >
                   <Sparkles size={13} /> 自动压进1张
                 </button>
@@ -789,7 +789,7 @@ export function CheatSheetModal({
                         className="px-2.5 py-1 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                         style={{
                           background: active ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
-                          color: active ? 'var(--borv-klein)' : 'var(--borv-ink-muted)',
+                          color: active ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)',
                         }}
                       >
                         {active && <Check size={11} />}
@@ -890,7 +890,7 @@ export function CheatSheetModal({
                   className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{
                     background: colorMode === 'color' ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
-                    color: colorMode === 'color' ? 'var(--borv-klein)' : 'var(--borv-ink-secondary)',
+                    color: colorMode === 'color' ? 'var(--borv-klein-text)' : 'var(--borv-ink-secondary)',
                   }}
                 >
                   {colorMode === 'color' ? '彩色区分' : '黑白省墨'}
@@ -901,7 +901,7 @@ export function CheatSheetModal({
                   className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{
                     background: includeMnemonic ? 'var(--borv-emerald-soft)' : 'var(--borv-surface-subtle)',
-                    color: includeMnemonic ? 'var(--borv-emerald)' : 'var(--borv-ink-muted)',
+                    color: includeMnemonic ? 'var(--borv-emerald-text)' : 'var(--borv-ink-muted)',
                   }}
                 >
                   口诀
@@ -912,7 +912,7 @@ export function CheatSheetModal({
                   className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{
                     background: pinKeyPoints ? 'var(--borv-amber-soft)' : 'var(--borv-surface-subtle)',
-                    color: pinKeyPoints ? 'var(--borv-amber)' : 'var(--borv-ink-muted)',
+                    color: pinKeyPoints ? 'var(--borv-amber-text)' : 'var(--borv-ink-muted)',
                   }}
                 >
                   重点置顶
@@ -923,7 +923,7 @@ export function CheatSheetModal({
                   className="px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer"
                   style={{
                     background: includeExplanation ? 'var(--borv-klein-soft)' : 'var(--borv-surface-subtle)',
-                    color: includeExplanation ? 'var(--borv-klein)' : 'var(--borv-ink-muted)',
+                    color: includeExplanation ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)',
                   }}
                 >
                   含解析

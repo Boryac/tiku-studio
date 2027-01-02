@@ -55,16 +55,16 @@ function GridContent({
             color = '#0B0D14';
           } else if (isExam && !examSubmitted && hasExamAns) {
             bg = 'var(--borv-klein-soft)';
-            color = 'var(--borv-klein)';
+            color = 'var(--borv-klein-text)';
           } else if (rec?.status === 'correct') {
             bg = 'var(--borv-emerald-soft)';
-            color = 'var(--borv-emerald)';
+            color = 'var(--borv-emerald-text)';
           } else if (rec?.status === 'wrong') {
             bg = 'var(--borv-coral-soft)';
-            color = 'var(--borv-coral)';
+            color = 'var(--borv-coral-text)';
           } else if (rec?.status === 'fuzzy') {
             bg = 'var(--borv-amber-soft)';
-            color = 'var(--borv-amber)';
+            color = 'var(--borv-amber-text)';
           }
 
           return (
@@ -78,7 +78,7 @@ function GridContent({
               {q.isKeyPoint && (
                 <span
                   className="absolute top-0.5 left-1 text-[9px] leading-none"
-                  style={{ color: isCurrent ? '#0B0D14' : 'var(--borv-amber)' }}
+                  style={{ color: isCurrent ? '#0B0D14' : 'var(--borv-amber-text)' }}
                 >
                   <Star size={8} fill="currentColor" />
                 </span>

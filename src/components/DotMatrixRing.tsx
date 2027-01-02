@@ -31,7 +31,7 @@ export function DotMatrixRing({
   pct,
   size = 56,
   dots = 16,
-  color = '#0000FF',
+  color = 'var(--borv-klein-text)',
   label,
   subLabel,
 }: DotMatrixRingProps) {

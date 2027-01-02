@@ -361,7 +361,7 @@ export function AudioFlashcardModal({
           <div className="flex items-center gap-2.5">
             <div
               className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
             >
               <Headphones size={18} />
             </div>
@@ -522,7 +522,7 @@ export function AudioFlashcardModal({
                     color: 'var(--borv-ink)',
                   }}
                 >
-                  <span className="font-bold mr-1.5" style={{ color: 'var(--borv-klein)' }}>
+                  <span className="font-bold mr-1.5" style={{ color: 'var(--borv-klein-text)' }}>
                     口诀
                   </span>
                   {current.mnemonic.rhyme}

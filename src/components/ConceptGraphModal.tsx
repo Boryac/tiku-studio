@@ -229,7 +229,7 @@ export function ConceptGraphModal({
           <div className="flex items-center gap-2.5">
             <div
               className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
             >
               <GitBranch size={18} />
             </div>
@@ -263,7 +263,7 @@ export function ConceptGraphModal({
                   type="button"
                   onClick={() => setFocusNodeId(null)}
                   className="text-[11px] font-bold cursor-pointer"
-                  style={{ color: '#0000FF' }}
+                  style={{ color: 'var(--borv-klein-text)' }}
                 >
                   清除
                 </button>
@@ -321,7 +321,7 @@ export function ConceptGraphModal({
                         st === 'include'
                           ? { background: '#D8FF2B', color: '#0B0D14' }
                           : st === 'exclude'
-                            ? { background: 'var(--borv-coral-soft)', color: '#FF5233' }
+                            ? { background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }
                             : { background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink-secondary)' }
                       }
                     >

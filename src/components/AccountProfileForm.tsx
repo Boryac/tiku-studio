@@ -73,7 +73,7 @@ export function AccountProfileForm({ user, onUpdated }: {
       <p id={`${inputId}-hint`} className="m-0 text-[11.5px] leading-relaxed" style={{ color: 'var(--borv-ink-secondary)' }}>
         用于后续学习功能中的个人身份信息，可随时修改或清空。
       </p>
-      {error && <p role="alert" className="m-0 text-[12px]" style={{ color: 'var(--borv-coral)' }}>{error}</p>}
+      {error && <p role="alert" className="m-0 text-[12px]" style={{ color: 'var(--borv-coral-text)' }}>{error}</p>}
     </form>
   );
 }

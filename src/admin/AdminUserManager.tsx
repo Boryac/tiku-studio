@@ -281,14 +281,14 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                       <td className="py-3 px-2 font-semibold" style={{ color: 'var(--borv-ink)' }}>
                         {u.username}
                         {u.adminNote && <span className="block max-w-40 truncate text-xs font-normal" style={{ color: 'var(--borv-ink-muted)' }}>{u.adminNote}</span>}
-                        {isSelf && <span className="ml-1.5 text-[11px]" style={{ color: '#1D5BFF' }}>（我）</span>}
+                        {isSelf && <span className="ml-1.5 text-[11px]" style={{ color: 'var(--admin-link, #1D5BFF)' }}>（我）</span>}
                       </td>
                       <td className="py-3 px-2">
                         <span
                           className="px-2 py-0.5 rounded-full text-[11px] font-bold"
                           style={{
                             background: u.role === 'admin' ? 'rgba(29,91,255,0.12)' : 'var(--admin-subtle)',
-                            color: u.role === 'admin' ? '#1D5BFF' : 'var(--borv-ink-secondary)',
+                            color: u.role === 'admin' ? 'var(--admin-link, #1D5BFF)' : 'var(--borv-ink-secondary)',
                           }}
                         >
                           {u.role === 'admin' ? '管理员' : '普通用户'}
@@ -299,7 +299,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                           className="px-2 py-0.5 rounded-full text-[11px] font-bold"
                           style={{
                             background: u.isBanned ? 'var(--borv-coral-soft)' : 'var(--borv-emerald-soft)',
-                            color: u.isBanned ? 'var(--borv-coral)' : 'var(--borv-emerald)',
+                            color: u.isBanned ? 'var(--borv-coral-text)' : 'var(--borv-emerald-text)',
                           }}
                         >
                           {u.isBanned ? '已封禁' : '正常'}
@@ -309,7 +309,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                         {u.totalAnswers} 题 · {u.accuracyPct}%
                       </td>
                       <td className="py-3 px-2 font-mono-tab text-[12.5px]" style={{ color: 'var(--borv-ink-secondary)' }}>
-                        <span style={{ color: u.presence === 'online' ? '#16865c' : u.presence === 'away' ? '#a36a14' : undefined }}>{labels[u.presence]}</span>
+                        <span style={{ color: u.presence === 'online' ? 'var(--admin-positive, #16865c)' : u.presence === 'away' ? 'var(--admin-warning, #a36a14)' : undefined }}>{labels[u.presence]}</span>
                         {u.presence !== 'offline' && ' ' + formatPresenceDuration(u.onlineDurationSec)}
                       </td>
                       <td className="py-3 px-2 font-mono-tab text-[12px]" style={{ color: 'var(--borv-ink-muted)' }}>
@@ -335,7 +335,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                             setNewPw('');
                           }}
                           className="p-1.5 rounded-full cursor-pointer mr-1"
-                          style={{ background: 'var(--admin-subtle)', color: '#1D5BFF' }}
+                          style={{ background: 'var(--admin-subtle)', color: 'var(--admin-link, #1D5BFF)' }}
                           title="重置密码"
                         >
                           <KeyRound size={14} />
@@ -345,7 +345,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                           disabled={isSelf}
                           onClick={() => handleRoleToggle(u)}
                           className="p-1.5 rounded-full cursor-pointer mr-1 disabled:opacity-30"
-                          style={{ background: 'var(--admin-subtle)', color: 'var(--borv-violet)' }}
+                          style={{ background: 'var(--admin-subtle)', color: 'var(--borv-violet-text)' }}
                           title="切换管理员权限"
                         >
                           <Shield size={14} />
@@ -357,7 +357,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                           className="p-1.5 rounded-full cursor-pointer mr-1 disabled:opacity-30"
                           style={{
                             background: u.isBanned ? 'var(--borv-emerald-soft)' : 'var(--borv-amber-soft)',
-                            color: u.isBanned ? 'var(--borv-emerald)' : 'var(--borv-amber)',
+                            color: u.isBanned ? 'var(--borv-emerald-text)' : 'var(--borv-amber-text)',
                           }}
                           title={u.isBanned ? '解封账号' : '封禁账号'}
                         >
@@ -368,7 +368,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                           disabled={isSelf}
                           onClick={() => handleDelete(u)}
                           className="p-1.5 rounded-full cursor-pointer disabled:opacity-30"
-                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                           title="删除账号"
                         >
                           <Trash2 size={14} />
@@ -543,7 +543,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                         type="button"
                         onClick={() => handleResetProgress(detailData.user.id, s.subjectId, subName)}
                         className="px-3 py-1.5 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
-                        style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                        style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                       >
                         <RotateCcw size={12} /> 清空该科
                       </button>
@@ -572,7 +572,7 @@ export function AdminUserManager({ presence, currentAdminId, subjects, onDataCha
                 type="button"
                 onClick={() => handleResetProgress(detailData.user.id, 'all', '全部科目')}
                 className="px-4 py-2 rounded-full text-[12.5px] font-bold cursor-pointer"
-                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
               >
                 清空全部科目记录
               </button>

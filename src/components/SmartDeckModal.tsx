@@ -140,7 +140,7 @@ export function SmartDeckModal({
           <div className="flex items-center gap-2.5">
             <div
               className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
             >
               <Layers size={18} />
             </div>
@@ -204,7 +204,7 @@ export function SmartDeckModal({
                       )}
                     </div>
                   </div>
-                  <Play size={15} style={{ color: '#0000FF' }} className="shrink-0" />
+                  <Play size={15} style={{ color: 'var(--borv-klein-text)' }} className="shrink-0" />
                 </button>
               ))}
             </div>
@@ -257,7 +257,7 @@ export function SmartDeckModal({
                       onClick={() => onDeleteDeck(filter.id)}
                       aria-label={`删除 ${filter.name}`}
                       className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0"
-                      style={{ background: 'var(--borv-coral-soft)', color: '#FF5233' }}
+                      style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -281,7 +281,7 @@ export function SmartDeckModal({
               </div>
               <span
                 className="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tab font-bold"
-                style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+                style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
               >
                 命中 {customQuestions.length} 题
               </span>
@@ -374,7 +374,7 @@ export function SmartDeckModal({
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer"
                 style={
                   onlyLeech
-                    ? { background: 'var(--borv-coral-soft)', color: '#FF5233' }
+                    ? { background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }
                     : { background: 'var(--borv-glass-strong)', color: 'var(--borv-ink-secondary)' }
                 }
               >

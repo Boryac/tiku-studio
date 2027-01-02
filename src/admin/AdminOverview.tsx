@@ -55,7 +55,7 @@ export function AdminOverview({
   );
 
   const inkMain = dark ? '#F4F6FB' : '#0F172A';
-  const inkMuted = dark ? '#94A3B8' : '#64748B';
+  const inkMuted = dark ? '#B3C3D9' : '#64748B';
   const gridLine = dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
 
   const stageChartOption = useMemo<echarts.EChartsOption>(() => {
@@ -169,11 +169,11 @@ export function AdminOverview({
                   <span className="text-[19px] font-semibold" style={{ color: inkMain }}>
                     {kpis.totalAnswers.toLocaleString()}
                   </span>
-                  <span className="text-[12.5px] ml-1" style={{ color: dark ? '#64748B' : '#94A3B8' }}>
+                  <span className="text-[12.5px] ml-1" style={{ color: dark ? '#B3C3D9' : '#94A3B8' }}>
                     / {totalQuestions} 题
                   </span>
                 </div>
-                <span className="text-[15px] font-semibold" style={{ color: '#2563EB' }}>
+                <span className="text-[15px] font-semibold" style={{ color: 'var(--admin-link, #2563EB)' }}>
                   {kpis.overallAccuracyPct}%
                 </span>
               </div>
@@ -181,7 +181,7 @@ export function AdminOverview({
                 <span>全站综合正确率</span>
                 <span className="font-mono-tab">{kpis.active7d} / {kpis.totalUsers} 活跃</span>
               </div>
-              <div className="h-[6px] w-full rounded-full overflow-hidden" style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#E8EEF7' }}>
+              <div className="h-[6px] w-full rounded-full overflow-hidden" style={{ background: dark ? '#3B485B' : '#E8EEF7' }}>
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${Math.max(5, Math.min(100, kpis.overallAccuracyPct))}%`, background: '#2563EB' }}
@@ -209,7 +209,7 @@ export function AdminOverview({
                         style={{
                           background: dark ? 'rgba(37,99,235,0.12)' : '#FFFFFF',
                           border: dark ? '1px solid rgba(59,130,246,0.22)' : '1px solid #E2EAF6',
-                          color: '#2563EB',
+                          color: 'var(--admin-link, #2563EB)',
                         }}
                       >
                         <Icon size={14} strokeWidth={1.6} />
@@ -326,8 +326,8 @@ export function AdminOverview({
                 <div
                   className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap"
                   style={{
-                    background: dark ? '#141927' : '#FFFFFF',
-                    color: '#2563EB',
+                    background: dark ? '#1A222E' : '#FFFFFF',
+                    color: 'var(--admin-link, #2563EB)',
                     border: '1px solid var(--admin-border)',
                     boxShadow: 'var(--admin-shadow)',
                   }}
@@ -379,7 +379,7 @@ export function AdminOverview({
                     onClick={() => setSelectedIdx(idx)}
                     className="relative z-10 w-7 h-7 rounded-full text-[12px] font-semibold font-mono-tab flex items-center justify-center cursor-pointer transition-all"
                     style={{
-                      background: isSelected ? '#2563EB' : dark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+                      background: isSelected ? '#2563EB' : dark ? '#3B485B' : '#F1F5F9',
                       color: isSelected ? '#FFFFFF' : inkMuted,
                     }}
                   >
@@ -470,7 +470,7 @@ export function AdminOverview({
                     className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
                     style={{
                       background: item.ok ? 'var(--admin-mint-circle)' : 'var(--borv-amber-soft)',
-                      color: item.ok ? '#16A34A' : 'var(--borv-amber)',
+                      color: item.ok ? 'var(--admin-positive, #16A34A)' : 'var(--borv-amber-text)',
                     }}
                   >
                     <Check size={13} strokeWidth={2.2} />
@@ -496,7 +496,7 @@ export function AdminOverview({
           >
             <span
               className="w-4.5 h-4.5 rounded-full flex items-center justify-center"
-              style={{ background: '#22C55E', color: '#FFFFFF' }}
+              style={{ background: 'var(--borv-emerald)', color: '#FFFFFF' }}
             >
               <Check size={11} strokeWidth={2.5} />
             </span>

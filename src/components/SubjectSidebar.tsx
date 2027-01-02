@@ -101,7 +101,7 @@ export function SubjectSidebar({
                       className="text-[9.5px] font-mono-tab font-bold shrink-0 px-1.5 py-0.5 rounded-full leading-none"
                       style={{
                         background: cd.urgent ? 'var(--borv-coral-soft)' : 'var(--borv-surface-subtle)',
-                        color: cd.urgent ? 'var(--borv-coral)' : 'var(--borv-ink-muted)',
+                        color: cd.urgent ? 'var(--borv-coral-text)' : 'var(--borv-ink-muted)',
                       }}
                     >
                       {cd.text}
@@ -115,7 +115,7 @@ export function SubjectSidebar({
                   {stats.round > 1 && (
                     <span
                       className="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold leading-none"
-                      style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                      style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                     >
                       R{stats.round}
                     </span>
@@ -185,7 +185,7 @@ export function SubjectSidebar({
                     className="relative z-10 px-1.5 py-0.5 text-[10px] font-mono-tab rounded-full leading-none font-bold"
                     style={{
                       background: active ? 'var(--borv-lime)' : m.id === 'review' ? 'var(--borv-klein-soft)' : 'var(--borv-coral-soft)',
-                      color: active ? '#0B0D14' : m.id === 'review' ? 'var(--borv-klein)' : 'var(--borv-coral)',
+                      color: active ? '#0B0D14' : m.id === 'review' ? 'var(--borv-klein-text)' : 'var(--borv-coral-text)',
                     }}
                   >
                     {badge}
@@ -253,19 +253,19 @@ export function SubjectSidebar({
       <div className="borv-glass p-3.5">
         <div className="grid grid-cols-3 gap-2 text-center">
           <div>
-            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-emerald)' }}>
+            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-emerald-text)' }}>
               {activeStats.correct}
             </div>
             <div className="text-[10px]" style={{ color: 'var(--borv-ink-muted)' }}>已掌握</div>
           </div>
           <div>
-            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-coral)' }}>
+            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-coral-text)' }}>
               {activeStats.wrongCount}
             </div>
             <div className="text-[10px]" style={{ color: 'var(--borv-ink-muted)' }}>待巩固</div>
           </div>
           <div>
-            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-klein)' }}>
+            <div className="font-mono-tab text-[16px] font-bold" style={{ color: 'var(--borv-klein-text)' }}>
               {activeStats.accuracy}%
             </div>
             <div className="text-[10px]" style={{ color: 'var(--borv-ink-muted)' }}>正确率</div>

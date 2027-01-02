@@ -248,13 +248,13 @@ export function AdminBankManager({
             className="px-3 py-1 rounded-full text-[12px] font-bold"
             style={{
               background: hasOverride ? 'rgba(29,91,255,0.12)' : 'var(--admin-subtle)',
-              color: hasOverride ? '#1D5BFF' : 'var(--borv-ink-secondary)',
+              color: hasOverride ? 'var(--admin-link, #1D5BFF)' : 'var(--borv-ink-secondary)',
             }}
           >
             {hasOverride ? `云端修订版 v${bankVersion}` : '默认内置题库'}
           </span>
           {dirty && (
-            <span className="px-3 py-1 rounded-full text-[12px] font-bold" style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}>
+            <span className="px-3 py-1 rounded-full text-[12px] font-bold" style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}>
               有未保存的改动
             </span>
           )}
@@ -287,7 +287,7 @@ export function AdminBankManager({
               disabled={saving}
               onClick={handleResetDefault}
               className="px-3.5 py-2 rounded-full text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+              style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
             >
               <RotateCcw size={14} /> 恢复默认
             </button>
@@ -384,18 +384,18 @@ export function AdminBankManager({
                     {q.isKeyPoint && (
                       <span
                         className="px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5 font-bold"
-                        style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+                        style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
                       >
                         <Star size={10} fill="currentColor" /> 重点
                       </span>
                     )}
                     {q.mnemonic?.rhyme && (
-                      <span className="px-1.5 py-0.5 rounded-full" style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}>
+                      <span className="px-1.5 py-0.5 rounded-full" style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}>
                         含口诀
                       </span>
                     )}
                     {wStat && (
-                      <span className="px-1.5 py-0.5 rounded-full font-mono-tab font-bold" style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}>
+                      <span className="px-1.5 py-0.5 rounded-full font-mono-tab font-bold" style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}>
                         错误率 {wStat.errorRate}% ({wStat.wrongUsers}/{wStat.attemptedUsers}人)
                       </span>
                     )}
@@ -409,7 +409,7 @@ export function AdminBankManager({
                     type="button"
                     onClick={() => activeSubject && openEditor(activeSubject.id, q, false)}
                     className="px-3 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                    style={{ background: 'rgba(29,91,255,0.12)', color: '#1D5BFF' }}
+                    style={{ background: 'rgba(29,91,255,0.12)', color: 'var(--admin-link, #1D5BFF)' }}
                   >
                     <Pencil size={12} /> 编辑
                   </button>
@@ -417,7 +417,7 @@ export function AdminBankManager({
                     type="button"
                     onClick={() => activeSubject && handleDeleteQuestion(activeSubject.id, q.uid)}
                     className="p-1.5 rounded-full cursor-pointer"
-                    style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                    style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                     title="删除题目"
                   >
                     <Trash2 size={13} />
@@ -462,7 +462,7 @@ export function AdminBankManager({
                   className="px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                   style={{
                     background: editing.q.isKeyPoint ? 'var(--borv-amber-soft)' : 'var(--admin-subtle)',
-                    color: editing.q.isKeyPoint ? 'var(--borv-amber)' : 'var(--borv-ink-secondary)',
+                    color: editing.q.isKeyPoint ? 'var(--borv-amber-text)' : 'var(--borv-ink-secondary)',
                   }}
                 >
                   <Star size={13} fill={editing.q.isKeyPoint ? 'currentColor' : 'none'} />
@@ -584,7 +584,7 @@ export function AdminBankManager({
                 <div className="text-[14.5px] font-semibold leading-relaxed" style={{ color: 'var(--borv-ink)' }}>
                   <MathText text={editing.q.question || '（题干预览）'} />
                 </div>
-                <div className="pt-2 text-[13px]" style={{ borderTop: '1px solid var(--admin-border)', color: 'var(--borv-emerald)' }}>
+                <div className="pt-2 text-[13px]" style={{ borderTop: '1px solid var(--admin-border)', color: 'var(--borv-emerald-text)' }}>
                   <strong>答案：</strong>
                   <MathText text={editing.q.answer || '（答案预览）'} />
                 </div>
@@ -595,7 +595,7 @@ export function AdminBankManager({
                   </div>
                 )}
                 {editing.q.mnemonic?.rhyme && (
-                  <div className="px-3 py-2 rounded-[12px] text-[12.5px]" style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}>
+                  <div className="px-3 py-2 rounded-[12px] text-[12.5px]" style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}>
                     口诀：{editing.q.mnemonic.rhyme}
                   </div>
                 )}

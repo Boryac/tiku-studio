@@ -24,8 +24,8 @@ export function BalanceDiagram({ accuracyPct, errorTagDistribution, dark }: Bala
   const totalTags = tagEntries.reduce((s, [, v]) => s + v, 0);
 
   const inkMain = dark ? '#F4F6FB' : '#0F172A';
-  const inkMuted = dark ? '#94A3B8' : '#64748B';
-  const barTrack = dark ? 'rgba(255,255,255,0.08)' : '#EEF2F7';
+  const inkMuted = dark ? '#B3C3D9' : '#64748B';
+  const barTrack = dark ? '#3B485B' : '#EEF2F7';
 
   return (
     <div className="flex flex-col justify-between gap-3 h-full">
@@ -125,7 +125,7 @@ export function BalanceDiagram({ accuracyPct, errorTagDistribution, dark }: Bala
           className="px-3 py-1 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1.5"
           style={{
             background: healthy ? 'var(--admin-mint-bg)' : 'var(--borv-amber-soft)',
-            color: healthy ? 'var(--admin-mint-ink)' : 'var(--borv-amber)',
+            color: healthy ? 'var(--admin-mint-ink)' : 'var(--borv-amber-text)',
           }}
         >
           <span

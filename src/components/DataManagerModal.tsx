@@ -107,7 +107,7 @@ export function DataManagerModal({
                 className="px-3.5 py-2.5 rounded-[14px] text-[13px] font-medium"
                 style={{
                   background: notice.ok ? 'var(--borv-emerald-soft)' : 'var(--borv-coral-soft)',
-                  color: notice.ok ? 'var(--borv-emerald)' : 'var(--borv-coral)',
+                  color: notice.ok ? 'var(--borv-emerald-text)' : 'var(--borv-coral-text)',
                 }}
               >
                 {notice.msg}
@@ -245,7 +245,7 @@ export function DataManagerModal({
                   <button
                     onClick={() => setConfirmReset(true)}
                     className="py-2.5 px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                    style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                   >
                     <RotateCcw size={15} /> 全部重置（含收藏与模考记录）
                   </button>
@@ -280,7 +280,7 @@ export function DataManagerModal({
                     onClose();
                   }}
                   className="py-2 px-4 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                  style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-coral)' }}
+                  style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-coral-text)' }}
                 >
                   <Trash2 size={14} /> 删除此自定义科目
                 </button>

@@ -108,7 +108,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
         >
           <div className="flex items-center justify-between">
             <h3 className="text-[16.5px] font-bold m-0 flex items-center gap-2" style={{ color: 'var(--borv-ink)' }}>
-              <Megaphone size={17} style={{ color: '#1D5BFF' }} /> 全站公告与注册开关
+              <Megaphone size={17} style={{ color: 'var(--admin-link, #1D5BFF)' }} /> 全站公告与注册开关
             </h3>
             <button
               type="button"
@@ -123,7 +123,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
 
           <div className="p-4 rounded-[18px] flex items-center justify-between gap-4" style={{ background: 'var(--admin-subtle)' }}>
             <div className="flex items-center gap-3">
-              <UserPlus size={18} style={{ color: allowReg ? 'var(--borv-emerald)' : 'var(--borv-amber)' }} />
+              <UserPlus size={18} style={{ color: allowReg ? 'var(--borv-emerald-text)' : 'var(--borv-amber-text)' }} />
               <div>
                 <div className="text-[13.5px] font-bold" style={{ color: 'var(--borv-ink)' }}>允许新用户注册</div>
                 <div className="text-[12px]" style={{ color: 'var(--borv-ink-muted)' }}>
@@ -137,7 +137,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
               className="px-3.5 py-1.5 rounded-full text-[12px] font-bold cursor-pointer shrink-0"
               style={{
                 background: allowReg ? 'var(--borv-emerald-soft)' : 'var(--borv-amber-soft)',
-                color: allowReg ? 'var(--borv-emerald)' : 'var(--borv-amber)',
+                color: allowReg ? 'var(--borv-emerald-text)' : 'var(--borv-amber-text)',
               }}
             >
               {allowReg ? '已开启' : '已暂停'}
@@ -153,7 +153,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
                 className="px-3.5 py-1.5 rounded-full text-[12px] font-bold cursor-pointer"
                 style={{
                   background: annEnabled ? 'var(--borv-emerald-soft)' : 'var(--admin-subtle)',
-                  color: annEnabled ? 'var(--borv-emerald)' : 'var(--borv-ink-secondary)',
+                  color: annEnabled ? 'var(--borv-emerald-text)' : 'var(--borv-ink-secondary)',
                 }}
               >
                 {annEnabled ? '展示中' : '已隐藏'}
@@ -207,7 +207,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
         >
           <div className="flex flex-col gap-3">
             <h3 className="text-[16.5px] font-bold m-0 flex items-center gap-2" style={{ color: 'var(--borv-ink)' }}>
-              <Database size={17} style={{ color: 'var(--borv-emerald)' }} /> 数据安全与备份
+              <Database size={17} style={{ color: 'var(--borv-emerald-text)' }} /> 数据安全与备份
             </h3>
             <div className="flex flex-col gap-2">
               {[
@@ -219,7 +219,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
               ].map((item) => (
                 <div key={item.label} className="px-3.5 py-2.5 rounded-[14px] flex items-center justify-between text-[13px]" style={{ background: 'var(--admin-subtle)' }}>
                   <span className="flex items-center gap-2" style={{ color: 'var(--borv-ink-secondary)' }}>
-                    <CheckCircle2 size={14} style={{ color: 'var(--borv-emerald)' }} />
+                    <CheckCircle2 size={14} style={{ color: 'var(--borv-emerald-text)' }} />
                     {item.label}
                   </span>
                   <strong className="font-mono-tab" style={{ color: 'var(--borv-ink)' }}>{item.value}</strong>
@@ -252,7 +252,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[16px] font-bold m-0 flex items-center gap-2" style={{ color: 'var(--borv-ink)' }}>
-            <History size={16} style={{ color: '#1D5BFF' }} /> 后台操作记录
+            <History size={16} style={{ color: 'var(--admin-link, #1D5BFF)' }} /> 后台操作记录
           </h3>
           <select
             value={actionFilter}
@@ -295,7 +295,7 @@ export function AdminSystemPanel({ onConfigChanged }: AdminSystemPanelProps) {
                     </td>
                     <td className="py-2.5 px-2 font-semibold" style={{ color: 'var(--borv-ink)' }}>{l.adminName}</td>
                     <td className="py-2.5 px-2">
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ background: 'rgba(29,91,255,0.1)', color: '#1D5BFF' }}>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ background: 'rgba(29,91,255,0.1)', color: 'var(--admin-link, #1D5BFF)' }}>
                         {AUDIT_ACTION_LABELS[l.action] || l.action}
                       </span>
                     </td>

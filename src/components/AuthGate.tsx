@@ -83,7 +83,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
           <div>
             <h1 className="text-[22px] font-bold tracking-tight m-0">Tiku Studio</h1>
             <p className="text-[12.5px] m-0 mt-1 inline-flex items-center gap-1.5" style={{ color: 'var(--borv-ink-muted)' }}>
-              <Cloud size={13} style={{ color: 'var(--borv-klein)' }} />
+              <Cloud size={13} style={{ color: 'var(--borv-klein-text)' }} />
               登录后跨设备云同步进度、错题与 FSRS 曲线
             </p>
           </div>
@@ -137,7 +137,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
         {!allowRegistration && (
           <div
             className="px-3.5 py-2 rounded-[14px] text-[12.5px] font-medium"
-            style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber)' }}
+            style={{ background: 'var(--borv-amber-soft)', color: 'var(--borv-amber-text)' }}
           >
             管理员当前已暂停新用户注册，请使用已有账号登录。
           </div>
@@ -146,7 +146,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
         {error && (
           <div
             className="px-3.5 py-2.5 rounded-[14px] text-[13px] font-medium"
-            style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+            style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
           >
             {error}
           </div>

@@ -65,7 +65,7 @@ export function RedoCenterModal({
                 <div className="text-[12px] mt-0.5 flex items-center gap-2" style={{ color: 'var(--borv-ink-muted)' }}>
                   <span>{subject.name}</span>
                   <span>·</span>
-                  <span className="font-mono-tab font-semibold" style={{ color: 'var(--borv-klein)' }}>
+                  <span className="font-mono-tab font-semibold" style={{ color: 'var(--borv-klein-text)' }}>
                     第 {stats.round} 轮
                   </span>
                   <span>·</span>
@@ -90,7 +90,7 @@ export function RedoCenterModal({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[14px] font-bold flex items-center gap-1.5">
-                  <RotateCcw size={15} style={{ color: 'var(--borv-klein)' }} />
+                  <RotateCcw size={15} style={{ color: 'var(--borv-klein-text)' }} />
                   开启新一轮重刷（第 {stats.round + 1} 轮）
                 </div>
                 <span
@@ -150,7 +150,7 @@ export function RedoCenterModal({
                   onClose();
                 }}
                 className="py-2 px-4 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-40"
-                style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
               >
                 仅清空「{selectedSection.replace(/^[一二三四五]、/, '')}」记录（保留其他题型）
               </button>
@@ -164,7 +164,7 @@ export function RedoCenterModal({
                 onClose();
               }}
               className="py-2.5 px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
-              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald)' }}
+              style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-emerald-text)' }}
             >
               <CheckCircle2 size={15} />
               一键清空错题本（{stats.wrongCount} 题，保留已掌握进度）
@@ -176,13 +176,13 @@ export function RedoCenterModal({
                 <button
                   onClick={() => setConfirmHard(true)}
                   className="py-2.5 px-4 rounded-full text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                 >
                   <Trash2 size={14} /> 彻底清空当前科目（含收藏、模考与历史轮次）
                 </button>
               ) : (
                 <div className="flex flex-col gap-2 p-3 rounded-[16px]" style={{ background: 'var(--borv-coral-soft)' }}>
-                  <div className="text-[12px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--borv-coral)' }}>
+                  <div className="text-[12px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--borv-coral-text)' }}>
                     <AlertTriangle size={14} /> 确定彻底清零「{subject.name}」吗？此操作不可撤销
                   </div>
                   <div className="flex gap-2">

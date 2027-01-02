@@ -254,7 +254,7 @@ export function AnalyticsModal({
     }
 
     const ink = isDark ? '#F4F6FB' : '#0B0D14';
-    const muted = isDark ? 'rgba(244,246,251,0.52)' : '#525866';
+    const muted = isDark ? '#B3C3D9' : '#525866';
     const splitLine = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(11,13,20,0.08)';
     const tooltipBg = isDark ? 'rgba(18,22,34,0.92)' : 'rgba(244,245,248,0.92)';
 
@@ -504,7 +504,7 @@ export function AnalyticsModal({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-[20px]" style={{ background: 'var(--borv-surface-subtle)' }}>
             <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>
-              <CheckCircle2 size={13} style={{ color: 'var(--borv-klein)' }} /> 累计作答
+              <CheckCircle2 size={13} style={{ color: 'var(--borv-klein-text)' }} /> 累计作答
             </div>
             <div className="font-mono-tab text-[22px] font-bold mt-1">
               {stats.totalAnswered}
@@ -512,26 +512,26 @@ export function AnalyticsModal({
             </div>
           </div>
           <div className="p-3.5 rounded-[20px]" style={{ background: 'var(--borv-emerald-soft)' }}>
-            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-emerald)' }}>
+            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-emerald-text)' }}>
               <Target size={13} /> 综合正确率
             </div>
-            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-emerald)' }}>
+            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-emerald-text)' }}>
               {stats.accuracy}%
             </div>
           </div>
           <div className="p-3.5 rounded-[20px]" style={{ background: 'var(--borv-amber-soft)' }}>
-            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-amber)' }}>
+            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-amber-text)' }}>
               <Flame size={13} /> 连续打卡
             </div>
-            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-amber)' }}>
+            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-amber-text)' }}>
               {stats.streak} <span className="text-[12px]">天</span>
             </div>
           </div>
           <div className="p-3.5 rounded-[20px]" style={{ background: 'var(--borv-coral-soft)' }}>
-            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-coral)' }}>
+            <div className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--borv-coral-text)' }}>
               <Clock size={13} /> 今日待复习
             </div>
-            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-coral)' }}>
+            <div className="font-mono-tab text-[22px] font-bold mt-1" style={{ color: 'var(--borv-coral-text)' }}>
               {stats.totalDue} <span className="text-[12px]">题</span>
             </div>
           </div>
@@ -541,13 +541,13 @@ export function AnalyticsModal({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
             <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>Young &lt;21d</span>
-            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-klein)' }}>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-klein-text)' }}>
               {stats.trueRetention.young.total > 0 ? `${Math.round(stats.trueRetention.young.rate * 100)}%` : '—'}
             </span>
           </div>
           <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
             <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>Mature ≥21d</span>
-            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-emerald)' }}>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-emerald-text)' }}>
               {stats.trueRetention.mature.total > 0 ? `${Math.round(stats.trueRetention.mature.rate * 100)}%` : '—'}
             </span>
           </div>
@@ -559,7 +559,7 @@ export function AnalyticsModal({
           </div>
           <div className="px-3.5 py-2.5 rounded-[16px] flex items-center justify-between" style={{ background: 'var(--borv-surface-subtle)' }}>
             <span className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>日均负荷</span>
-            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-amber)' }}>
+            <span className="font-mono-tab text-[14px] font-bold" style={{ color: 'var(--borv-amber-text)' }}>
               {stats.dailyLoad} 题/天
             </span>
           </div>
@@ -649,7 +649,7 @@ export function AnalyticsModal({
                     onClose();
                   }}
                   className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                  style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                 >
                   去巩固 <ArrowRight size={11} />
                 </button>
@@ -657,18 +657,18 @@ export function AnalyticsModal({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-emerald-soft)' }}>
-                <div className="text-[11px]" style={{ color: 'var(--borv-emerald)' }}>高自信答对</div>
-                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-emerald)' }}>{stats.cal.sureCorrect}</div>
+                <div className="text-[11px]" style={{ color: 'var(--borv-emerald-text)' }}>高自信答对</div>
+                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-emerald-text)' }}>{stats.cal.sureCorrect}</div>
               </div>
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-coral-soft)' }}>
-                <div className="text-[11px] inline-flex items-center gap-1 font-bold" style={{ color: 'var(--borv-coral)' }}>
+                <div className="text-[11px] inline-flex items-center gap-1 font-bold" style={{ color: 'var(--borv-coral-text)' }}>
                   <AlertTriangle size={11} /> 高自信答错
                 </div>
-                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-coral)' }}>{stats.cal.sureWrong}</div>
+                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-coral-text)' }}>{stats.cal.sureWrong}</div>
               </div>
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-amber-soft)' }}>
-                <div className="text-[11px] font-bold" style={{ color: 'var(--borv-amber)' }}>蒙对（隐性错题）</div>
-                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-amber)' }}>{stats.cal.lowCorrect}</div>
+                <div className="text-[11px] font-bold" style={{ color: 'var(--borv-amber-text)' }}>蒙对（隐性错题）</div>
+                <div className="font-mono-tab text-[22px] font-bold" style={{ color: 'var(--borv-amber-text)' }}>{stats.cal.lowCorrect}</div>
               </div>
               <div className="p-3 rounded-[16px]" style={{ background: 'var(--borv-glass-strong)' }}>
                 <div className="text-[11px]" style={{ color: 'var(--borv-ink-muted)' }}>低自信答错</div>
@@ -712,10 +712,10 @@ export function AnalyticsModal({
                       style={{ background: 'var(--borv-glass-strong)' }}
                     >
                       <span className="text-[11.5px] truncate">
-                        <strong className="font-mono-tab mr-1" style={{ color: 'var(--borv-klein)' }}>{item.shortName}</strong>
+                        <strong className="font-mono-tab mr-1" style={{ color: 'var(--borv-klein-text)' }}>{item.shortName}</strong>
                         {item.stem}
                       </span>
-                      <span className="font-mono-tab text-[11px] font-bold shrink-0" style={{ color: 'var(--borv-coral)' }}>
+                      <span className="font-mono-tab text-[11px] font-bold shrink-0" style={{ color: 'var(--borv-coral-text)' }}>
                         {item.r72}%
                       </span>
                     </button>

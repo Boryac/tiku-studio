@@ -101,7 +101,7 @@ export function SearchModal({ open, onClose, subjects, onSelect }: SearchModalPr
             className="flex items-center gap-3 px-4 py-3.5 border-b"
             style={{ borderColor: 'var(--borv-surface-hover)' }}
           >
-            <Search size={18} style={{ color: 'var(--borv-klein)' }} className="shrink-0" />
+            <Search size={18} style={{ color: 'var(--borv-klein-text)' }} className="shrink-0" />
             <Command.Input
               autoFocus
               value={query}

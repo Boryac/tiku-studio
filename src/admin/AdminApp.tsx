@@ -154,15 +154,15 @@ export default function AdminApp() {
   };
 
   const themeVars = {
-    ['--admin-bg' as string]: dark ? '#0B0D14' : '#EEF2F8',
-    ['--admin-card' as string]: dark ? '#141927' : '#FFFFFF',
-    ['--admin-subtle' as string]: dark ? 'rgba(255,255,255,0.05)' : '#F5F8FC',
-    ['--admin-border' as string]: dark ? 'rgba(255,255,255,0.08)' : '#E8EEF5',
-    ['--admin-card-border' as string]: dark ? 'rgba(255,255,255,0.08)' : '#EBF0F7',
+    ['--admin-bg' as string]: dark ? '#10151D' : '#EEF2F8',
+    ['--admin-card' as string]: dark ? '#1A222E' : '#FFFFFF',
+    ['--admin-subtle' as string]: dark ? '#253142' : '#F5F8FC',
+    ['--admin-border' as string]: dark ? '#3B485B' : '#E8EEF5',
+    ['--admin-card-border' as string]: dark ? '#3B485B' : '#EBF0F7',
     ['--admin-shadow' as string]: dark
       ? '0 10px 28px -12px rgba(0,0,0,0.48)'
       : '0 4px 20px rgba(15,23,42,0.04)',
-    ['--admin-blue-grad' as string]: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
+    ['--admin-blue-grad' as string]: dark ? '#365fc7' : 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
     ['--admin-blue-glow' as string]: '0 6px 16px -4px rgba(37,99,235,0.34)',
     ['--admin-mint-bg' as string]: dark ? 'rgba(34,197,94,0.16)' : '#E8FBEF',
     ['--admin-mint-circle' as string]: dark ? 'rgba(34,197,94,0.22)' : '#DCFCE7',
@@ -175,11 +175,11 @@ export default function AdminApp() {
       <div
         style={{
           ...themeVars,
-          background: dark ? '#0B0D14' : 'linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%)',
+          background: dark ? '#10151D' : 'linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%)',
         }}
         className="min-h-screen flex items-center justify-center"
       >
-        <Loader2 size={22} className="animate-spin" style={{ color: '#2563EB' }} />
+        <Loader2 size={22} className="animate-spin" style={{ color: 'var(--admin-link, #2563EB)' }} />
       </div>
     );
   }
@@ -204,7 +204,7 @@ export default function AdminApp() {
       style={{
         ...themeVars,
         background: dark
-          ? 'radial-gradient(circle at 18% 0%, rgba(37,99,235,0.12), transparent 40%), #0B0D14'
+          ? 'radial-gradient(circle at 18% 0%, rgba(89,129,194,0.09), transparent 40%), #10151D'
           : 'linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%)',
       }}
       className="min-h-screen w-full"
@@ -248,7 +248,7 @@ export default function AdminApp() {
                     className="px-3.5 py-1.5 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
                     style={{
                       background: active ? 'var(--admin-blue-grad)' : 'transparent',
-                      color: active ? '#FFFFFF' : dark ? 'rgba(244,246,251,0.68)' : '#64748B',
+                      color: active ? '#FFFFFF' : dark ? '#CED9E9' : '#64748B',
                       boxShadow: active ? 'var(--admin-blue-glow)' : 'none',
                     }}
                   >
@@ -324,7 +324,7 @@ export default function AdminApp() {
                 type="button"
                 onClick={handleLogout}
                 className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer"
-                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+                style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                 title="退出登录"
               >
                 <LogOut size={12} strokeWidth={1.6} />
@@ -336,8 +336,8 @@ export default function AdminApp() {
         {/* Main Content */}
         <main className="pb-8">
           {!overview && tab === 'overview' ? (
-            <div className="py-24 flex flex-col items-center gap-3 text-[13px]" style={{ color: dark ? '#94A3B8' : '#64748B' }}>
-              <Loader2 size={22} className="animate-spin" style={{ color: '#2563EB' }} />
+            <div className="py-24 flex flex-col items-center gap-3 text-[13px]" style={{ color: dark ? '#B3C3D9' : '#64748B' }}>
+              <Loader2 size={22} className="animate-spin" style={{ color: 'var(--admin-link, #2563EB)' }} />
               正在汇总全站数据…
             </div>
           ) : (

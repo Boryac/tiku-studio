@@ -111,7 +111,7 @@ export function ExamScheduleModal({
                             <span className="font-mono-tab text-[14px] font-bold">{exam.date}</span>
                             <span
                               className="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                              style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                             >
                               {exam.weekday}
                             </span>
@@ -122,7 +122,7 @@ export function ExamScheduleModal({
                               className="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
                               style={{
                                 background: cd.urgent ? 'var(--borv-coral-soft)' : 'var(--borv-surface-subtle)',
-                                color: cd.urgent ? 'var(--borv-coral)' : 'var(--borv-ink-secondary)',
+                                color: cd.urgent ? 'var(--borv-coral-text)' : 'var(--borv-ink-secondary)',
                               }}
                             >
                               {cd.text}
@@ -194,7 +194,7 @@ export function ExamScheduleModal({
                         className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0"
                         style={{
                           background: cd.urgent ? 'var(--borv-coral-soft)' : 'var(--borv-klein-soft)',
-                          color: cd.urgent ? 'var(--borv-coral)' : 'var(--borv-klein)',
+                          color: cd.urgent ? 'var(--borv-coral-text)' : 'var(--borv-klein-text)',
                         }}
                       >
                         {cd.text}

@@ -13,10 +13,10 @@ export function mountFluidBackdrop(canvas: HTMLCanvasElement, getTheme: () => 'i
   let targetY = 0.35;
 
   const orbs = [
-    { x: 0.18, y: 0.22, r: 0.38, vx: 0.00018, vy: 0.00013, colorLight: 'rgba(0, 0, 255, 0.13)', colorDark: 'rgba(0, 38, 255, 0.28)' },
-    { x: 0.82, y: 0.18, r: 0.34, vx: -0.00015, vy: 0.00016, colorLight: 'rgba(0, 184, 255, 0.16)', colorDark: 'rgba(0, 184, 255, 0.18)' },
-    { x: 0.72, y: 0.82, r: 0.36, vx: -0.00013, vy: -0.00014, colorLight: 'rgba(216, 255, 43, 0.16)', colorDark: 'rgba(123, 44, 255, 0.20)' },
-    { x: 0.24, y: 0.78, r: 0.30, vx: 0.00016, vy: -0.00012, colorLight: 'rgba(123, 44, 255, 0.10)', colorDark: 'rgba(255, 82, 51, 0.10)' },
+    { x: 0.18, y: 0.22, r: 0.38, vx: 0.00018, vy: 0.00013, colorLight: 'rgba(0, 0, 255, 0.13)', colorDark: 'rgba(88, 125, 185, 0.13)' },
+    { x: 0.82, y: 0.18, r: 0.34, vx: -0.00015, vy: 0.00016, colorLight: 'rgba(0, 184, 255, 0.16)', colorDark: 'rgba(65, 151, 161, 0.09)' },
+    { x: 0.72, y: 0.82, r: 0.36, vx: -0.00013, vy: -0.00014, colorLight: 'rgba(216, 255, 43, 0.16)', colorDark: 'rgba(118, 110, 174, 0.10)' },
+    { x: 0.24, y: 0.78, r: 0.30, vx: 0.00016, vy: -0.00012, colorLight: 'rgba(123, 44, 255, 0.10)', colorDark: 'rgba(166, 114, 100, 0.05)' },
   ];
 
   const resize = () => {
@@ -38,7 +38,7 @@ export function mountFluidBackdrop(canvas: HTMLCanvasElement, getTheme: () => 'i
   const render = () => {
     const isDark = getTheme() === 'dark';
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = isDark ? '#0B0D14' : '#F4F5F8';
+    ctx.fillStyle = isDark ? '#10151D' : '#F4F5F8';
     ctx.fillRect(0, 0, width, height);
 
     pointerX += (targetX - pointerX) * 0.035;

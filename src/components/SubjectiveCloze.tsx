@@ -170,7 +170,7 @@ export function SubjectiveCloze({ answerText, keywords }: SubjectiveClozeProps) 
         <div className="flex items-center gap-2">
           <span
             className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-            style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+            style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
           >
             采分点挖空
           </span>
@@ -244,7 +244,7 @@ export function SubjectiveCloze({ answerText, keywords }: SubjectiveClozeProps) 
                 className="px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer"
                 style={{
                   background: isOpen ? 'var(--borv-emerald-soft)' : 'var(--borv-klein-soft)',
-                  color: isOpen ? 'var(--borv-emerald)' : 'var(--borv-klein)',
+                  color: isOpen ? 'var(--borv-emerald-text)' : 'var(--borv-klein-text)',
                   border: '1px dashed var(--borv-klein)',
                 }}
               >
@@ -281,7 +281,7 @@ export function SubjectiveCloze({ answerText, keywords }: SubjectiveClozeProps) 
                   isOpen
                     ? {
                         background: 'var(--borv-emerald-soft)',
-                        color: 'var(--borv-emerald)',
+                        color: 'var(--borv-emerald-text)',
                         border: '1px solid var(--borv-emerald)',
                       }
                     : isHint
@@ -292,7 +292,7 @@ export function SubjectiveCloze({ answerText, keywords }: SubjectiveClozeProps) 
                         }
                       : {
                           background: 'var(--borv-klein-soft)',
-                          color: 'var(--borv-klein)',
+                          color: 'var(--borv-klein-text)',
                           border: '1px dashed var(--borv-klein)',
                         }
                 }

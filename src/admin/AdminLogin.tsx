@@ -45,7 +45,7 @@ export function AdminLogin({ onSuccess, existingNonAdmin }: AdminLoginProps) {
     <div
       className="min-h-screen w-full flex flex-col items-center justify-center p-4"
       style={{
-        background: 'linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%)',
+        background: 'var(--admin-login-bg, linear-gradient(160deg, #EDF2F8 0%, #F5F8FC 55%, #ECF1F8 100%))',
       }}
     >
       <motion.div
@@ -83,7 +83,7 @@ export function AdminLogin({ onSuccess, existingNonAdmin }: AdminLoginProps) {
         {error && (
           <div
             className="px-4 py-2.5 rounded-[16px] text-[13px] font-medium"
-            style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+            style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
           >
             {error}
           </div>

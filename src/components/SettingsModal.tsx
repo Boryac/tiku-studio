@@ -158,13 +158,13 @@ export function SettingsModal({
   };
 
   const tools = [
-    { label: '60 秒闪电战', icon: Flame, color: 'var(--borv-coral)', bg: 'var(--borv-coral-soft)', onClick: onOpenBlitz },
-    { label: '智能卡组', icon: Layers, color: 'var(--borv-klein)', bg: 'var(--borv-klein-soft)', onClick: onOpenSmartDeck },
-    { label: '概念图谱', icon: Network, color: 'var(--borv-klein)', bg: 'var(--borv-klein-soft)', onClick: onOpenConceptGraph },
-    { label: '通勤听题', icon: Headphones, color: 'var(--borv-klein)', bg: 'var(--borv-klein-soft)', onClick: onOpenAudio },
-    { label: '速记纸 A4', icon: FileText, color: 'var(--borv-klein)', bg: 'var(--borv-klein-soft)', onClick: onOpenCheatSheet },
-    { label: '学习统计', icon: BarChart3, color: 'var(--borv-emerald)', bg: 'var(--borv-emerald-soft)', onClick: onOpenAnalytics },
-    { label: '考试安排', icon: Calendar, color: 'var(--borv-amber)', bg: 'var(--borv-amber-soft)', onClick: onOpenSchedule },
+    { label: '60 秒闪电战', icon: Flame, color: 'var(--borv-coral-text)', bg: 'var(--borv-coral-soft)', onClick: onOpenBlitz },
+    { label: '智能卡组', icon: Layers, color: 'var(--borv-klein-text)', bg: 'var(--borv-klein-soft)', onClick: onOpenSmartDeck },
+    { label: '概念图谱', icon: Network, color: 'var(--borv-klein-text)', bg: 'var(--borv-klein-soft)', onClick: onOpenConceptGraph },
+    { label: '通勤听题', icon: Headphones, color: 'var(--borv-klein-text)', bg: 'var(--borv-klein-soft)', onClick: onOpenAudio },
+    { label: '速记纸 A4', icon: FileText, color: 'var(--borv-klein-text)', bg: 'var(--borv-klein-soft)', onClick: onOpenCheatSheet },
+    { label: '学习统计', icon: BarChart3, color: 'var(--borv-emerald-text)', bg: 'var(--borv-emerald-soft)', onClick: onOpenAnalytics },
+    { label: '考试安排', icon: Calendar, color: 'var(--borv-amber-text)', bg: 'var(--borv-amber-soft)', onClick: onOpenSchedule },
   ];
 
   const renderPanelContent = () => {
@@ -212,7 +212,7 @@ export function SettingsModal({
             style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
-              <Zap size={16} style={{ color: prefs.autoNext ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
+              <Zap size={16} style={{ color: prefs.autoNext ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)' }} />
               自动下一题
             </span>
             <SwitchPill checked={prefs.autoNext} />
@@ -223,7 +223,7 @@ export function SettingsModal({
             style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
-              <AlertCircle size={16} style={{ color: 'var(--borv-coral)' }} />
+              <AlertCircle size={16} style={{ color: 'var(--borv-coral-text)' }} />
               错题移出
             </span>
             <div
@@ -263,7 +263,7 @@ export function SettingsModal({
             style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
-              <Shuffle size={16} style={{ color: prefs.shuffleOptions ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
+              <Shuffle size={16} style={{ color: prefs.shuffleOptions ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)' }} />
               选项洗牌
             </span>
             <SwitchPill checked={Boolean(prefs.shuffleOptions)} />
@@ -279,7 +279,7 @@ export function SettingsModal({
             style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
-              <Highlighter size={16} style={{ color: prefs.highlightTraps !== false ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
+              <Highlighter size={16} style={{ color: prefs.highlightTraps !== false ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)' }} />
               避坑词高亮
             </span>
             <SwitchPill checked={prefs.highlightTraps !== false} />
@@ -295,7 +295,7 @@ export function SettingsModal({
             style={{ background: 'var(--borv-surface-subtle)', color: 'var(--borv-ink)' }}
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
-              <Sparkles size={16} style={{ color: prefs.askConfidence !== false ? 'var(--borv-klein)' : 'var(--borv-ink-muted)' }} />
+              <Sparkles size={16} style={{ color: prefs.askConfidence !== false ? 'var(--borv-klein-text)' : 'var(--borv-ink-muted)' }} />
               把握度校准
             </span>
             <SwitchPill checked={prefs.askConfidence !== false} />
@@ -313,9 +313,9 @@ export function SettingsModal({
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
               {prefs.theme === 'dark' ? (
-                <Sun size={16} style={{ color: 'var(--borv-amber)' }} />
+                <Sun size={16} style={{ color: 'var(--borv-amber-text)' }} />
               ) : (
-                <Moon size={16} style={{ color: 'var(--borv-klein)' }} />
+                <Moon size={16} style={{ color: 'var(--borv-klein-text)' }} />
               )}
               主题
             </span>
@@ -363,7 +363,7 @@ export function SettingsModal({
           >
             <span className="inline-flex items-center gap-2.5 text-[13.5px] font-semibold">
               {isFullscreen ? (
-                <Minimize2 size={16} style={{ color: 'var(--borv-klein)' }} />
+                <Minimize2 size={16} style={{ color: 'var(--borv-klein-text)' }} />
               ) : (
                 <Maximize2 size={16} style={{ color: 'var(--borv-ink-secondary)' }} />
               )}
@@ -386,7 +386,7 @@ export function SettingsModal({
               {prefs.muted ? (
                 <VolumeX size={16} style={{ color: 'var(--borv-ink-muted)' }} />
               ) : (
-                <Volume2 size={16} style={{ color: 'var(--borv-klein)' }} />
+                <Volume2 size={16} style={{ color: 'var(--borv-klein-text)' }} />
               )}
               触感音效
             </span>
@@ -440,7 +440,7 @@ export function SettingsModal({
           type="button"
           onClick={() => openAndClose(onOpenRedo)}
           className="w-full min-h-[52px] px-4 rounded-[18px] flex items-center gap-2.5 text-[13.5px] font-bold cursor-pointer"
-          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral)' }}
+          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
         >
           <RotateCcw size={16} />
           重刷 / 清空

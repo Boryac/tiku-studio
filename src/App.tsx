@@ -961,7 +961,7 @@ function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
       <div className="relative min-h-[100dvh] w-full flex items-center justify-center">
         <canvas ref={canvasRef} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-0" />
         <div className="relative z-10 borv-glass px-6 py-4 flex items-center gap-3">
-          <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein)' }} />
+          <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein-text)' }} />
           <span className="text-[14px] font-semibold">正在验证登录状态…</span>
         </div>
       </div>
@@ -1030,7 +1030,7 @@ function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
   const resumeButton = browseTarget >= 0 && browseTarget !== currentIndex ? (
     <button type="button" onClick={() => navigateTo(browseTarget)}
       className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
-      style={{ color: 'var(--borv-klein)', background: 'var(--borv-klein-soft)' }}>
+      style={{ color: 'var(--borv-klein-text)', background: 'var(--borv-klein-soft)' }}>
       回到 {browseTarget + 1}
     </button>
   ) : null;
@@ -1124,7 +1124,7 @@ function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
                     {activeStats.round > 1 && (
                       <span
                         className="px-2 py-0.5 rounded-full text-[10px] font-mono-tab font-bold shrink-0"
-                        style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein)' }}
+                        style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                       >
                         第 {activeStats.round} 轮
                       </span>
@@ -1137,7 +1137,7 @@ function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
                     {mode === 'exam' && !examSubmitted && (
                       <>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 font-bold" style={{ color: 'var(--borv-coral)' }}>
+                        <span className="inline-flex items-center gap-1 font-bold" style={{ color: 'var(--borv-coral-text)' }}>
                           <Clock size={11} /> {formatTimer(examTimeLeft)}
                         </span>
                       </>
@@ -1527,7 +1527,7 @@ function SessionApp({ user, authState, setUser, setAuthState }: SessionProps) {
             />
           ) : mode === 'wrong' && wrongSource === 'crowd' && crowdLoading ? (
             <div className="borv-glass p-10 flex items-center justify-center gap-3 text-[13.5px] font-semibold">
-              <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein)' }} />
+              <Loader2 size={18} className="animate-spin" style={{ color: 'var(--borv-klein-text)' }} />
               正在汇总全站易错题…
             </div>
           ) : currentQuestion ? (

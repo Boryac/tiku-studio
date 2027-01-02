@@ -284,7 +284,7 @@ export function BlitzModal({ open, onClose, subject, onFinish }: BlitzModalProps
             <div className="flex flex-col items-center text-center py-8 gap-5">
               <div
                 className="w-20 h-20 rounded-full flex items-center justify-center"
-                style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+                style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
               >
                 <Timer size={36} />
               </div>
@@ -318,7 +318,7 @@ export function BlitzModal({ open, onClose, subject, onFinish }: BlitzModalProps
                     pct={timePct}
                     size={54}
                     dots={16}
-                    color={timeLeft <= 10 ? '#FF5233' : '#0000FF'}
+                    color={timeLeft <= 10 ? 'var(--borv-coral-text)' : 'var(--borv-klein-text)'}
                     label={`${timeLeft}s`}
                   />
                   <div className="flex flex-col">
@@ -338,7 +338,7 @@ export function BlitzModal({ open, onClose, subject, onFinish }: BlitzModalProps
                       style={
                         lastFlash === 'correct'
                           ? { background: '#D8FF2B', color: '#0B0D14' }
-                          : { background: 'var(--borv-coral-soft)', color: '#FF5233' }
+                          : { background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }
                       }
                     >
                       {lastFlash === 'correct' ? '正确 +1' : '错误'}
@@ -390,7 +390,7 @@ export function BlitzModal({ open, onClose, subject, onFinish }: BlitzModalProps
                   >
                     <span
                       className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[12px] font-bold font-mono-tab"
-                      style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+                      style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                     >
                       {idx + 1}
                     </span>

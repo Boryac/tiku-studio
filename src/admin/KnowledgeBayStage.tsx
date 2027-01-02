@@ -171,7 +171,7 @@ export function KnowledgeBayStage({
           style={{ background: hovered?.active ? '#2563EB' : '#94A3B8' }}
         />
         <span className="font-semibold">{hovered?.label}</span>
-        <span style={{ color: dark ? '#94A3B8' : '#64748B' }}>{hovered?.detail}</span>
+        <span style={{ color: dark ? '#B3C3D9' : '#64748B' }}>{hovered?.detail}</span>
       </div>
 
       {/* Pure Vector 2.5D Isometric Cargo Bay directly on open canvas */}
@@ -326,7 +326,7 @@ export function KnowledgeBayStage({
                       x="0"
                       y="4.5"
                       textAnchor="middle"
-                      fill={dark ? '#64748B' : '#94A3B8'}
+                      fill={dark ? '#B3C3D9' : '#94A3B8'}
                       fontSize="14"
                       fontWeight="500"
                     >

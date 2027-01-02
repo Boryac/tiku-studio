@@ -167,7 +167,7 @@ export function WrongBookSplitView({
           </h2>
           <span
             className="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tab font-bold"
-            style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+            style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
           >
             {filtered.length} / {wrongItems.length}
           </span>
@@ -237,7 +237,7 @@ export function WrongBookSplitView({
                       {crowd && (
                         <span
                           className="px-2 py-0.5 rounded-full text-[10px] font-mono-tab font-bold"
-                          style={{ background: 'var(--borv-coral-soft)', color: '#FF5233' }}
+                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                         >
                           #{crowd.rank} · {crowd.errorRate}%
                         </span>
@@ -251,7 +251,7 @@ export function WrongBookSplitView({
                       {meta.isLeech && (
                         <span
                           className="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                          style={{ background: 'var(--borv-coral-soft)', color: '#FF5233' }}
+                          style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-coral-text)' }}
                         >
                           顽固
                         </span>
@@ -301,7 +301,7 @@ export function WrongBookSplitView({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                    style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}
+                    style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}
                   >
                     {selected.question.typeLabel}
                   </span>
@@ -335,7 +335,7 @@ export function WrongBookSplitView({
                   className="rounded-[18px] p-3.5 text-[13px] space-y-1"
                   style={{ background: 'var(--borv-emerald-soft)', color: 'var(--borv-ink)' }}
                 >
-                  <div className="text-[11px] font-bold" style={{ color: 'var(--borv-emerald)' }}>
+                  <div className="text-[11px] font-bold" style={{ color: 'var(--borv-emerald-text)' }}>
                     参考答案
                   </div>
                   <MathText
@@ -349,7 +349,7 @@ export function WrongBookSplitView({
                     className="rounded-[18px] p-3.5 text-[12.5px]"
                     style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-ink)' }}
                   >
-                    <span className="font-bold mr-1.5" style={{ color: '#0000FF' }}>
+                    <span className="font-bold mr-1.5" style={{ color: 'var(--borv-klein-text)' }}>
                       口诀
                     </span>
                     {selected.question.mnemonic.rhyme}
@@ -373,7 +373,7 @@ export function WrongBookSplitView({
                     className="rounded-[18px] px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-[11.5px] font-semibold"
                     style={{ background: 'var(--borv-coral-soft)', color: 'var(--borv-ink)' }}
                   >
-                    <span className="font-mono-tab font-bold" style={{ color: '#FF5233' }}>
+                    <span className="font-mono-tab font-bold" style={{ color: 'var(--borv-coral-text)' }}>
                       易错 #{selected.crowd.rank} · {selected.crowd.errorRate}%（{selected.crowd.wrongUsers}/{selected.crowd.attemptedUsers}人）
                     </span>
                     {selected.crowd.topWrongOption && (
@@ -383,7 +383,7 @@ export function WrongBookSplitView({
                       </span>
                     )}
                     {selected.crowd.topErrorTag && (
-                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold" style={{ background: 'var(--borv-klein-soft)', color: '#0000FF' }}>
+                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold" style={{ background: 'var(--borv-klein-soft)', color: 'var(--borv-klein-text)' }}>
                         错因：{CROWD_TAG_TEXT[selected.crowd.topErrorTag]}
                       </span>
                     )}
